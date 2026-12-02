@@ -1,9 +1,9 @@
 :root { --bg: #121212; --surface: #1d1b20; --border: #36343b; --text: #e6e0e9; --text-muted: #bab4c0; --accent: #d0bcff; }
 * { margin: 0; padding: 0; box-sizing: border-box;  }
-body { font-family: 'Onest', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+body { font-family: 'Geist', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .container { width: 100%; max-width: 800px; background: var(--surface); border: 1px solid var(--border); padding: 40px; }
 .header { text-align: center; margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
-.header h1 { font-family: 'Onest', sans-serif; font-size: 2.5em; font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
+.header h1 { font-family: 'Geist', sans-serif; font-size: 2.5em; font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
 .header h1 span { color: var(--accent); }
 .header .subtitle { font-size: 0.9em; letter-spacing: 0; color: var(--accent); margin-top: 5px; }
 .section { margin-bottom: 25px; }
@@ -23,7 +23,7 @@ input[type="file"] { display: none; }
 .preview-mini .no-preview { color: var(--border); font-size: 2em; }
 .status-box { padding: 10px 0; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn { flex: 1; padding: 15px; border: 1px solid var(--border); background: transparent; color: var(--text); font-family: 'Onest', system-ui, sans-serif; font-size: 0.9em; font-weight: 500; text-transform: uppercase; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.btn { flex: 1; padding: 15px; border: 1px solid var(--border); background: transparent; color: var(--text); font-family: 'Geist', system-ui, sans-serif; font-size: 0.9em; font-weight: 500; text-transform: uppercase; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-generate { background: var(--accent); color: #381e72; border-color: var(--accent); }
@@ -34,7 +34,7 @@ input[type="file"] { display: none; }
 .generated-info.visible { display: block; }
 .preview-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 9999; display: flex; flex-direction: column; padding: 20px; }
 .preview-modal-header { display: flex; justify-content: flex-end; margin-bottom: 15px; }
-.preview-modal-close { background: var(--accent); color: #381e72; border: none; padding: 10px 20px; font-family: 'Onest', system-ui, sans-serif; font-weight: bold; text-transform: uppercase; cursor: pointer; }
+.preview-modal-close { background: var(--accent); color: #381e72; border: none; padding: 10px 20px; font-family: 'Geist', system-ui, sans-serif; font-weight: bold; text-transform: uppercase; cursor: pointer; }
 .preview-modal iframe { width: 100%; height: 100%; border: 1px solid var(--border); background: #000; }
 .hidden { display: none !important; }
 
@@ -63,7 +63,7 @@ input[type="file"] { display: none; }
     padding: 30px; 
 }
 
-.guide-header h2 { font-family: 'Onest', sans-serif; color: var(--accent); margin-bottom: 10px; font-size: 1.5em;  letter-spacing: -1px; }
+.guide-header h2 { font-family: 'Geist', sans-serif; color: var(--accent); margin-bottom: 10px; font-size: 1.5em;  letter-spacing: -1px; }
 .guide-header p { font-size: 0.9em; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
 .guide-header b { color: var(--text); }
 .guide-alert { padding: 15px; background: rgba(210, 154, 58, 0.1); border-left: 4px solid #d29a3a; color: #d29a3a; font-size: 0.85em; margin-bottom: 30px; line-height: 1.5; }
@@ -83,7 +83,7 @@ input[type="file"] { display: none; }
 /* Шаги */
 .guide-steps { display: flex; flex-direction: column; gap: 25px; }
 .step { display: flex; gap: 20px; align-items: flex-start; }
-.step-num { font-family: 'Onest', sans-serif; font-size: 1.5em; font-weight: 700; color: var(--accent); opacity: 0.5; line-height: 1; margin-top: -2px; }
+.step-num { font-family: 'Geist', sans-serif; font-size: 1.5em; font-weight: 700; color: var(--accent); opacity: 0.5; line-height: 1; margin-top: -2px; }
 .step-text strong { display: block; color: var(--text); margin-bottom: 8px; font-size: 1em;  letter-spacing: 0.5px; }
 .step-text p { font-size: 0.85em; color: var(--text-muted); line-height: 1.6; margin-bottom: 10px; }
 .step-text code { background: #111; padding: 2px 6px; border: 1px solid #333; color: var(--accent); font-family: monospace; font-size: 0.9em; word-break: break-all; }

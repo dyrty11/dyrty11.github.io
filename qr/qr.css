@@ -1,7 +1,7 @@
 /* Генератор QR-кодов: интерфейс в стиле сайта */
 :root { --bg: #121212; --surface: #1d1b20; --surface2: #25232a; --border: #36343b; --text: #e6e0e9; --muted: #bab4c0; --accent: #d0bcff; --on-accent: #381e72; --bad: #ff8a80; --warn: #f2c66d; color-scheme: dark; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: 'Onest', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+body { font-family: 'Geist', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
 a { color: var(--accent); }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--on-accent); padding: 8px 14px; z-index: 50; text-decoration: none; }
 .skip:focus { left: 8px; }
@@ -117,7 +117,7 @@ output { color: var(--text); }
 .notes li { font-size: 12.5px; color: var(--warn); }
 .dlrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .raw summary { cursor: pointer; font-size: 13px; color: var(--muted); }
-.raw pre, #scanRaw { background: var(--bg); border: 1px solid var(--border); padding: 10px; font: 12px/1.5 'IBM Plex Mono', ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; max-height: 180px; overflow: auto; margin: 10px 0; border-radius: 12px; }
+.raw pre, #scanRaw { background: var(--bg); border: 1px solid var(--border); padding: 10px; font: 12px/1.5 'Geist Mono', ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; max-height: 180px; overflow: auto; margin: 10px 0; border-radius: 12px; }
 
 /* пакетный режим */
 .minigrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 14px; }

@@ -1,7 +1,7 @@
 /* Прошивальщик ESP32-S3: интерфейс в стиле сайта */
 :root { --bg: #121212; --surface: #1d1b20; --surface2: #25232a; --border: #36343b; --text: #e6e0e9; --muted: #bab4c0; --accent: #d0bcff; --on-accent: #381e72; --ok: #7fc28a; --bad: #ff8a80; --warn: #f2c66d; color-scheme: dark; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: 'Onest', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+body { font-family: 'Geist', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
 a { color: var(--accent); }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--on-accent); padding: 8px 14px; z-index: 50; text-decoration: none; }
 .skip:focus { left: 8px; }

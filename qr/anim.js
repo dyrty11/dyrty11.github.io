@@ -16,7 +16,7 @@
     function makeSheet(W, H, A) {
         var T = W / 5.5, D = Math.hypot(W, H), n = Math.ceil(D / T) + 2, S = Math.round((2 * n + 4) * T), c = document.createElement('canvas'), g, i, j;
         c.width = S; c.height = S; g = c.getContext('2d');
-        g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + Math.round(T * 0.5) + 'px Onest, "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + Math.round(T * 0.5) + 'px Geist, "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
         var gl = String(A.glyph || '✦').slice(0, 2);
         for (j = -n - 1; j <= n + 1; j++) for (i = -n - 1; i <= n + 1; i++) g.fillText(gl, S / 2 + i * T + (j & 1 ? T / 2 : 0) - T / 2, S / 2 + j * T);
         return { cv: c, T: T, S: S, glyph: A.glyph };
@@ -101,7 +101,7 @@
             sg.shadowColor = 'rgba(0,0,0,0.35)'; sg.shadowBlur = W * 0.05; sg.shadowOffsetX = W; sg.shadowOffsetY = W * 0.012; sg.fillStyle = '#000'; rrect(sg, qx - W, qy, Q, Q, rad); sg.fill(); P.shadow = sh;
             if (A.caption) {
                 var fs = Math.round(W * 0.05), cc = document.createElement('canvas'); cc.width = W; cc.height = Math.round(capH + fs); var cg = cc.getContext('2d');
-                cg.font = '700 ' + fs + 'px Onest, Arial, sans-serif'; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillStyle = R.hex(A.capColor);
+                cg.font = '700 ' + fs + 'px Geist, Arial, sans-serif'; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillStyle = R.hex(A.capColor);
                 cg.shadowColor = 'rgba(0,0,0,0.35)'; cg.shadowBlur = fs * 0.4; cg.fillText(String(A.caption).slice(0, 32), W / 2, capH * 0.55); P.cap = cc;
             }
             if (A.bg === 'pattern') P.sheet = makeSheet(W, H, A);

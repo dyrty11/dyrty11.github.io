@@ -408,7 +408,7 @@
                 var k = i % per, cx = M + (k % cols) * cw, cy = M + Math.floor(k / cols) * cellH, qc = await R.raster(r, qw, 'canvas');
                 x.setLineDash([8, 8]); x.strokeStyle = '#bbb'; x.lineWidth = 1.5; x.strokeRect(cx + 4, cy + 4, cw - 8, cellH - 8); x.setLineDash([]);
                 x.drawImage(qc, Math.round(cx + (cw - qc.width) / 2), cy + Math.round(cw * 0.04));
-                var cap = items[i].name || items[i].value; x.fillStyle = '#111'; x.font = '600 ' + fs + 'px Onest, Arial, sans-serif'; x.textAlign = 'center';
+                var cap = items[i].name || items[i].value; x.fillStyle = '#111'; x.font = '600 ' + fs + 'px Geist, Arial, sans-serif'; x.textAlign = 'center';
                 while (cap.length > 3 && x.measureText(cap).width > cw - 24) cap = cap.slice(0, -2);
                 if (cap !== (items[i].name || items[i].value)) cap += '…';
                 x.fillText(cap, cx + cw / 2, cy + Math.round(cw * 0.04) + qc.height + fs * 1.5);

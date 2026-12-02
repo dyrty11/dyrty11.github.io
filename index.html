@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio — разработчик: сайты, утилиты и приложения</title>
+    <title>Portfolio: разработчик: сайты, утилиты и приложения</title>
     <meta name="description" content="Портфолио разработчика: веб-проекты, утилиты, приложения. Генератор сайтов для NFC-меток, поиск файлов по содержимому, конструктор шпаргалок.">
     <link rel="canonical" href="https://dyrty11.github.io/">
-    <meta name="theme-color" content="#121212">
+    <meta name="theme-color" content="#070612">
     <meta property="og:site_name" content="Portfolio">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Portfolio — разработчик: сайты, утилиты и приложения">
+    <meta property="og:title" content="Portfolio: разработчик: сайты, утилиты и приложения">
     <meta property="og:description" content="Портфолио разработчика: веб-проекты, утилиты, приложения. Генератор сайтов для NFC-меток, поиск файлов по содержимому, конструктор шпаргалок.">
     <meta property="og:url" content="https://dyrty11.github.io/">
     <meta property="og:image" content="https://dyrty11.github.io/og-image.jpg">
@@ -18,13 +18,13 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Превью сайта Portfolio">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Portfolio — разработчик: сайты, утилиты и приложения">
+    <meta name="twitter:title" content="Portfolio: разработчик: сайты, утилиты и приложения">
     <meta name="twitter:description" content="Портфолио разработчика: веб-проекты, утилиты, приложения. Генератор сайтов для NFC-меток, поиск файлов по содержимому, конструктор шпаргалок.">
     <meta name="twitter:image" content="https://dyrty11.github.io/og-image.jpg">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://dyrty11.github.io/#website","url":"https://dyrty11.github.io/","name":"Portfolio","inLanguage":"ru"},{"@type":"Person","@id":"https://dyrty11.github.io/#person","name":"dyrty11","jobTitle":"Разработчик","url":"https://dyrty11.github.io/","sameAs":["https://github.com/dyrty11"]}]}</script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; upgrade-insecure-requests; base-uri 'none'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; upgrade-insecure-requests; base-uri 'none'; form-action 'self';">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script src="frame-bust.js"></script>
     <link rel="stylesheet" href="fonts.css">
@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="cards.css">
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="ttyou.css">
+    <link rel="stylesheet" href="lumen.css">
     <script src="theme-init.js"></script>
 </head>
 <body>
@@ -50,11 +51,11 @@
             <a class="boosty-btn" href="https://boosty.to/dyrty_11" target="_blank" rel="noopener noreferrer" aria-label="Поддержать на Boosty"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2 0 3.7 1.1 4.6 2.7h2c.9-1.6 2.6-2.7 4.6-2.7 3.600 0 5.500 3.700 4 7.200C19.500 16.400 12 21 12 21z"/></svg><span>Boosty</span></a>
             <div class="theme-switch" id="themeToggle">
                 <div class="theme-switch-ball"></div>
-                <svg class="sun-icon" viewBox="0 0 24 24"><polygon points="16.80,12.00 14.40,16.16 9.60,16.16 7.20,12.00 9.60,7.84 14.40,7.84"/><path d="M17.93,13.81L21.70,17.60L16.53,16.23zM13.39,18.04L12.00,23.20L10.61,18.04zM7.47,16.23L2.30,17.60L6.07,13.81zM6.07,10.19L2.30,6.40L7.47,7.77zM10.61,5.96L12.00,0.80L13.39,5.96zM16.53,7.77L21.70,6.40L17.93,10.19z"/></svg>
-                <svg class="moon-icon" viewBox="0 0 24 24"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5 8.8 8.8 0 1 0 20.5 14.6z"/><path d="M18 2.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/></svg>
+                <svg aria-hidden="true" class="sun-icon" viewBox="0 0 24 24"><polygon points="16.80,12.00 14.40,16.16 9.60,16.16 7.20,12.00 9.60,7.84 14.40,7.84"/><path d="M17.93,13.81L21.70,17.60L16.53,16.23zM13.39,18.04L12.00,23.20L10.61,18.04zM7.47,16.23L2.30,17.60L6.07,13.81zM6.07,10.19L2.30,6.40L7.47,7.77zM10.61,5.96L12.00,0.80L13.39,5.96zM16.53,7.77L21.70,6.40L17.93,10.19z"/></svg>
+                <svg aria-hidden="true" class="moon-icon" viewBox="0 0 24 24"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5 8.8 8.8 0 1 0 20.5 14.6z"/><path d="M18 2.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/></svg>
             </div>
             <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M3 6.5h18M3 12h12M3 17.5h18"/></svg>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M3 6.5h18M3 12h12M3 17.5h18"/></svg>
             </button>
         </div>
     </header>
@@ -65,22 +66,45 @@
     </div>
     <div class="page-wrapper">
         <div class="container" id="main" tabindex="-1">
-            <section class="hero">
+            <section class="hero stage">
                 <div class="hero-copy" data-reveal>
-                    <h1>Сайты, утилиты<br>и приложения</h1>
-                    <p>Браузерные инструменты и программы для Windows. VoidForge делает сайты для NFC-меток, FilePilot ищет файлы по содержимому. Регистрация не нужна.</p>
+                    <h1><span class="verb">Делаю</span> сайты, утилиты и приложения</h1>
+                    <p class="lead">Работают в браузере и на Windows, исходный код открыт.</p>
                     <div class="hero-buttons">
                         <a href="projects.html" class="btn btn-primary">Смотреть проекты</a>
                         <a href="contacts.html" class="btn">Связаться</a>
-                        <a href="https://github.com/dyrty11" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
-                        <a href="https://boosty.to/dyrty_11" target="_blank" rel="noopener noreferrer" class="btn btn-boosty"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2 0 3.7 1.1 4.6 2.7h2c.9-1.6 2.6-2.7 4.6-2.7 3.600 0 5.500 3.700 4 7.200C19.500 16.400 12 21 12 21z"/></svg>Поддержать на Boosty</a>
+                    </div>
+                </div>
+                <div class="well blueprint demo" data-reveal>
+                    <div class="demo-fields">
+                        <label for="demoText">Текст или ссылка</label>
+                        <textarea id="demoText" rows="3" maxlength="300" spellcheck="false" autocomplete="off">https://dyrty11.github.io</textarea>
+                        <fieldset class="demo-levels">
+                            <legend>Коррекция ошибок</legend>
+                            <label><input type="radio" name="demoEcl" value="L"><span>L</span></label>
+                            <label><input type="radio" name="demoEcl" value="M" checked><span>M</span></label>
+                            <label><input type="radio" name="demoEcl" value="Q"><span>Q</span></label>
+                            <label><input type="radio" name="demoEcl" value="H"><span>H</span></label>
+                        </fieldset>
+                    </div>
+                    <div class="demo-out">
+                        <div class="qr-tile" id="demoQr" role="img" aria-label="QR-код с введённым текстом"></div>
+                        <dl class="demo-readouts readout" aria-live="polite">
+                            <dt>движок</dt><dd id="demoEngine">js</dd>
+                            <dt>версия</dt><dd id="demoVer">-</dd>
+                            <dt>время</dt><dd id="demoTime">-</dd>
+                        </dl>
+                    </div>
+                    <div class="demo-foot">
+                        <p>Тот же движок работает в полном генераторе QR-кодов.</p>
+                        <a href="qr.html" class="text-link">Открыть генератор</a>
                     </div>
                 </div>
             </section>
             <section id="projects">
                 <div class="section-header" data-reveal>
                     <h2 class="section-title">Избранное</h2>
-                    <a href="projects.html" class="view-all">Все проекты <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M3 12h16"/><path d="M14 6.5l5.5 5.5-5.5 5.5"/></svg></a>
+                    <a href="projects.html" class="view-all">Все проекты</a>
                 </div>
                 <div class="projects-grid">
                     <div class="project-card">
@@ -89,13 +113,13 @@
                         <h3>VoidForge</h3>
                         <p>Генератор сайтов для Soundtag: картинка и мемный звук для NFC-метки, чтобы троллить друзей.</p>
                         <div class="project-tags">
-                            <span class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M8 6.5L2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5"/><path d="M14 4.5l-4 15" stroke="var(--ic2, currentColor)"/></svg> JS</span>
-                            <span class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M9 3H7.5L5 5.5V10l-2.5 2L5 14v4.5L7.5 21H9M15 3h1.5L19 5.5V10l2.5 2-2.5 2v4.5L16.5 21H15"/><circle cx="12" cy="12" r="1.7" fill="var(--ic2, currentColor)" stroke="none"/></svg> CSS</span>
+                            <span class="tag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M8 6.5L2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5"/><path d="M14 4.5l-4 15" stroke="var(--ic2, currentColor)"/></svg> JS</span>
+                            <span class="tag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M9 3H7.5L5 5.5V10l-2.5 2L5 14v4.5L7.5 21H9M15 3h1.5L19 5.5V10l2.5 2-2.5 2v4.5L16.5 21H15"/><circle cx="12" cy="12" r="1.7" fill="var(--ic2, currentColor)" stroke="none"/></svg> CSS</span>
                         </div>
-                        <a class="details-link" href="project-voidforge.html" aria-label="Подробнее о проекте VoidForge">Подробнее →</a>
+                        <a class="details-link" href="project-voidforge.html" aria-label="Подробнее о проекте VoidForge">Подробнее</a>
                         <a href="voidforge.html" target="_blank" rel="noopener noreferrer" class="action-btn">
                             <span>Открыть</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M10.5 4.5h-6v15h15v-6"/><path d="M13 11l7-7"/><path d="M14.5 4H20v5.5"/></svg>
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M10.5 4.5h-6v15h15v-6"/><path d="M13 11l7-7"/><path d="M14.5 4H20v5.5"/></svg>
                         </a>
                     </div>
                     <div class="project-card">
@@ -104,13 +128,13 @@
                         <h3>FilePilot</h3>
                         <p>Десктопное приложение для Windows. Поиск по содержимому, дубликаты, автосортировка.</p>
                         <div class="project-tags">
-                            <span class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M8 6.5L2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5"/><path d="M14 4.5l-4 15" stroke="var(--ic2, currentColor)"/></svg> Python</span>
-                            <span class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M6 6h12v12H6z"/><path d="M10 10h4v4h-4z" fill="var(--ic2, currentColor)" stroke="none"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5"/></svg> EXE</span>
+                            <span class="tag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M8 6.5L2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5"/><path d="M14 4.5l-4 15" stroke="var(--ic2, currentColor)"/></svg> Python</span>
+                            <span class="tag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M6 6h12v12H6z"/><path d="M10 10h4v4h-4z" fill="var(--ic2, currentColor)" stroke="none"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5"/></svg> EXE</span>
                         </div>
-                        <a class="details-link" href="project-filepilot.html" aria-label="Подробнее о проекте FilePilot">Подробнее →</a>
+                        <a class="details-link" href="project-filepilot.html" aria-label="Подробнее о проекте FilePilot">Подробнее</a>
                         <a href="https://github.com/dyrty11/filepilot/releases/latest/download/FilePilotSetup.exe" target="_blank" rel="noopener noreferrer" class="action-btn">
                             <span>Скачать (Windows)</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M12 3v12"/><path d="M6.5 10.5L12 16l5.5-5.5"/><path d="M3.5 20.5h17"/></svg>
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"><path d="M12 3v12"/><path d="M6.5 10.5L12 16l5.5-5.5"/><path d="M3.5 20.5h17"/></svg>
                         </a>
                     </div>
                 </div>
@@ -167,8 +191,8 @@
                     <a href="privacy.html">Политика конфиденциальности</a>
                 </div>
                 <div class="footer-socials">
-                    <a href="https://github.com/dyrty11" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
-                    <a href="contacts.html" aria-label="Написать через форму обратной связи"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="square"><path d="M3 5h18v14H3z"/><path d="M3 6l9 7.2L21 6"/></svg></a>
+                    <a href="https://github.com/dyrty11" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+                    <a href="contacts.html" aria-label="Написать через форму обратной связи"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="square"><path d="M3 5h18v14H3z"/><path d="M3 6l9 7.2L21 6"/></svg></a>
                 </div>
             </div>
             <div class="footer-bottom">&copy; 2026 dyrty11</div>
@@ -178,6 +202,10 @@
         <span>Сайт запоминает выбранную тему в localStorage вашего браузера. <a href="privacy.html">Узнать больше</a></span>
         <button type="button" id="cookieAccept">ОК</button>
     </div>
+    <script src="qr/vendor/qrcode.min.js"></script>
+    <script src="qr/vendor/qrcode_utf8.js"></script>
+    <script src="qr/qrwasm.js"></script>
+    <script src="home-qr.js"></script>
     <script src="script.js"></script>
     <script src="reveal.js"></script>
     <script src="featured.js"></script>
