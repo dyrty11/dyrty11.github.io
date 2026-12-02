@@ -90,3 +90,27 @@ input[type="text"].faddr { min-height: 40px; font-family: ui-monospace, Consolas
 .rowmsg.warn { color: var(--warn); }
 .hint { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
 @media (max-width: 560px) { .frow { grid-template-columns: minmax(0, 1fr) auto; } .faddr { grid-column: 1; } }
+
+/* данные платы и карта разделов */
+.info { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin-top: 14px; font-size: 13.5px; padding: 12px; background: var(--bg); border: 1px solid var(--border); }
+.info dt { color: var(--muted); }
+.info dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pbar { display: flex; height: 26px; margin-top: 14px; border: 1px solid var(--border); background: var(--bg); overflow: hidden; }
+.pbar i { display: block; min-width: 3px; border-right: 1px solid var(--bg); }
+.pbar i.app { background: #8f7bd1; } .pbar i.data { background: #4f9a8a; } .pbar i.other { background: #9a7a4f; } .pbar i.free { background: transparent; }
+.ptab { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+.ptab th, .ptab td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.ptab th { color: var(--muted); font-weight: 500; }
+.ptab td:first-child { font-weight: 600; }
+.ptab .sw { display: inline-block; width: 9px; height: 9px; margin-right: 8px; vertical-align: baseline; }
+.ptab .sw.app { background: #8f7bd1; } .ptab .sw.data { background: #4f9a8a; } .ptab .sw.other { background: #9a7a4f; }
+.pwrap { overflow-x: auto; }
+/* монитор */
+.fld.sm { min-width: 120px; flex: 0 0 140px; }
+pre#mon { margin-top: 14px; padding: 12px; background: var(--bg); border: 1px solid var(--border); height: 300px; overflow: auto; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mrow { margin-top: 10px; }
+.mrow input[type="text"] { flex: 1; min-width: 160px; width: auto; }
+.mrow select { width: auto; }
+.chk.inl { margin-top: 0; }
+.padb { padding-bottom: 14px; }
+#rdNote:not(:empty) { padding-bottom: 14px; }

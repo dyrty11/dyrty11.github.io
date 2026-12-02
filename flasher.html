@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Прошивальщик ESP32: стереть память, прошить .bin, сохранить копию — Portfolio</title>
-    <meta name="description" content="Прошивальщик в браузере для плат ESP32, S2, S3, C3, C6 и M5Stack Cardputer: стирает память, прошивает один или несколько .bin по USB и сохраняет копию flash. Файлы остаются на вашем компьютере.">
+    <title>Прошивальщик ESP32 в браузере: прошивка .bin, монитор порта, карта разделов, копия flash — Portfolio</title>
+    <meta name="description" content="Прошивальщик в браузере для ESP32, S2, S3, C3, C6 и M5Stack Cardputer: прошивка нескольких .bin, монитор порта, данные платы, карта разделов, чтение области flash и копия памяти. Файлы остаются на вашем компьютере.">
     <link rel="canonical" href="https://dyrty11.github.io/flasher.html">
     <meta name="theme-color" content="#121212">
     <meta property="og:site_name" content="Portfolio">
@@ -33,7 +33,7 @@
         <header class="bar">
             <a class="back" href="index.html">← Назад в портфолио</a>
             <h1>Прошивальщик <span>ESP32</span></h1>
-            <p class="lead">Стирает память, прошивает один или несколько .bin и сохраняет копию flash прямо из браузера. Работает с ESP32, S2, S3, C3, C6, H2 и платами на них, в том числе с M5Stack Cardputer. Файлы читаются у вас на компьютере и на сервер не отправляются.</p>
+            <p class="lead">Прошивает один или несколько .bin, стирает память, показывает данные платы и карту разделов, читает любую область flash, сохраняет копию и открывает монитор порта. Работает с ESP32, S2, S3, C3, C6, H2 и платами на них, в том числе с M5Stack Cardputer. Файлы читаются у вас на компьютере и на сервер не отправляются.</p>
             <noscript><p class="lead warn">Для работы нужен включённый JavaScript.</p></noscript>
         </header>
         <main id="main">
@@ -70,6 +70,7 @@
                 <section class="card" aria-labelledby="s3">
                     <h2 id="s3"><span class="num">3</span>Параметры</h2>
                     <label class="chk first"><input type="checkbox" id="chkErase"><span>Сначала стереть всю память. Пропадут все программы и данные на плате.</span></label>
+                    <label class="chk"><input type="checkbox" id="chkMonAfter" checked><span>После прошивки открыть монитор порта и показать, что плата пишет при запуске.</span></label>
                     <details class="more">
                         <summary>Дополнительно</summary>
                         <div class="row">
@@ -109,6 +110,64 @@
                     <div class="status" id="status" role="status" aria-live="polite">Ждёт подключения.</div>
                     <div id="doneNote"></div>
                     <pre id="log" aria-label="Журнал" hidden></pre>
+                    <div class="row" id="logTools" hidden>
+                        <button type="button" class="b" id="btnLogCopy">Копировать журнал</button>
+                        <button type="button" class="b" id="btnLogSave">Сохранить журнал</button>
+                    </div>
+                </section>
+
+                <section class="card" aria-labelledby="s5">
+                    <h2 id="s5"><span class="num">5</span>Плата</h2>
+                    <div class="row">
+                        <button type="button" class="b" id="btnInfo" disabled>Данные платы</button>
+                        <button type="button" class="b" id="btnParts" disabled>Карта разделов</button>
+                        <button type="button" class="b" id="btnReset" disabled>Перезапустить плату</button>
+                    </div>
+                    <dl class="info" id="infoBox" hidden></dl>
+                    <div id="partBox" hidden></div>
+                    <details class="more">
+                        <summary>Прочитать область flash</summary>
+                        <div class="row">
+                            <label class="fld">Адрес
+                                <input type="text" id="rdAddr" value="0x10000" spellcheck="false" autocomplete="off" list="addrs">
+                            </label>
+                            <label class="fld">Размер (0x100000, 64KB, 1MB)
+                                <input type="text" id="rdSize" value="1MB" spellcheck="false" autocomplete="off">
+                            </label>
+                        </div>
+                        <div class="row padb">
+                            <button type="button" class="b" id="btnRead" disabled>Сохранить в файл</button>
+                            <button type="button" class="b" id="btnMd5" disabled>Контрольная сумма MD5</button>
+                        </div>
+                        <div id="rdNote"></div>
+                    </details>
+                </section>
+
+                <section class="card" aria-labelledby="s6">
+                    <h2 id="s6"><span class="num">6</span>Монитор порта</h2>
+                    <div class="row">
+                        <label class="fld sm">Скорость
+                            <select id="monBaud">
+                                <option>9600</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option>
+                            </select>
+                        </label>
+                        <button type="button" class="b primary" id="btnMon">Открыть монитор</button>
+                        <button type="button" class="b" id="btnMonRst" disabled>Сбросить плату</button>
+                    </div>
+                    <pre id="mon" aria-label="Вывод порта" tabindex="0">Монитор закрыт.</pre>
+                    <div class="row mrow">
+                        <input type="text" id="monIn" placeholder="Отправить в порт" aria-label="Текст для отправки" spellcheck="false" autocomplete="off" disabled>
+                        <select id="monEol" aria-label="Конец строки"><option value="lf">LF</option><option value="crlf">CRLF</option><option value="cr">CR</option><option value="none">без</option></select>
+                        <button type="button" class="b" id="btnSend" disabled>Отправить</button>
+                    </div>
+                    <div class="row mrow">
+                        <button type="button" class="b" id="btnMonClear">Очистить</button>
+                        <button type="button" class="b" id="btnMonCopy">Копировать</button>
+                        <button type="button" class="b" id="btnMonSave">Сохранить в файл</button>
+                        <label class="chk inl"><input type="checkbox" id="chkTs"><span>Время</span></label>
+                        <label class="chk inl"><input type="checkbox" id="chkScroll" checked><span>Прокрутка</span></label>
+                    </div>
+                    <p class="hint">Для монитора нужен обычный рабочий режим платы, не режим загрузки. «Сбросить плату» шлёт импульс по линии RTS: на платах с USB-мостом CH340 или CP210x это перезапуск, на платах с родным USB (S3, C3) может не сработать, тогда выключите и включите плату.</p>
                 </section>
             </div>
 
@@ -129,6 +188,7 @@
                     <li><b>Обрывается на записи.</b> В «Дополнительно» выберите скорость 115200.</li>
                     <li><b>Порт занят.</b> Закройте M5Burner, Arduino IDE, PlatformIO Monitor, другие вкладки с прошивальщиками.</li>
                     <li><b>После прошивки чёрный экран или тишина.</b> Выключите и включите плату. Если не помогло, перепроверьте адреса: полный образ идёт с 0x0, только приложение без загрузчика не запустится.</li>
+                    <li><b>Монитор пустой.</b> Проверьте скорость (у большинства программ 115200) и нажмите «Сбросить плату» или выключите и включите плату. Режим загрузки (G0 при включении) ничего не печатает.</li>
                     <li><b>Копия памяти.</b> Это весь flash от нуля. Её можно вернуть обратно как один файл по адресу 0x0. В копии лежат и сохранённые пароли Wi‑Fi, не публикуйте её.</li>
                 </ul>
             </details>

@@ -1,4 +1,5 @@
 import { ESPLoader, Transport } from "./esptool-js.js";
+import { parsePartTable, parseOtaData, fmtBytes, parseSize, flashVendor, checkTable } from "./parts.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("root");
@@ -15,10 +16,46 @@ let chipName = "";            // например "ESP32-S3"
 let bootOffset = 0;           // где у этого чипа лежит загрузчик
 let files = [];               // { name, bytes, kind, chip, suggest, addrText, auto }
 let eraseTouched = false;
+let portRef = null;          // последний выбранный порт (нужен монитору после отключения от загрузчика)
+let flashTotal = 0;           // размер flash в байтах, если удалось определить
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- запоминание настроек ----------
+const SAVED = ["selBaud", "selSize", "monBaud", "monEol"], SAVED_CHK = ["chkEspOnly", "chkMonAfter", "chkTs", "chkScroll"];
+function loadPrefs() {
+  try {
+    const v = JSON.parse(localStorage.getItem("flasherPrefs") || "{}");
+    for (const id of SAVED) if (v[id] != null && [...$(id).options].some((o) => o.value === v[id])) $(id).value = v[id];
+    for (const id of SAVED_CHK) if (typeof v[id] === "boolean") $(id).checked = v[id];
+  } catch (_) {}
+}
+function savePrefs() {
+  try {
+    const v = {};
+    for (const id of SAVED) v[id] = $(id).value;
+    for (const id of SAVED_CHK) v[id] = $(id).checked;
+    localStorage.setItem("flasherPrefs", JSON.stringify(v));
+  } catch (_) {}
+}
+loadPrefs();
+[...SAVED, ...SAVED_CHK].forEach((id) => $(id).addEventListener("change", savePrefs));
+
+function download(name, data, type) {
+  const url = URL.createObjectURL(new Blob([data], { type: type || "application/octet-stream" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 20000);
+}
+async function copyText(t, btn) {
+  try { await navigator.clipboard.writeText(t); if (btn) { const o = btn.textContent; btn.textContent = "Скопировано"; setTimeout(() => { btn.textContent = o; }, 1200); } }
+  catch (_) { if (btn) { btn.textContent = "Не удалось"; } }
+}
 
 // ---------- журнал и статус ----------
-function log(s) { logEl.hidden = false; logEl.textContent += s + "\n"; logEl.scrollTop = logEl.scrollHeight; }
-function logPart(s) { logEl.hidden = false; logEl.textContent += s; logEl.scrollTop = logEl.scrollHeight; }
+function showLog() { logEl.hidden = false; $("logTools").hidden = false; }
+function log(s) { showLog(); logEl.textContent += s + "\n"; logEl.scrollTop = logEl.scrollHeight; }
+function logPart(s) { showLog(); logEl.textContent += s; logEl.scrollTop = logEl.scrollHeight; }
 const terminal = { clean() { logEl.textContent = ""; }, writeLine(d) { log(d); }, write(d) { logPart(d); } };
 function setStatus(t) { $("status").textContent = t; }
 function setBar(frac, indeterminate) {
@@ -98,6 +135,8 @@ function refresh() {
   $("btnErase").disabled = busy || !loader;
   $("btnBackup").disabled = busy || !loader;
   $("btnBoot").disabled = busy || !loader;
+  for (const id of ["btnInfo", "btnParts", "btnReset", "btnRead", "btnMd5"]) $(id).disabled = busy || !loader;
+  $("btnMon").disabled = busy;
   $("btnConnect").disabled = busy || !!loader;
   $("btnDisconnect").hidden = !loader;
   $("btnDisconnect").disabled = busy;
@@ -160,6 +199,7 @@ async function addFiles(list) {
 // ---------- подключение ----------
 async function connect() {
   if (loader || busy) return;
+  await monStop();
   busy = true; refresh();
   setStatus("Выберите порт в окне браузера…");
   setConn("", "Подключение…");
@@ -167,6 +207,7 @@ async function connect() {
   try {
     const opts = $("chkEspOnly").checked ? { filters: [{ usbVendorId: 0x303a }] } : {};
     port = await navigator.serial.requestPort(opts);
+    portRef = port;
   } catch (e) {
     busy = false; setConn("", "Не подключено");
     setStatus(e && e.name === "NotFoundError" ? "Порт не выбран. Если нужного устройства нет в списке, снимите галочку «только Espressif» или включите режим загрузки." : "Не удалось открыть выбор порта: " + errText(e));
@@ -189,6 +230,8 @@ async function connect() {
     note($("connHint"), "ok", `Устройство на связи: ${esc(chipName)}. Загрузчик у этого чипа по адресу ${hex(bootOffset)}.`);
     applySuggestions();
     renderFiles();
+    flashTotal = flashBytes(await safe(() => loader.detectFlashSize()));
+    await readInfo(true);
   } catch (e) {
     log("Ошибка подключения: " + errText(e));
     await dropConn();
@@ -198,6 +241,8 @@ async function connect() {
   }
   busy = false; refresh();
 }
+
+async function safe(fn) { try { return await fn(); } catch (_) { return undefined; } }
 
 function onLost() {
   loader = null; transport = null;
@@ -301,11 +346,7 @@ $("btnBackup").addEventListener("click", async () => {
     });
     setBar(1, false);
     const name = `flash-backup-${(chipName || "esp").toLowerCase()}-${sz}.bin`;
-    const url = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }));
-    const a = document.createElement("a");
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 20000);
+    download(name, data);
     log("Сохранено: " + name);
     setStatus("Копия сохранена.");
     note($("doneNote"), "ok", `<b>Копия сохранена</b> как ${esc(name)}. Вернуть её на плату можно как один файл по адресу 0x0.`);
@@ -358,7 +399,8 @@ $("btnFlash").addEventListener("click", async () => {
     await dropConn();
     setConn("", "Не подключено");
     setStatus("Готово.");
-    note($("doneNote"), "ok", "<b>Прошито.</b> Выключите и включите плату. Если плата не стартует, проверьте адреса файлов.");
+    note($("doneNote"), "ok", "<b>Прошито.</b> Если плата не стартует, проверьте адреса файлов.");
+    if ($("chkMonAfter").checked) { busy = false; refresh(); await autoMonitor(); busy = true; }
   } catch (e) {
     setBar(0, false);
     const m = errText(e);
@@ -368,5 +410,303 @@ $("btnFlash").addEventListener("click", async () => {
   }
   busy = false; refresh();
 });
+
+// ---------- данные платы ----------
+function infoRow(dl, k, v) { dl.append(el("dt", "", k), el("dd", "", v)); }
+
+async function readInfo(inner) {
+  if (!loader || (busy && !inner)) return;
+  if (!inner) { busy = true; refresh(); }
+  const dl = $("infoBox");
+  dl.textContent = "";
+  const c = loader.chip;
+  const rows = [];
+  const add = (k, v) => { if (v != null && v !== "") rows.push([k, String(v)]); };
+  try {
+    add("Чип", await safe(() => c.getChipDescription(loader)) || chipName);
+    const feat = await safe(() => c.getChipFeatures(loader));
+    if (feat && feat.length) add("Возможности", feat.join(", "));
+    const xt = await safe(() => c.getCrystalFreq(loader));
+    if (xt) add("Кварц", Math.round(xt) + " МГц");
+    add("MAC", await safe(() => c.readMac(loader)));
+    const fid = await safe(() => loader.flashId());
+    if (flashTotal) add("Flash", fmtBytes(flashTotal));
+    if (fid != null) add("Производитель flash", flashVendor(fid));
+    add("Загрузчик по адресу", hex(bootOffset));
+    add("Скорость обмена", Number($("selBaud").value) + " бод");
+  } catch (e) { log("Данные платы: " + errText(e)); }
+  for (const [k, v] of rows) infoRow(dl, k, v);
+  dl.hidden = !rows.length;
+  if (rows.length) log("Данные платы:\n" + rows.map(([k, v]) => `  ${k}: ${v}`).join("\n"));
+  if (!inner) { busy = false; refresh(); }
+}
+$("btnInfo").addEventListener("click", () => readInfo(false));
+
+// ---------- карта разделов ----------
+async function showPartitions() {
+  if (!loader || busy) return;
+  busy = true; refresh();
+  const box = $("partBox");
+  try {
+    setStatus("Читаю таблицу разделов…");
+    const tbl = await loader.readFlash(0x8000, 0xC00);
+    const t = parsePartTable(tbl);
+    box.textContent = "";
+    if (!t.ok) {
+      box.append(el("div", "note bad", t.error || "Таблица разделов не найдена. Плата не прошита или память стёрта."));
+      box.hidden = false;
+      setStatus("Таблица не найдена.");
+      busy = false; refresh();
+      return;
+    }
+    const total = flashTotal || Math.max(...t.entries.map((e) => e.offset + e.size));
+    // полоса: начало flash (загрузчик, таблица), разделы, пустые промежутки
+    const bar = el("div", "pbar");
+    bar.setAttribute("role", "img");
+    bar.setAttribute("aria-label", "Карта flash: " + t.entries.map((e) => `${e.name} ${fmtBytes(e.size)}`).join(", "));
+    let pos = 0;
+    const seg = (cls, size, title) => { const i = el("i", cls); i.style.flex = String(Math.max(size, total / 400)) + " 0 0"; i.title = title; bar.append(i); };
+    for (const e of t.entries.slice().sort((a, b) => a.offset - b.offset)) {
+      if (e.offset > pos) seg("free", e.offset - pos, "свободно " + fmtBytes(e.offset - pos));
+      seg(e.kind, e.size, `${e.name}: ${e.subName}, ${hex(e.offset)}, ${fmtBytes(e.size)}`);
+      pos = Math.max(pos, e.offset + e.size);
+    }
+    if (pos < total) seg("free", total - pos, "свободно " + fmtBytes(total - pos));
+    box.append(bar);
+    const wrap = el("div", "pwrap");
+    const tab = el("table", "ptab");
+    const head = el("tr");
+    ["Раздел", "Тип", "Адрес", "Размер"].forEach((h) => head.append(el("th", "", h)));
+    tab.append(head);
+    for (const e of t.entries) {
+      const r = el("tr");
+      const n = el("td");
+      n.append(el("span", "sw " + e.kind), document.createTextNode(e.name || "(без имени)"));
+      r.append(n, el("td", "", e.kind + " / " + e.subName), el("td", "", hex(e.offset)), el("td", "", fmtBytes(e.size)));
+      tab.append(r);
+    }
+    wrap.append(tab);
+    box.append(wrap);
+    for (const w of checkTable(t.entries, flashTotal)) box.append(el("div", "note warn", w));
+    // выбор запуска (otadata), если он есть в таблице
+    const od = t.entries.find((e) => e.kind === "data" && e.subName === "ota");
+    if (od) {
+      const raw = await safe(() => loader.readFlash(od.offset, Math.min(od.size, 0x2000)));
+      if (raw) {
+        const o = parseOtaData(raw);
+        const txt = o.map((x, i) => (x ? (x.empty ? `сектор ${i}: пусто` : `сектор ${i}: seq ${x.seq}, ${x.state}`) : `сектор ${i}: не прочитан`)).join("; ");
+        const otas = t.entries.filter((e) => e.kind === "app" && /^ota_/.test(e.subName)).length;
+        box.append(el("div", "note", `Выбор запуска (otadata): ${txt}.` + (o.every((x) => !x || x.empty) ? ` Пусто: плата грузит основную программу${otas ? " (factory или test)" : ""}.` : "")));
+      }
+    }
+    box.hidden = false;
+    log("Разделов: " + t.entries.length);
+    setStatus("Готово.");
+  } catch (e) {
+    log("Ошибка чтения таблицы: " + errText(e));
+    setStatus("Не удалось прочитать таблицу разделов.");
+    box.textContent = ""; box.append(el("div", "note bad", "Не удалось прочитать таблицу: " + errText(e))); box.hidden = false;
+  }
+  busy = false; refresh();
+}
+$("btnParts").addEventListener("click", showPartitions);
+
+// ---------- перезапуск платы ----------
+$("btnReset").addEventListener("click", async () => {
+  if (!loader || busy) return;
+  busy = true; refresh();
+  try { setStatus("Перезапускаю…"); await loader.after("hard_reset"); log("Плата перезапущена."); } catch (e) { log("Перезапуск: " + errText(e)); }
+  await dropConn();
+  setConn("", "Не подключено");
+  setStatus("Плата перезапущена. Откройте монитор, чтобы увидеть её вывод.");
+  busy = false; refresh();
+});
+
+// ---------- чтение области flash ----------
+function readArgs() {
+  const a = parseAddr($("rdAddr").value), n = parseSize($("rdSize").value);
+  const out = $("rdNote");
+  if (Number.isNaN(a) || Number.isNaN(n) || n <= 0) { note(out, "bad", "Укажите адрес (0x10000) и размер (0x100000, 64KB, 1MB)."); return null; }
+  if (flashTotal && a + n > flashTotal) { note(out, "bad", `Область выходит за пределы flash (${fmtBytes(flashTotal)}).`); return null; }
+  if (n > 64 * 1048576) { note(out, "bad", "Слишком большая область: не больше 64 МБ."); return null; }
+  note(out, "", "");
+  return { a, n };
+}
+
+$("btnRead").addEventListener("click", async () => {
+  if (!loader || busy) return;
+  const r = readArgs(); if (!r) return;
+  busy = true; refresh();
+  try {
+    logEl.textContent = "";
+    log(`Чтение ${fmtBytes(r.n)} с ${hex(r.a)}…`);
+    setBar(0, false);
+    const data = await loader.readFlash(r.a, r.n, (pkt, got, all) => { setBar(got / all, false); setStatus(`Читаю… ${Math.round((got / all) * 100)}%`); });
+    setBar(1, false);
+    const name = `flash-${hex(r.a).toLowerCase()}-${hex(r.n).toLowerCase()}.bin`;
+    download(name, data);
+    log("Сохранено: " + name);
+    setStatus("Область сохранена.");
+    note($("rdNote"), "ok", `Сохранено: ${esc(name)} (${fmtBytes(r.n)}).`);
+  } catch (e) {
+    setBar(0, false); log("Ошибка: " + errText(e));
+    setStatus("Не удалось прочитать область.");
+    note($("rdNote"), "bad", "Не удалось прочитать: " + esc(errText(e)));
+  }
+  busy = false; refresh();
+});
+
+$("btnMd5").addEventListener("click", async () => {
+  if (!loader || busy) return;
+  const r = readArgs(); if (!r) return;
+  busy = true; refresh();
+  try {
+    setStatus("Считаю MD5 на плате…"); setBar(0, true);
+    const h = await loader.flashMd5sum(r.a, r.n);
+    setBar(0, false);
+    log(`MD5 ${hex(r.a)} + ${fmtBytes(r.n)}: ${h}`);
+    note($("rdNote"), "ok", `MD5 области ${hex(r.a)}, ${fmtBytes(r.n)}: <b>${esc(h)}</b>`);
+    setStatus("Готово.");
+  } catch (e) {
+    setBar(0, false); log("Ошибка MD5: " + errText(e));
+    note($("rdNote"), "bad", "Не удалось посчитать MD5: " + esc(errText(e)));
+    setStatus("Не удалось посчитать MD5.");
+  }
+  busy = false; refresh();
+});
+
+// ---------- журнал ----------
+$("btnLogCopy").addEventListener("click", (e) => copyText(logEl.textContent, e.currentTarget));
+$("btnLogSave").addEventListener("click", () => download("flasher-log.txt", logEl.textContent, "text/plain"));
+
+// ---------- монитор порта ----------
+const monEl = $("mon");
+let mon = null;                 // { port, reader, stop, done }
+let monText = "";
+let monLineStart = true;
+const EOL = { lf: "\n", crlf: "\r\n", cr: "\r", none: "" };
+
+function monSetUi(on) {
+  $("btnMon").textContent = on ? "Закрыть монитор" : "Открыть монитор";
+  $("btnMon").classList.toggle("primary", !on);
+  $("btnMonRst").disabled = !on;
+  $("monIn").disabled = !on;
+  $("btnSend").disabled = !on;
+  $("monBaud").disabled = on;
+}
+
+function monAppend(chunk) {
+  chunk = chunk.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").replace(/\r\n?/g, "\n");
+  if (!chunk) return;
+  let out = "";
+  const parts = chunk.split("\n");
+  for (let i = 0; i < parts.length; i++) {
+    const seg = parts[i];
+    if (seg.length && monLineStart && $("chkTs").checked) { const d = new Date(); out += `[${d.toTimeString().slice(0, 8)}.${String(d.getMilliseconds()).padStart(3, "0")}] `; }
+    if (seg.length) monLineStart = false;
+    out += seg;
+    if (i < parts.length - 1) { out += "\n"; monLineStart = true; }
+  }
+  monText += out;
+  if (monText.length > 300000) monText = monText.slice(-200000);
+  monEl.textContent = monText;
+  if ($("chkScroll").checked) monEl.scrollTop = monEl.scrollHeight;
+}
+
+async function monOpen(port) {
+  await port.open({ baudRate: Number($("monBaud").value), bufferSize: 16384 });
+  const m = { port, reader: port.readable.getReader(), stop: false, done: null };
+  mon = m;
+  if (!monText) monEl.textContent = "";
+  monSetUi(true);
+  const dec = new TextDecoder();
+  m.done = (async () => {
+    try {
+      while (!m.stop) {
+        const { value, done } = await m.reader.read();
+        if (done) break;
+        if (value) monAppend(dec.decode(value, { stream: true }));
+      }
+    } catch (e) {
+      if (!m.stop) monAppend("\n[Связь потеряна: " + errText(e) + "]\n");
+    } finally {
+      try { m.reader.releaseLock(); } catch (_) {}
+      if (mon === m && !m.stop) { try { await port.close(); } catch (_) {} mon = null; monSetUi(false); }
+    }
+  })();
+}
+
+async function monStop() {
+  if (!mon) return;
+  const m = mon;
+  m.stop = true;
+  try { await m.reader.cancel(); } catch (_) {}
+  try { await m.done; } catch (_) {}
+  try { await m.port.close(); } catch (_) {}
+  mon = null;
+  monSetUi(false);
+}
+
+async function monStart() {
+  if (mon || busy) return;
+  try {
+    if (loader) { await dropConn(); setConn("", "Не подключено"); refresh(); }
+    if (!portRef) {
+      const opts = $("chkEspOnly").checked ? { filters: [{ usbVendorId: 0x303a }] } : {};
+      portRef = await navigator.serial.requestPort(opts);
+    }
+    await monOpen(portRef);
+    setStatus("Монитор открыт. Скорость " + $("monBaud").value + ".");
+  } catch (e) {
+    if (e && e.name === "NotFoundError") return;
+    monAppend("\n[Не удалось открыть порт: " + errText(e) + "]\n");
+    if (e && (e.name === "InvalidStateError" || /lost|failed to open/i.test(errText(e)))) portRef = null;
+  }
+}
+
+// После прошивки плата перезагружается: порт может исчезнуть и появиться снова
+async function autoMonitor() {
+  setStatus("Открываю монитор…");
+  for (let i = 0; i < 5 && !mon; i++) {
+    await sleep(i ? 700 : 1200);
+    const ports = (navigator.serial.getPorts ? await safe(() => navigator.serial.getPorts()) : null) || [];
+    const cand = portRef && ports.includes(portRef) ? [portRef, ...ports.filter((p) => p !== portRef)] : ports;
+    for (const p of cand) {
+      try { await monOpen(p); portRef = p; break; } catch (_) {}
+    }
+  }
+  if (mon) setStatus("Готово. Монитор открыт, плата перезапущена.");
+  else { monAppend("[Порт после перезагрузки не найден. Нажмите «Открыть монитор».]\n"); setStatus("Готово. Монитор откройте вручную."); }
+}
+
+$("btnMon").addEventListener("click", () => (mon ? monStop() : monStart()));
+$("btnMonRst").addEventListener("click", async () => {
+  if (!mon) return;
+  try {
+    await mon.port.setSignals({ dataTerminalReady: false, requestToSend: true });
+    await sleep(120);
+    await mon.port.setSignals({ dataTerminalReady: false, requestToSend: false });
+    monAppend("\n[Сброс по RTS]\n");
+  } catch (e) { monAppend("\n[Сброс не удался: " + errText(e) + "]\n"); }
+});
+async function monSend() {
+  if (!mon) return;
+  const inp = $("monIn");
+  const text = inp.value + (EOL[$("monEol").value] || "");
+  if (!inp.value && !text) return;
+  try {
+    const w = mon.port.writable.getWriter();
+    try { await w.write(new TextEncoder().encode(text)); } finally { w.releaseLock(); }
+    monAppend("> " + inp.value + "\n");
+    inp.value = "";
+  } catch (e) { monAppend("\n[Не отправлено: " + errText(e) + "]\n"); }
+}
+$("btnSend").addEventListener("click", monSend);
+$("monIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); monSend(); } });
+$("btnMonClear").addEventListener("click", () => { monText = ""; monEl.textContent = ""; monLineStart = true; });
+$("btnMonCopy").addEventListener("click", (e) => copyText(monText, e.currentTarget));
+$("btnMonSave").addEventListener("click", () => download("serial-log.txt", monText, "text/plain"));
+if ("serial" in navigator) navigator.serial.addEventListener("disconnect", (e) => { if (mon && e.target === mon.port) { monAppend("\n[Устройство отключено]\n"); } });
+window.addEventListener("beforeunload", () => { if (mon) { try { mon.reader.cancel(); } catch (_) {} } });
 
 refresh();
