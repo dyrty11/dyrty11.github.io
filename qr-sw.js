@@ -1,12 +1,12 @@
 /* Офлайн для генератора QR. Трогает только файлы самого генератора, остальной сайт идёт как обычно. */
 'use strict';
-var CACHE = 'qr-v5';
+var CACHE = 'qr-v6';
 var FILES = [
     'qr.html', 'qr.webmanifest', 'qr/qr.css', 'qr/app.js', 'qr/content.js', 'qr/render.js', 'qr/anim.js', 'qr/files.js', 'qr/decode-worker.js',
     'qr/vendor/qrcode.min.js', 'qr/vendor/qrcode_utf8.js', 'qr/vendor/jsQR.min.js', 'qr/qrwasm.js', 'qr/qr_core.wasm',
     'qr/icons/icon-192.png', 'qr/icons/icon-512.png',
     'fonts.css', 'ttyou.css', 'frame-bust.js', 'favicon.svg', 'logo.svg', 'apple-touch-icon.png',
-    'fonts/geist-cyr.woff2', 'fonts/geist-lat.woff2', 'fonts/geist-mono-cyr.woff2', 'fonts/geist-mono-lat.woff2', 'fonts/cormorant-cyr.woff2', 'fonts/cormorant-lat.woff2'
+    'fonts/geist-cyr.woff2', 'fonts/geist-lat.woff2', 'fonts/geist-mono-cyr.woff2', 'fonts/geist-mono-lat.woff2', 'fonts/cormorant-i-cyr.woff2', 'fonts/cormorant-i-lat.woff2'
 ];
 var SCOPE = FILES.map(function (f) { return new URL(f, self.location.href).pathname; });
 

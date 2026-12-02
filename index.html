@@ -6,7 +6,7 @@
     <title>Portfolio: разработчик: сайты, утилиты и приложения</title>
     <meta name="description" content="Портфолио разработчика: веб-проекты, утилиты, приложения. Генератор сайтов для NFC-меток, поиск файлов по содержимому, конструктор шпаргалок.">
     <link rel="canonical" href="https://dyrty11.github.io/">
-    <meta name="theme-color" content="#070612">
+    <meta name="theme-color" content="#000000">
     <meta property="og:site_name" content="Portfolio">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="cards.css">
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="ttyou.css">
-    <link rel="stylesheet" href="lumen.css">
+    <link rel="stylesheet" href="motion.css">
     <script src="theme-init.js"></script>
 </head>
 <body>
@@ -65,17 +65,30 @@
         <a href="contacts.html">Контакты</a>
     </div>
     <div class="page-wrapper">
-        <div class="container" id="main" tabindex="-1">
+        <main id="main" tabindex="-1">
             <section class="hero stage">
-                <div class="hero-copy" data-reveal>
-                    <h1><span class="verb">Делаю</span> сайты, утилиты и приложения</h1>
-                    <p class="lead">Работают в браузере и на Windows, исходный код открыт.</p>
-                    <div class="hero-buttons">
+                <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+                <div class="hero-copy">
+                    <span class="badge appear d1">Исходный код открыт</span>
+                    <h1 class="appear d2">Сайты, утилиты и <em>приложения</em></h1>
+                    <p class="lead appear d3">Работают в браузере и на Windows.</p>
+                    <div class="hero-buttons appear d4">
                         <a href="projects.html" class="btn btn-primary">Смотреть проекты</a>
                         <a href="contacts.html" class="btn">Связаться</a>
                     </div>
                 </div>
-                <div class="well blueprint demo" data-reveal>
+                <ul class="stats appear d5">
+                    <li><b>5</b> проектов</li>
+                    <li><b>0</b> трекеров</li>
+                    <li><b>2</b> платформы: браузер и Windows</li>
+                </ul>
+            </section>
+            <div class="container">
+            <section id="try">
+                <div class="section-header" data-reveal>
+                    <h2 class="section-title">QR-код <em>прямо здесь</em></h2>
+                </div>
+                <div class="well demo" data-reveal>
                     <div class="demo-fields">
                         <label for="demoText">Текст или ссылка</label>
                         <textarea id="demoText" rows="3" maxlength="300" spellcheck="false" autocomplete="off">https://dyrty11.github.io</textarea>
@@ -103,7 +116,7 @@
             </section>
             <section id="projects">
                 <div class="section-header" data-reveal>
-                    <h2 class="section-title">Избранное</h2>
+                    <h2 class="section-title">Избранные <em>проекты</em></h2>
                     <a href="projects.html" class="view-all">Все проекты</a>
                 </div>
                 <div class="projects-grid">
@@ -141,7 +154,7 @@
             </section>
             <section id="about" class="about">
                 <div class="section-header" data-reveal>
-                    <h2 class="section-title">Обо мне</h2>
+                    <h2 class="section-title">Обо <em>мне</em></h2>
                 </div>
                 <div class="about-grid">
                     <div class="about-text" data-reveal>
@@ -160,7 +173,7 @@
             </section>
             <section id="facts">
                 <div class="section-header" data-reveal>
-                    <h2 class="section-title">Что можно проверить</h2>
+                    <h2 class="section-title">Что можно <em>проверить</em></h2>
                 </div>
                 <div class="services-grid">
                     <div class="service-card">
@@ -177,7 +190,8 @@
                     </div>
                 </div>
             </section>
-        </div>
+            </div>
+        </main>
         <footer>
             <div class="footer-content">
                 <a href="index.html" class="logo footer-logo" aria-label="Home">
@@ -206,6 +220,7 @@
     <script src="qr/vendor/qrcode_utf8.js"></script>
     <script src="qr/qrwasm.js"></script>
     <script src="home-qr.js"></script>
+    <script src="wave.js"></script>
     <script src="script.js"></script>
     <script src="reveal.js"></script>
     <script src="featured.js"></script>
