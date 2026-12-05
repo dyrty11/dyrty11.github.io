@@ -24,7 +24,7 @@
         var top = H * 0.12, span = H * 0.58, step = Math.max(6, Math.round(W / 140));
         ctx.lineWidth = 1;
         for (var i = 0; i < LINES; i++) {
-            var k = i / (LINES - 1), y0 = top + span * k, amp = 10 + 46 * Math.sin(k * Math.PI), a = 0.05 + 0.4 * Math.sin(k * Math.PI);
+            var k = i / (LINES - 1), y0 = top + span * k, amp = 10 + 46 * Math.sin(k * Math.PI), a = 0.04 + 0.22 * Math.sin(k * Math.PI);
             ctx.beginPath();
             for (var x = 0; x <= W + step; x += step) {
                 var u = x / W, y = y0 + amp * Math.sin(u * 5.2 + t * 0.55 + k * 3.1) * Math.sin(u * 2.1 - t * 0.3 + k * 1.7) + 14 * Math.sin(u * 11 + t * 0.9 + k * 6);

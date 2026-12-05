@@ -225,7 +225,7 @@
             else if (L.type === 'icon' && ICONS[L.icon]) g += '<path fill="' + lc + '" transform="translate(' + f(ix) + ' ' + f(iy) + ') scale(' + f(is / 24) + ')" d="' + ICONS[L.icon] + '"/>';
             else if (L.type === 'text') {
                 var t = String(L.text || '').slice(0, 4), fs = Math.min(is * 0.8, (is * 1.5) / Math.max(1, t.length * 0.9));
-                g += '<text x="' + f(lx + ls / 2) + '" y="' + f(ly + ls / 2) + '" fill="' + lc + '" font-family="Geist,Arial,Helvetica,sans-serif" font-weight="800" font-size="' + f(fs) + '" text-anchor="middle" dominant-baseline="central">' + xml(t) + '</text>';
+                g += '<text x="' + f(lx + ls / 2) + '" y="' + f(ly + ls / 2) + '" fill="' + lc + '" font-family="Onest,Arial,Helvetica,sans-serif" font-weight="800" font-size="' + f(fs) + '" text-anchor="middle" dominant-baseline="central">' + xml(t) + '</text>';
             }
         }
         g += '</g>';
@@ -242,7 +242,7 @@
                 var text = String(o.frameText || '').slice(0, 28), fs2 = Math.min(lab * 0.46, (W - 2 * pad) / Math.max(4, text.length * 0.62));
                 var ty = fr === 'top' ? (lab + pad) / 2 : pad + side + (lab + pad) / 2 - pad * 0.0;
                 if (fr === 'top') ty = (pad + lab) / 2; else ty = pad + side + (lab + pad) / 2;
-                out += '<text x="' + f(W / 2) + '" y="' + f(ty) + '" fill="' + onColor(fc) + '" font-family="Geist,Arial,Helvetica,sans-serif" font-weight="800" font-size="' + f(fs2) + '" text-anchor="middle" dominant-baseline="central" letter-spacing="' + f(fs2 * 0.06) + '">' + xml(text) + '</text>';
+                out += '<text x="' + f(W / 2) + '" y="' + f(ty) + '" fill="' + onColor(fc) + '" font-family="Onest,Arial,Helvetica,sans-serif" font-weight="800" font-size="' + f(fs2) + '" text-anchor="middle" dominant-baseline="central" letter-spacing="' + f(fs2 * 0.06) + '">' + xml(text) + '</text>';
             }
         } else out = g;
 
