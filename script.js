@@ -212,6 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mobileMenuBtn && mobileNav) {
         const toggleMenu = () => { const isActive = mobileNav.classList.toggle('active'); menuBackdrop.classList.toggle('active', isActive); document.body.classList.toggle('menu-open', isActive); };
         mobileMenuBtn.addEventListener('click', toggleMenu); menuBackdrop.addEventListener('click', toggleMenu);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mobileNav.classList.contains('active')) { toggleMenu(); mobileMenuBtn.focus(); } });
         mobileNav.querySelectorAll('a').forEach(link => { link.addEventListener('click', () => { mobileNav.classList.remove('active'); menuBackdrop.classList.remove('active'); document.body.classList.remove('menu-open'); }); });
     }
 

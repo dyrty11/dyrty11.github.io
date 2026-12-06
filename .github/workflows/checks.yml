@@ -17,5 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Проверки сайта (CSP, ссылки, секреты)
         run: python3 .github/scripts/check_site.py
+      - name: Нейрослоп в тексте
+        run: python3 .github/scripts/check_slop.py
       - name: Синтаксис JavaScript
         run: for f in *.js; do node --check "$f"; done
