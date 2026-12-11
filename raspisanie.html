@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание уроков на виджет — Portfolio</title>
+    <meta name="description" content="Расписание из МЭШ или «Моей школы» превращается в виджет на iPhone. Вставьте текст или PDF. Всё обрабатывается в браузере.">
+    <link rel="canonical" href="https://dyrty11.github.io/raspisanie.html">
+    <meta name="theme-color" content="#000000">
+    <meta property="og:site_name" content="Portfolio">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Расписание уроков на виджет — Portfolio">
+    <meta property="og:description" content="Расписание из МЭШ или «Моей школы» превращается в виджет на iPhone. Вставьте текст или PDF. Всё обрабатывается в браузере.">
+    <meta property="og:url" content="https://dyrty11.github.io/raspisanie.html">
+    <meta property="og:image" content="https://dyrty11.github.io/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; upgrade-insecure-requests; base-uri 'none'; form-action 'none';">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script src="frame-bust.js"></script>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="raspisanie.css">
+</head>
+<body>
+    <main>
+        <a class="back" href="index.html">← Назад в портфолио</a>
+        <h1>Расписание <em>на виджет</em></h1>
+        <p class="lead">Вставьте расписание и получите виджет с уроками на экране телефона.</p>
+        <p class="badge">В основном поддерживается «Моя школа» и МЭШ</p>
+        <noscript><p class="status bad">Для работы нужен включённый JavaScript.</p></noscript>
+
+        <section class="card">
+            <h2>1. Добавьте расписание</h2>
+            <label class="btn primary file">Выбрать PDF<input type="file" id="file" accept="application/pdf,.pdf"></label>
+            <p class="hint">Альбомный PDF лучше: в нём названия предметов обрезаются реже.</p>
+            <label for="text">Или вставьте текст из «Поделиться»</label>
+            <textarea id="text" rows="7" spellcheck="false" placeholder="Расписание на пт 11 декабря 2026:&#10;&#10;08:15-08:55 Биология (к201)&#10;09:05-09:45 Литература (к101)"></textarea>
+            <button type="button" class="btn" id="add">Добавить из текста</button>
+            <p class="status" id="status" role="status"></p>
+            <p class="hint">Кабинеты есть только в тексте: добавьте дни текстом, и они появятся. Файл и текст никуда не отправляются.</p>
+        </section>
+
+        <section id="result" hidden>
+            <h2>2. Проверьте</h2>
+            <p class="hint">Название и кабинет можно исправить прямо здесь. Расписание хранится только в этом браузере.</p>
+            <div class="week" id="week"></div>
+            <button type="button" class="btn quiet" id="clear">Очистить всё</button>
+
+            <h2>3. Поставьте виджет</h2>
+            <div class="columns">
+                <div class="card">
+                    <h3>iPhone</h3>
+                    <ol>
+                        <li>Установите бесплатное приложение <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a> (в App Store отметка 16+).</li>
+                        <li>Нажмите кнопку ниже, чтобы скопировать код виджета.</li>
+                        <li>В Scriptable нажмите «+», вставьте код и назовите «Расписание».</li>
+                        <li>Удерживайте пустое место на экране, добавьте виджет Scriptable (лучше большой).</li>
+                        <li>Удерживайте виджет → «Изменить виджет» → Script: «Расписание».</li>
+                    </ol>
+                    <button type="button" class="btn primary" id="copy">Скопировать код виджета</button>
+                    <p class="status" id="copyStatus" role="status"></p>
+                    <textarea id="code" rows="5" readonly hidden aria-label="Код виджета"></textarea>
+                </div>
+                <div class="card">
+                    <h3>Как это выглядит</h3>
+                    <div class="phone-widget" id="preview" aria-label="Пример виджета"></div>
+                    <p class="hint">Android-виджет ещё в работе.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="raspisanie-parse.js"></script>
+    <script src="raspisanie.js"></script>
+</body>
+</html>
