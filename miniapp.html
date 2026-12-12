@@ -3,40 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Расписание в боте — Portfolio</title>
-    <meta name="description" content="Мини-приложение Telegram-бота: добавьте PDF или текст расписания из «Моей школы».">
+    <title>Приложение dyrty11 — Portfolio</title>
+    <meta name="description" content="Мини-приложение Telegram-бота: расписание уроков, QR-коды, пароли, проекты и FilePilot.">
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#14111f">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; connect-src 'self' https://tight-hat-fd58.vig5750.workers.dev; upgrade-insecure-requests; base-uri 'none'; form-action 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; object-src 'none'; connect-src 'self' https://tight-hat-fd58.vig5750.workers.dev; upgrade-insecure-requests; base-uri 'none'; form-action 'none';">
     <meta name="referrer" content="no-referrer">
     <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="tokens.css">
-    <link rel="stylesheet" href="raspisanie.css">
     <link rel="stylesheet" href="miniapp.css">
 </head>
 <body>
-    <main>
-        <h1>Расписание <em>в боте</em></h1>
-        <p class="lead">Добавьте PDF или текст, проверьте уроки и сохраните в бота.</p>
-        <p class="status bad" id="outside" hidden>Откройте эту страницу кнопкой «PDF в боте» в Telegram-боте: так бот узнает, чьё это расписание.</p>
-
-        <section class="card" id="form">
-            <label class="btn primary file">Выбрать PDF<input type="file" id="file" accept="application/pdf,.pdf"></label>
-            <label for="text">Или вставьте текст из «Поделиться»</label>
-            <textarea id="text" rows="5" spellcheck="false" placeholder="Расписание на пт 11 декабря:&#10;08:15-08:55 Биология (к201)"></textarea>
-            <button type="button" class="btn" id="add">Добавить из текста</button>
-            <p class="status" id="status" role="status"></p>
-        </section>
-
-        <section id="result" hidden>
-            <div class="week" id="week"></div>
-        </section>
-        <div class="savebar" id="savebar" hidden>
-            <button type="button" class="btn primary" id="save">Сохранить в бота</button>
-        </div>
-    </main>
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+    <header class="top"><h1 id="screenTitle">Главная</h1></header>
+    <main id="view"></main>
+    <nav class="tabs" aria-label="Разделы">
+        <button type="button" class="tab" data-tab="home"><span class="ico">🏠</span><span>Главная</span></button>
+        <button type="button" class="tab" data-tab="schedule"><span class="ico">📅</span><span>Уроки</span></button>
+        <button type="button" class="tab" data-tab="qr"><span class="ico">🔳</span><span>QR</span></button>
+        <button type="button" class="tab" data-tab="password"><span class="ico">🔑</span><span>Пароль</span></button>
+        <button type="button" class="tab" data-tab="more"><span class="ico">💬</span><span>Связь</span></button>
+    </nav>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <noscript><p class="notice">Для работы нужен включённый JavaScript.</p></noscript>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="raspisanie-parse.js"></script>
+    <script src="qr/vendor/qrcode.min.js"></script>
+    <script src="qr/vendor/qrcode_utf8.js"></script>
+    <script src="qr/render.js"></script>
+    <script src="miniapp-core.js"></script>
+    <script src="miniapp-home.js"></script>
+    <script src="miniapp-schedule.js"></script>
+    <script src="miniapp-qr.js"></script>
+    <script src="miniapp-more.js"></script>
     <script src="miniapp.js"></script>
 </body>
 </html>
