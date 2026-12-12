@@ -3,12 +3,14 @@
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="4dp"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingBottom="2dp"
-    android:paddingLeft="4dp"
-    android:paddingRight="4dp"
-    android:paddingTop="2dp">
+    android:background="@drawable/glass_row"
+    android:paddingBottom="3dp"
+    android:paddingLeft="8dp"
+    android:paddingRight="10dp"
+    android:paddingTop="3dp">
 
     <!-- обычный View в виджетах запрещён, поэтому цветная полоса сделана из ImageView -->
     <ImageView

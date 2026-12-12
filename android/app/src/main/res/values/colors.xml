@@ -3,4 +3,12 @@
     <color name="w_ink">#15121F</color>
     <color name="w_muted">#77718A</color>
     <color name="icon_bg">#14111F</color>
+    <color name="glass_a">#CCD6E0FF</color>
+    <color name="glass_b">#CCDDF4F2</color>
+    <color name="glass_edge">#CCFFFFFF</color>
+    <color name="glass_sheen">#66FFFFFF</color>
+    <color name="glass_chip">#73FFFFFF</color>
+    <color name="glass_chip_edge">#B3FFFFFF</color>
+    <color name="glass_chip_live">#D9FFFFFF</color>
+    <color name="glass_live_edge">#FFFFFFFF</color>
 </resources>

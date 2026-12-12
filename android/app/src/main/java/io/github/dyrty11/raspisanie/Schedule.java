@@ -105,6 +105,35 @@ final class Schedule {
         return null;
     }
 
+    /** Выбранный в виджете день: показываем его, пока не наступит следующая дата. -1, если выбор не нужен. */
+    static int selectedDay(Context context, Calendar now) {
+        SharedPreferences p = context.getSharedPreferences("widget", Context.MODE_PRIVATE);
+        return p.getInt("stamp", 0) == stamp(now) ? p.getInt("day", -1) : -1;
+    }
+
+    static void setSelectedDay(Context context, Calendar now, int day) {
+        context.getSharedPreferences("widget", Context.MODE_PRIVATE).edit().putInt("day", day).putInt("stamp", stamp(now)).apply();
+    }
+
+    private static int stamp(Calendar now) {
+        return now.get(Calendar.YEAR) * 1000 + now.get(Calendar.DAY_OF_YEAR);
+    }
+
+    /** Конкретный день недели (0 это понедельник), даже если уроков в нём нет. */
+    static Pick pickFixed(JSONObject data, Calendar now, int day) {
+        Pick pick = new Pick();
+        pick.day = day;
+        pick.shift = (day - dayIndex(now) + 7) % 7;
+        JSONArray list = data.optJSONArray(String.valueOf(day));
+        pick.lessons = list == null ? new JSONArray() : list;
+        return pick;
+    }
+
+    static boolean hasLessons(JSONObject data, int day) {
+        JSONArray list = data.optJSONArray(String.valueOf(day));
+        return list != null && list.length() > 0;
+    }
+
     static String title(Pick pick) {
         if (pick == null) return "Расписание";
         if (pick.shift == 0) return "Сегодня · " + DAYS[pick.day].toLowerCase();

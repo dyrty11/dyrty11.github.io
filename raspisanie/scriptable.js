@@ -6,7 +6,7 @@
 const DATA = __DATA__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 2;
+const VERSION = 3;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#f59e0b");
 
@@ -16,16 +16,36 @@ const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes();
 const toMinutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 
-const INK = Color.dynamic(new Color("#15121f"), new Color("#f4f2fb"));
-const MUTED = Color.dynamic(new Color("#77718a"), new Color("#9c95b3"));
-const PAPER = Color.dynamic(new Color("#ffffff"), new Color("#14111f"));
+// «Жидкое стекло»: градиентный фон и полупрозрачные плитки с тонкой светлой кромкой
+const dyn = (light, dark) => Color.dynamic(new Color(light[0], light[1]), new Color(dark[0], dark[1]));
+const INK = dyn(["#1b1740", 1], ["#f7f5ff", 1]);
+const MUTED = dyn(["#5b5780", 1], ["#b9b3d6", 1]);
+const GLASS = dyn(["#ffffff", 0.55], ["#ffffff", 0.1]);
+const GLASS_LIVE = dyn(["#ffffff", 0.85], ["#ffffff", 0.22]);
+const EDGE = dyn(["#ffffff", 0.9], ["#ffffff", 0.24]);
+
+function background() {
+  const gradient = new LinearGradient();
+  gradient.colors = [dyn(["#cfd8ff", 1], ["#3b2a7a", 1]), dyn(["#eadcff", 1], ["#143a5c", 1]), dyn(["#c8eefa", 1], ["#241046", 1])];
+  gradient.locations = [0, 0.55, 1];
+  gradient.startPoint = new Point(0, 0);
+  gradient.endPoint = new Point(1, 1);
+  return gradient;
+}
+
+function glass(stack, strong = false, radius = 14) {
+  stack.backgroundColor = strong ? GLASS_LIVE : GLASS;
+  stack.cornerRadius = radius;
+  stack.borderColor = EDGE;
+  stack.borderWidth = 1;
+}
 
 // сегодня, если уроки ещё идут, иначе ближайший учебный день
 function pickDay() {
   for (let shift = 0; shift < 8; shift++) {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift);
     const list = DATA[(date.getDay() + 6) % 7] || [];
-    if (list.length && (shift > 0 || toMinutes(list[list.length - 1][1]) > minute)) return { date, list, shift };
+    if (list.length && (shift > 0 || toMinutes(list[list.length - 1][1]) > minute)) return { date, list, shift, index: (date.getDay() + 6) % 7 };
   }
   return null;
 }
@@ -90,11 +110,51 @@ if (config.runsInApp) {
   }
 }
 
-const day = pickDay();
+// Какой день показывать: параметр виджета («завтра», «пн»…) или ссылка из приложения (?day=0…5), иначе автоматически
+const todayIndex = (now.getDay() + 6) % 7;
+const SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+function forcedDay() {
+  const query = args.queryParameters && args.queryParameters.day;
+  if (query !== undefined && /^[0-5]$/.test(query)) return Number(query);
+  const text = String(args.widgetParameter || "").trim().toLowerCase();
+  if (text === "сегодня") return todayIndex;
+  if (text === "завтра") return (todayIndex + 1) % 7;
+  const byName = SHORT.findIndex((d) => text.startsWith(d.toLowerCase()));
+  return byName;
+}
+function dayAt(index) {
+  const shift = (index - todayIndex + 7) % 7;
+  return { date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift), list: DATA[index] || [], shift, index };
+}
+
+const forced = forcedDay();
+const day = forced >= 0 ? dayAt(forced) : pickDay();
 const widget = new ListWidget();
-const title = !day ? "Расписание" : day.shift === 0 ? "Сегодня" : day.shift === 1 ? "Завтра" : DAYS[(day.date.getDay() + 6) % 7];
+const title = !day ? "Расписание" : day.shift === 0 ? "Сегодня" : day.shift === 1 ? "Завтра" : DAYS[day.index];
 const live = (l) => day.shift === 0 && toMinutes(l[0]) <= minute && minute < toMinutes(l[1]);
 const upcoming = day ? day.list.filter((l) => day.shift > 0 || toMinutes(l[1]) > minute) : [];
+
+// ссылки для касаний: виджет нельзя перерисовать на месте, поэтому касание открывает Scriptable на нужном дне
+const base = URLScheme.forRunningScript();
+const link = (query) => base + (base.includes("?") ? "&" : "?") + query;
+
+// касание урока в приложении: подробности и сколько осталось
+async function showLesson() {
+  const index = args.queryParameters && args.queryParameters.lesson;
+  const lesson = day && index !== undefined ? day.list[Number(index)] : null;
+  if (!lesson) return;
+  const [start, end, name, room] = lesson;
+  let status = "";
+  if (day.shift === 0) {
+    status = toMinutes(end) <= minute ? "Урок закончился" : toMinutes(start) <= minute
+      ? `Идёт сейчас, осталось ${toMinutes(end) - minute} мин` : `Начнётся через ${toMinutes(start) - minute} мин`;
+  }
+  const alert = new Alert();
+  alert.title = name;
+  alert.message = [`${start}–${end}`, room ? `Кабинет ${room}` : "", status].filter(Boolean).join("\n");
+  alert.addAction("Закрыть");
+  await alert.presentAlert();
+}
 
 if (family.startsWith("accessory")) {
   // экран блокировки
@@ -102,7 +162,7 @@ if (family.startsWith("accessory")) {
   text(widget, next ? `${next[0]} ${next[2]}` : "Уроков нет", Font.semiboldSystemFont(13), Color.white(), 2);
   if (next) text(widget, next[3] ? `кабинет ${next[3]}` : title, Font.regularSystemFont(12), Color.white());
 } else {
-  widget.backgroundColor = PAPER;
+  widget.backgroundGradient = background();
   widget.setPadding(14, 14, 12, 14);
   const head = widget.addStack();
   head.centerAlignContent();
@@ -113,36 +173,64 @@ if (family.startsWith("accessory")) {
   } else if (day && family !== "small") {
     const date = `${day.date.getDate()}.${String(day.date.getMonth() + 1).padStart(2, "0")}`;
     // в шапке уже может стоять день недели, тогда справа только число
-    text(head, day.shift < 2 ? `${DAYS[(day.date.getDay() + 6) % 7].toLowerCase()}, ${date}` : date, Font.mediumSystemFont(12), MUTED);
+    text(head, day.shift < 2 ? `${DAYS[day.index].toLowerCase()}, ${date}` : date, Font.mediumSystemFont(12), MUTED);
+  }
+
+  if (family === "large") {
+    // полоса дней: касание открывает приложение на этом дне
+    widget.addSpacer(6);
+    const strip = widget.addStack();
+    strip.centerAlignContent();
+    SHORT.forEach((label, index) => {
+      if (index) strip.addSpacer(4);
+      const pill = strip.addStack();
+      pill.setPadding(3, 0, 3, 0);
+      pill.size = new Size(44, 0);
+      pill.centerAlignContent();
+      pill.addSpacer();
+      const chosen = day && day.index === index;
+      if (chosen) glass(pill, true, 10);
+      else if (DATA[index]) glass(pill, false, 10);
+      text(pill, label, chosen ? Font.boldSystemFont(12) : Font.mediumSystemFont(12), DATA[index] ? INK : MUTED);
+      pill.addSpacer();
+      pill.url = link(`day=${index}`);
+    });
   }
   widget.addSpacer(8);
 
   if (!day) {
     text(widget, "Уроков нет", Font.mediumSystemFont(15), MUTED);
+  } else if (!day.list.length) {
+    text(widget, "В этот день уроков нет", Font.mediumSystemFont(15), MUTED);
   } else if (family === "small") {
-    const [first, second] = upcoming;
-    const bar = widget.addStack();
+    const [first, second] = upcoming.length ? upcoming : day.list;
+    const card = widget.addStack();
+    card.layoutVertically();
+    card.setPadding(8, 10, 8, 10);
+    glass(card, live(first));
+    const bar = card.addStack();
     bar.size = new Size(28, 4);
     bar.backgroundColor = new Color(first[4]);
     bar.cornerRadius = 2;
-    widget.addSpacer(6);
-    text(widget, first[2], Font.semiboldSystemFont(16), INK, 2);
-    text(widget, `${live(first) ? "до " + first[1] : "в " + first[0]}${first[3] ? " · каб. " + first[3] : ""}`,
+    card.addSpacer(5);
+    text(card, first[2], Font.semiboldSystemFont(16), INK, 2);
+    text(card, `${live(first) ? "до " + first[1] : "в " + first[0]}${first[3] ? " · каб. " + first[3] : ""}`,
       Font.mediumSystemFont(12), MUTED);
     widget.addSpacer();
     if (second) text(widget, `Потом: ${second[2]}`, Font.regularSystemFont(11), MUTED);
   } else {
-    const limit = family === "medium" ? 3 : 8;
+    const limit = family === "medium" ? 3 : 7;
     // окно списка начинается с ближайшего урока, но не оставляет пустоту внизу
-    const from = Math.max(0, Math.min(day.list.length - limit, day.list.indexOf(upcoming[0])));
-    for (const lesson of day.list.slice(from, from + limit)) {
+    const first = upcoming.length ? day.list.indexOf(upcoming[0]) : 0;
+    const from = Math.max(0, Math.min(day.list.length - limit, first));
+    day.list.slice(from, from + limit).forEach((lesson, offset) => {
       const [start, end, name, room, color] = lesson;
       const past = day.shift === 0 && toMinutes(end) <= minute;
       const row = widget.addStack();
       row.centerAlignContent();
-      row.setPadding(3, 6, 3, 8);
-      row.cornerRadius = 9;
-      if (live(lesson)) row.backgroundColor = new Color(color, 0.18);
+      row.setPadding(4, 8, 4, 10);
+      glass(row, live(lesson), 12);
+      row.url = link(`day=${day.index}&lesson=${from + offset}`);
       const bar = row.addStack();
       bar.size = new Size(4, family === "medium" ? 24 : 26);
       bar.backgroundColor = new Color(color, past ? 0.35 : 1);
@@ -157,8 +245,8 @@ if (family.startsWith("accessory")) {
       text(row, name, live(lesson) ? Font.boldSystemFont(14) : Font.mediumSystemFont(14), past ? MUTED : INK);
       row.addSpacer();
       if (room) text(row, room, Font.mediumSystemFont(12), MUTED);
-      widget.addSpacer(2);
-    }
+      widget.addSpacer(3);
+    });
     widget.addSpacer();
   }
 }
@@ -168,6 +256,9 @@ const edges = day && day.shift === 0 ? day.list.flatMap((l) => [toMinutes(l[0]),
 const nextEdge = edges.length ? Math.min(...edges) : 24 * 60 + 1;
 widget.refreshAfterDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, nextEdge);
 
-if (config.runsInApp) await widget.presentLarge();
+if (config.runsInApp) {
+  await showLesson();
+  await widget.presentLarge();
+}
 Script.setWidget(widget);
 Script.complete();
