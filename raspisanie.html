@@ -69,8 +69,19 @@
                 <div class="card">
                     <h3>Как это выглядит</h3>
                     <div class="phone-widget" id="preview" aria-label="Пример виджета"></div>
-                    <p class="hint">Android-виджет ещё в работе.</p>
                 </div>
+            </div>
+            <div class="card android">
+                <h3>Android</h3>
+                <ol>
+                    <li><a href="https://github.com/dyrty11/dyrty11.github.io/releases/latest/download/raspisanie.apk" rel="noopener noreferrer">Скачайте приложение</a> (raspisanie.apk) и установите. Телефон спросит разрешение на установку из этого источника, разрешите.</li>
+                    <li>Нажмите «Открыть в приложении»: расписание перенесётся само. Если не открылось, нажмите «Скопировать для Android», а в приложении «Вставить из буфера».</li>
+                    <li>Удерживайте пустое место на экране → «Виджеты» → «Расписание».</li>
+                </ol>
+                <a class="btn primary" id="openApp" role="button">Открыть в приложении</a>
+                <button type="button" class="btn" id="copyAndroid">Скопировать для Android</button>
+                <p class="status" id="androidStatus" role="status"></p>
+                <p class="hint">Приложение подписано ключом проекта и не просит доступа к интернету, контактам и файлам. Расписание остаётся на телефоне.</p>
             </div>
         </section>
     </main>

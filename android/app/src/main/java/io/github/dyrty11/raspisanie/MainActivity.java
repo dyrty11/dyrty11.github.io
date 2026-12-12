@@ -1,0 +1,138 @@
+package io.github.dyrty11.raspisanie;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+    private static final String PAGE = "https://dyrty11.github.io/raspisanie.html";
+    private static final int INK = Color.parseColor("#F4F2FB");
+    private static final int MUTED = Color.parseColor("#9C95B3");
+    private static final int ACCENT = Color.parseColor("#F59E0B");
+    private LinearLayout content;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        ScrollView scroll = new ScrollView(this);
+        content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(20);
+        content.setPadding(pad, dp(36), pad, pad);
+        scroll.addView(content, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        setContentView(scroll);
+        handle(getIntent());
+        render();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handle(intent);
+        render();
+    }
+
+    /** Ссылка «Открыть в приложении» со страницы: raspisanie://import?d=... */
+    private void handle(Intent intent) {
+        Uri uri = intent == null ? null : intent.getData();
+        if (uri == null || !"raspisanie".equals(uri.getScheme())) return;
+        String encoded = uri.getQueryParameter("d");
+        saved(encoded == null ? -1 : Schedule.save(this, Schedule.decodeLink(encoded)));
+    }
+
+    private void pasteFromClipboard() {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = clipboard.getPrimaryClip();
+        CharSequence text = clip != null && clip.getItemCount() > 0 ? clip.getItemAt(0).coerceToText(this) : null;
+        saved(text == null ? -1 : Schedule.save(this, text.toString()));
+        render();
+    }
+
+    private void saved(int count) {
+        if (count < 0) {
+            Toast.makeText(this, "Не получилось. Скопируйте расписание на странице заново.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        ScheduleWidget.refreshAll(this);
+        Toast.makeText(this, "Расписание сохранено, уроков: " + count, Toast.LENGTH_SHORT).show();
+    }
+
+    private void render() {
+        content.removeAllViews();
+        text("Расписание", 30, INK, true);
+        JSONObject data = Schedule.load(this);
+
+        if (data.length() == 0) {
+            text("Расписания пока нет.", 16, INK, false).setPadding(0, dp(12), 0, 0);
+            text("1. Откройте страницу и добавьте PDF или текст из «Моей школы».\n"
+                    + "2. Нажмите «Открыть в приложении» или «Скопировать для Android».\n"
+                    + "3. Вернитесь сюда: если копировали, нажмите «Вставить из буфера».", 14, MUTED, false).setPadding(0, dp(8), 0, 0);
+        } else {
+            for (int day = 0; day < 7; day++) {
+                JSONArray list = data.optJSONArray(String.valueOf(day));
+                if (list == null) continue;
+                TextView title = text(Schedule.DAYS[day], 15, ACCENT, true);
+                title.setPadding(0, dp(18), 0, dp(4));
+                for (int i = 0; i < list.length(); i++) {
+                    JSONArray l = list.optJSONArray(i);
+                    if (l == null) continue;
+                    String room = l.optString(3);
+                    text(l.optString(0) + "  " + l.optString(2) + (room.isEmpty() ? "" : "  · " + room), 14, INK, false);
+                }
+            }
+        }
+
+        button("Открыть страницу с расписанием", true, v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PAGE))));
+        button("Вставить из буфера", false, v -> pasteFromClipboard());
+        text("Виджет: удерживайте пустое место на главном экране, выберите «Виджеты» и «Расписание». Размер можно менять.", 13, MUTED, false)
+                .setPadding(0, dp(22), 0, 0);
+        text("Данные хранятся только на этом телефоне.", 13, MUTED, false).setPadding(0, dp(6), 0, 0);
+    }
+
+    private TextView text(String value, int sp, int color, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        view.setTextColor(color);
+        view.setLineSpacing(0, 1.15f);
+        if (bold) view.setTypeface(Typeface.DEFAULT_BOLD);
+        content.addView(view);
+        return view;
+    }
+
+    private void button(String label, boolean primary, View.OnClickListener listener) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setAllCaps(false);
+        button.setTextColor(primary ? Color.parseColor("#14111F") : INK);
+        button.setBackgroundColor(primary ? ACCENT : Color.parseColor("#2A2540"));
+        button.setOnClickListener(listener);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        params.topMargin = dp(primary ? 26 : 10);
+        params.gravity = Gravity.CENTER;
+        content.addView(button, params);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}

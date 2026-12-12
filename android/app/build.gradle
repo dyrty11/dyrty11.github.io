@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.dyrty11.raspisanie'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.dyrty11.raspisanie'
+        minSdk 26
+        targetSdk 34
+        versionCode (System.getenv('RUN_NUMBER') ?: '1').toInteger()
+        versionName '1.' + (System.getenv('RUN_NUMBER') ?: '0')
+    }
+
+    // Ключ лежит в репозитории: он нужен только затем, чтобы обновления ставились поверх прошлых.
+    // Приложение не хранит ничего ценного, поэтому ключ не секрет.
+    signingConfigs {
+        release {
+            storeFile file('signing.keystore')
+            storePassword 'raspisanie'
+            keyAlias 'raspisanie'
+            keyPassword 'raspisanie'
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

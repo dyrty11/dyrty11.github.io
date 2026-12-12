@@ -1,0 +1,122 @@
+package io.github.dyrty11.raspisanie;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
+
+/** Расписание хранится на телефоне: {"0":[["08:15","08:55","Биология","201","#10b981"], ...]}, 0 это понедельник. */
+final class Schedule {
+    static final String[] DAYS = {"Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"};
+    private static final String PREFS = "schedule";
+
+    /** Какой день показывать и сколько осталось до его конца. */
+    static final class Pick {
+        int day;
+        int shift;
+        JSONArray lessons;
+    }
+
+    static JSONObject load(Context context) {
+        try {
+            return new JSONObject(prefs(context).getString("data", "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    /** Принимает JSON расписания, возвращает число уроков или -1, если формат неверный. */
+    static int save(Context context, String json) {
+        try {
+            JSONObject data = new JSONObject(json.trim());
+            JSONObject clean = new JSONObject();
+            int count = 0;
+            for (int day = 0; day < 7; day++) {
+                JSONArray list = data.optJSONArray(String.valueOf(day));
+                if (list == null || list.length() == 0) continue;
+                JSONArray safe = new JSONArray();
+                for (int i = 0; i < Math.min(list.length(), 14); i++) {
+                    JSONArray l = list.getJSONArray(i);
+                    String start = l.getString(0);
+                    String end = l.getString(1);
+                    if (!start.matches("\\d{2}:\\d{2}") || !end.matches("\\d{2}:\\d{2}")) return -1;
+                    JSONArray item = new JSONArray();
+                    item.put(start).put(end).put(cut(l.getString(2), 60)).put(cut(l.optString(3, ""), 20));
+                    item.put(l.optString(4, "#8b5cf6").matches("#[0-9a-fA-F]{6}") ? l.optString(4) : "#8b5cf6");
+                    safe.put(item);
+                    count++;
+                }
+                clean.put(String.valueOf(day), safe);
+            }
+            if (count == 0) return -1;
+            prefs(context).edit().putString("data", clean.toString()).apply();
+            return count;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    static String decodeLink(String encoded) {
+        try {
+            return new String(Base64.decode(encoded, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    static int minutes(String time) {
+        return Integer.parseInt(time.substring(0, 2)) * 60 + Integer.parseInt(time.substring(3, 5));
+    }
+
+    static int nowMinutes(Calendar now) {
+        return now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+    }
+
+    static int dayIndex(Calendar date) {
+        return (date.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+    }
+
+    /** Сегодня, пока уроки не закончились, иначе ближайший день с уроками. */
+    static Pick pick(JSONObject data, Calendar now) {
+        int minute = nowMinutes(now);
+        for (int shift = 0; shift < 8; shift++) {
+            Calendar date = (Calendar) now.clone();
+            date.add(Calendar.DAY_OF_YEAR, shift);
+            int day = dayIndex(date);
+            JSONArray list = data.optJSONArray(String.valueOf(day));
+            if (list == null || list.length() == 0) continue;
+            try {
+                String lastEnd = list.getJSONArray(list.length() - 1).getString(1);
+                if (shift == 0 && minutes(lastEnd) <= minute) continue;
+            } catch (Exception e) {
+                continue;
+            }
+            Pick pick = new Pick();
+            pick.day = day;
+            pick.shift = shift;
+            pick.lessons = list;
+            return pick;
+        }
+        return null;
+    }
+
+    static String title(Pick pick) {
+        if (pick == null) return "Расписание";
+        if (pick.shift == 0) return "Сегодня · " + DAYS[pick.day].toLowerCase();
+        if (pick.shift == 1) return "Завтра · " + DAYS[pick.day].toLowerCase();
+        return DAYS[pick.day];
+    }
+
+    private static String cut(String s, int n) {
+        return s.length() > n ? s.substring(0, n) : s;
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+}

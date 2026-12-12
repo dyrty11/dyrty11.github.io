@@ -88,6 +88,7 @@
             week.appendChild(box);
         });
         renderPreview();
+        if (keys.length) $('openApp').setAttribute('href', appLink());
     }
 
     function renderPreview() {
@@ -113,7 +114,7 @@
         });
     }
 
-    function widgetCode() {
+    function widgetData() {
         var data = {};
         Object.keys(days).forEach(function (d) {
             data[d] = days[d].map(function (l) {
@@ -121,7 +122,21 @@
                 return [l.start, l.end, look.short, l.room, look.color];
             });
         });
-        return template.replace('__DATA__', function () { return JSON.stringify(data); });
+        return data;
+    }
+
+    function widgetCode() {
+        var json = JSON.stringify(widgetData());
+        return template.replace('__DATA__', function () { return json; });
+    }
+
+    // ссылка для приложения: данные в адресе, на сервер они не уходят
+    function appLink() {
+        var bytes = new TextEncoder().encode(JSON.stringify(widgetData()));
+        var binary = '';
+        bytes.forEach(function (b) { binary += String.fromCharCode(b); });
+        var encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return 'raspisanie://import?d=' + encoded;
     }
 
     function readPdf(file) {
@@ -184,6 +199,16 @@
         navigator.clipboard.writeText(code).then(function () {
             say('copyStatus', 'Скопировано. Вставьте в Scriptable.');
         }, fallback);
+    });
+
+    $('copyAndroid').addEventListener('click', function () {
+        var json = JSON.stringify(widgetData());
+        if (!navigator.clipboard) return say('androidStatus', 'Браузер не даёт копировать. Нажмите «Открыть в приложении».', true);
+        navigator.clipboard.writeText(json).then(function () {
+            say('androidStatus', 'Скопировано. В приложении нажмите «Вставить из буфера».');
+        }, function () {
+            say('androidStatus', 'Не получилось скопировать. Нажмите «Открыть в приложении».', true);
+        });
     });
 
     // шаблон берём заранее: Safari копирует только сразу по нажатию

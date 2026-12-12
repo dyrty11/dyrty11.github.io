@@ -46,3 +46,5 @@ li { margin-top: var(--space-xs); }
 .phone-widget i { width: 4px; height: 26px; border-radius: 2px; }
 .phone-widget .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 500; }
 .phone-widget .room { color: var(--color-muted); font-size: 12px; }
+.android { margin-top: var(--space-md); }
+.android .btn { margin-right: var(--space-xs); text-decoration: none; }
