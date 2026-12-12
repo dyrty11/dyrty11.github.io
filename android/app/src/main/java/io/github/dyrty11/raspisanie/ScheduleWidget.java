@@ -90,6 +90,15 @@ public class ScheduleWidget extends AppWidgetProvider {
         int chosen = Schedule.selectedDay(context, now);
         Schedule.Pick pick = chosen >= 0 ? Schedule.pickFixed(data, now, chosen) : Schedule.pick(data, now);
 
+        Bundle sizes = manager.getAppWidgetOptions(id);
+        float density = context.getResources().getDisplayMetrics().density;
+        int widthDp = Math.max(120, sizes.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250));
+        int heightDp = Math.max(80, sizes.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180));
+        try {
+            views.setImageViewBitmap(R.id.bg, GlassArt.panel(context, Math.round(widthDp * density), Math.round(heightDp * density), 26));
+        } catch (Throwable ignored) {
+            // без картинки виджет остаётся рабочим, просто без стекла
+        }
         views.setTextViewText(R.id.title, Schedule.title(pick));
         views.removeAllViews(R.id.list);
         int muted = context.getResources().getColor(R.color.w_muted, null);

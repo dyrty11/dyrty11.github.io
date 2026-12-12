@@ -6,7 +6,7 @@
 const DATA = __DATA__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 3;
+const VERSION = 4;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#f59e0b");
 
@@ -31,6 +31,35 @@ function background() {
   gradient.startPoint = new Point(0, 0);
   gradient.endPoint = new Point(1, 1);
   return gradient;
+}
+
+// Фон: цветные световые пятна под плитками. Настоящего размытия в Scriptable нет, поэтому пятна рисуются мягкими кругами.
+function backdrop() {
+  const dark = Device.isUsingDarkAppearance();
+  const size = 360;
+  const ctx = new DrawContext();
+  ctx.size = new Size(size, size);
+  ctx.opaque = true;
+  ctx.respectScreenScale = false;
+  ctx.setFillColor(new Color(dark ? "#171233" : "#dde4ff"));
+  ctx.fillRect(new Rect(0, 0, size, size));
+  const orb = (x, y, radius, hex, peak) => {
+    const steps = 16;
+    for (let i = 0; i < steps; i++) {
+      const r = radius * (1 - i / steps);
+      ctx.setFillColor(new Color(hex, (peak / steps) * 1.3));
+      ctx.fillEllipse(new Rect(x - r, y - r, r * 2, r * 2));
+    }
+  };
+  orb(40, 30, 270, "#8b5cf6", dark ? 0.8 : 0.55);
+  orb(340, 350, 250, "#22d3ee", dark ? 0.7 : 0.5);
+  orb(10, 300, 150, "#f472b6", dark ? 0.55 : 0.4);
+  orb(260, 60, 110, "#fbbf24", dark ? 0.3 : 0.3);
+  for (let i = 0; i < 20; i++) {
+    ctx.setFillColor(new Color("#ffffff", dark ? 0.012 : 0.03));
+    ctx.fillRect(new Rect(0, 0, size, size * 0.42 * (1 - i / 20)));
+  }
+  return ctx.getImage();
 }
 
 function glass(stack, strong = false, radius = 14) {
@@ -162,7 +191,11 @@ if (family.startsWith("accessory")) {
   text(widget, next ? `${next[0]} ${next[2]}` : "Уроков нет", Font.semiboldSystemFont(13), Color.white(), 2);
   if (next) text(widget, next[3] ? `кабинет ${next[3]}` : title, Font.regularSystemFont(12), Color.white());
 } else {
-  widget.backgroundGradient = background();
+  try {
+    widget.backgroundImage = backdrop();
+  } catch (error) {
+    widget.backgroundGradient = background();
+  }
   widget.setPadding(14, 14, 12, 14);
   const head = widget.addStack();
   head.centerAlignContent();

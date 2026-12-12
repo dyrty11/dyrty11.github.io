@@ -33,6 +33,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        try {
+            getWindow().setBackgroundDrawable(new GlassArt.Backdrop());
+        } catch (Throwable ignored) {
+            // останется обычный тёмный фон
+        }
         ScrollView scroll = new ScrollView(this);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -162,17 +167,27 @@ public class MainActivity extends Activity {
                     + "2. Нажмите «Открыть в приложении» или «Скопировать для Android».\n"
                     + "3. Вернитесь сюда: если копировали, нажмите «Вставить из буфера».", 14, MUTED, false).setPadding(0, dp(8), 0, 0);
         } else {
+            LinearLayout root = content;
             for (int day = 0; day < 7; day++) {
                 JSONArray list = data.optJSONArray(String.valueOf(day));
                 if (list == null) continue;
-                TextView title = text(Schedule.DAYS[day], 15, ACCENT, true);
-                title.setPadding(0, dp(18), 0, dp(4));
+                // каждый день лежит на своей стеклянной плашке
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setBackground(GlassArt.card(this, 22, false));
+                card.setPadding(dp(16), dp(12), dp(16), dp(12));
+                LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                cardParams.topMargin = dp(14);
+                root.addView(card, cardParams);
+                content = card;
+                text(Schedule.DAYS[day], 15, ACCENT, true).setPadding(0, 0, 0, dp(4));
                 for (int i = 0; i < list.length(); i++) {
                     JSONArray l = list.optJSONArray(i);
                     if (l == null) continue;
                     String room = l.optString(3);
                     text(l.optString(0) + "  " + l.optString(2) + (room.isEmpty() ? "" : "  · " + room), 14, INK, false);
                 }
+                content = root;
             }
         }
 
@@ -200,12 +215,22 @@ public class MainActivity extends Activity {
         button.setText(label);
         button.setAllCaps(false);
         button.setTextColor(primary ? Color.parseColor("#14111F") : INK);
-        button.setBackgroundColor(primary ? ACCENT : Color.parseColor("#2A2540"));
+        button.setBackground(primary ? accent() : GlassArt.card(this, 16, true));
+        button.setStateListAnimator(null);
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
         params.topMargin = dp(primary ? 26 : 10);
         params.gravity = Gravity.CENTER;
         content.addView(button, params);
+    }
+
+    private android.graphics.drawable.Drawable accent() {
+        android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.parseColor("#FCD34D"), ACCENT, Color.parseColor("#EA8A0A")});
+        fill.setCornerRadius(dp(16));
+        fill.setStroke(dp(1), Color.parseColor("#B3FFFFFF"));
+        return fill;
     }
 
     private int dp(int value) {
