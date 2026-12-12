@@ -91,13 +91,20 @@
         });
     };
 
-    // переключатель из двух-трёх вариантов
+    // переключатель из двух-трёх вариантов: «линза» плавно переезжает к выбранному
     App.segmented = function (options, current, onPick) {
         var box = App.el('div', 'segmented');
-        options.forEach(function (option) {
-            var button = App.el('button', option[0] === current ? 'on' : '', option[1]);
+        var selected = Math.max(0, options.findIndex(function (o) { return o[0] === current; }));
+        box.style.setProperty('--n', options.length);
+        box.style.setProperty('--i', selected);
+        options.forEach(function (option, index) {
+            var button = App.el('button', index === selected ? 'on' : '', option[1]);
             button.type = 'button';
-            button.addEventListener('click', function () { App.haptic(); onPick(option[0]); });
+            button.addEventListener('click', function () {
+                App.haptic();
+                box.style.setProperty('--i', index);
+                setTimeout(function () { onPick(option[0]); }, 200);
+            });
             box.appendChild(button);
         });
         return box;
@@ -130,6 +137,7 @@
             button.classList.toggle('on', button.dataset.tab === name);
             button.setAttribute('aria-current', button.dataset.tab === name ? 'page' : 'false');
         });
+        App.moveLens();
         document.getElementById('screenTitle').textContent = tab.title;
         var view = document.getElementById('view');
         App.clear(view);
@@ -140,4 +148,13 @@
         return result;
     };
     App.current = function () { return current; };
+
+    // стеклянная «линза» под выбранной вкладкой
+    App.moveLens = function () {
+        var lens = document.querySelector('.lens');
+        var active = document.querySelector('.tab.on');
+        if (!lens || !active) return;
+        lens.style.width = active.offsetWidth + 'px';
+        lens.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    };
 }());
