@@ -14,6 +14,11 @@
             card.appendChild(el('small', '', found.live ? 'Идёт сейчас' : 'Следующий урок'));
             card.appendChild(el('strong', '', found.lesson.name));
             card.appendChild(el('span', 'muted', day + found.lesson.start + '–' + found.lesson.end + (found.lesson.room ? ' · кабинет ' + found.lesson.room : '')));
+            var plan = [];
+            if (found.after) plan.push('Дальше: ' + found.after.name + ' в ' + found.after.start);
+            if (found.shift === 0) plan.push('осталось уроков: ' + found.left + ' из ' + found.total + ', конец в ' + found.last.end);
+            else plan.push('в этот день уроков: ' + found.total + ', конец в ' + found.last.end);
+            card.appendChild(el('span', 'muted', plan.join(' · ')));
         } else {
             card.appendChild(el('small', '', 'Расписание'));
             card.appendChild(el('strong', '', App.initData ? 'Добавьте уроки' : 'Откройте из бота'));
@@ -35,6 +40,8 @@
         var title = el('div');
         var version = p.changelog && p.changelog[0] ? ' ' + p.changelog[0].version : '';
         title.appendChild(el('strong', '', 'FilePilot' + version));
+        var released = p.changelog && p.changelog[0] && p.changelog[0].date ? p.changelog[0].date.split('-').reverse().join('.') : '';
+        if (released) title.appendChild(el('small', 'muted', 'Вышла ' + released));
         title.appendChild(el('small', 'muted', (p.tags || []).slice(0, 3).join(' · ')));
         head.appendChild(title);
         card.appendChild(head);

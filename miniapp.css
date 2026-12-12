@@ -143,3 +143,5 @@ textarea, .field input[type="text"], .field input:not([type]), .field input[type
 .toast.bad { border-color: var(--color-error); }
 .toast[hidden] { display: none; }
 @media (min-width: 640px) { body { max-width: 560px; margin: 0 auto; } }
+
+.gap { margin: -2px 0; text-align: center; font-size: var(--text-xs); color: var(--color-muted); }

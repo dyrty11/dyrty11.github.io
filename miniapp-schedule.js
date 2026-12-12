@@ -2,6 +2,7 @@
 (function () {
     'use strict';
     var App = window.App, R = window.Raspisanie, el = App.el;
+    var word = function (n) { return n % 10 === 1 && n % 100 !== 11 ? 'урок' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'урока' : 'уроков'; };
     var DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
     var MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
     var mode = 'today';
@@ -27,7 +28,7 @@
                 var list = lessonsFor(dayDate(shift));
                 for (var i = 0; i < list.length; i++) {
                     if (shift === 0 && toMin(list[i].end) <= now) continue;
-                    return { lesson: list[i], shift: shift, live: shift === 0 && toMin(list[i].start) <= now };
+                    return { lesson: list[i], after: list[i + 1] || null, left: list.length - i, total: list.length, last: list[list.length - 1], shift: shift, live: shift === 0 && toMin(list[i].start) <= now };
                 }
             }
             return null;
@@ -76,15 +77,26 @@
         }
         var last = toMin(list[list.length - 1].end);
         var left = shift === 0 ? (now >= last ? 'уроки закончились' : now >= toMin(list[0].start) ? 'до конца ' + span(last - now) : 'начало в ' + list[0].start) : 'начало в ' + list[0].start;
-        box.appendChild(el('p', 'muted', list.length + ' ' + (list.length > 4 ? 'уроков' : 'урока') + ' · ' + list[0].start + '–' + list[list.length - 1].end + ' · ' + left));
-        list.forEach(function (lesson) { box.appendChild(lessonCard(lesson, shift, now)); });
+        var inSchool = last - toMin(list[0].start), lessonsTotal = 0, gaps = 0;
+        list.forEach(function (l, i) { lessonsTotal += toMin(l.end) - toMin(l.start); if (i) gaps += Math.max(0, toMin(l.start) - toMin(list[i - 1].end)); });
+        box.appendChild(el('p', 'muted', list.length + ' ' + word(list.length) + ' · ' + list[0].start + '–' + list[list.length - 1].end + ' · ' + left));
+        box.appendChild(el('p', 'muted', 'В школе ' + span(inSchool) + ', из них уроки ' + span(lessonsTotal) + (gaps ? ', перемены и окна ' + span(gaps) : '')));
+        list.forEach(function (lesson, i) {
+            if (i) {
+                var gap = toMin(lesson.start) - toMin(list[i - 1].end);
+                if (gap > 0) box.appendChild(el('p', 'gap', (gap >= 25 ? 'Окно ' : 'Перемена ') + span(gap)));
+            }
+            box.appendChild(lessonCard(lesson, shift, now));
+        });
         return box;
     }
 
     function weekView() {
         var box = el('div', 'sched-body');
         var today = dayIndex(new Date());
-        var any = false;
+        var any = false, total = 0, days = 0;
+        var summary = el('p', 'muted');
+        box.appendChild(summary);
         for (var d = 0; d < 7; d++) {
             var list = App.state.days[d];
             if (!list || !list.length) continue;
@@ -92,7 +104,9 @@
             var card = el('div', 'card week-day' + (d === today ? ' today' : ''));
             var head = el('div', 'head');
             head.appendChild(el('strong', '', DAYS[d]));
-            head.appendChild(el('span', 'muted', list[0].start + '–' + list[list.length - 1].end));
+            head.appendChild(el('span', 'muted', list.length + ' ур. · ' + list[0].start + '–' + list[list.length - 1].end));
+            total += list.length;
+            days += 1;
             card.appendChild(head);
             var chips = el('div', 'chips');
             list.forEach(function (lesson) {
@@ -108,6 +122,7 @@
             box.appendChild(card);
         }
         if (!any) box.appendChild(notice('Расписание пока пустое.'));
+        else summary.textContent = total + ' ' + word(total) + ' за неделю, учебных дней: ' + days;
         return box;
     }
 

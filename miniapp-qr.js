@@ -79,7 +79,8 @@
                 if (text.length > 600) { message.textContent = 'Слишком длинный текст, сократите до 600 символов.'; message.classList.add('bad'); return; }
                 var res = Q.build(text, options());
                 if (res.error) { message.textContent = res.error; message.classList.add('bad'); return; }
-                message.textContent = '';
+                var kind = state.mode === 'wifi' ? 'сеть Wi-Fi' : /^https?:\/\//i.test(text) ? 'ссылка' : /^mailto:/i.test(text) ? 'почта' : /^tel:/i.test(text) ? 'телефон' : 'текст';
+                message.textContent = kind + ' · ' + text.length + ' зн. · сетка ' + res.n + '×' + res.n + (res.contrast < 99 ? ' · контраст ' + res.contrast.toFixed(1) + ':1' : '');
                 message.classList.remove('bad');
                 current = res;
                 holder.innerHTML = res.svg;

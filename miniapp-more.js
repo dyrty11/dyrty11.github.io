@@ -42,7 +42,7 @@
                 out.textContent = pw.value;
                 var s = strength(pool);
                 meter.className = 'meter ' + s[1];
-                label.textContent = s[0] + ' · ' + pw.length + ' символов';
+                label.textContent = s[0] + ' · ' + pw.length + ' символов · около ' + Math.round(pw.length * Math.log2(pool)) + ' бит';
             };
             card.appendChild(out);
             card.appendChild(meter);
