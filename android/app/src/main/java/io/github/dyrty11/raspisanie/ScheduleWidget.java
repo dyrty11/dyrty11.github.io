@@ -27,6 +27,7 @@ public class ScheduleWidget extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) render(context, manager, id);
         scheduleNext(context);
+        UpdateJob.ensure(context);
     }
 
     @Override

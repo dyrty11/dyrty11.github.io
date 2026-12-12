@@ -95,9 +95,9 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Фоновая проверка раз в 12 часов, разовое разрешение на уведомления и проверка при открытии. */
+    /** Фоновая проверка раз в 6 часов, разовое разрешение на уведомления и проверка при открытии. */
     private void startUpdateChecks() {
-        UpdateJob.schedule(this);
+        UpdateJob.ensure(this);
         android.content.SharedPreferences prefs = getSharedPreferences("updates", MODE_PRIVATE);
         if (android.os.Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked", false)
                 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -129,6 +129,24 @@ public class MainActivity extends Activity {
         if (uri == null || !"raspisanie".equals(uri.getScheme())) return;
         String encoded = uri.getQueryParameter("d");
         saved(encoded == null ? -1 : Schedule.save(this, Schedule.decodeLink(encoded)));
+    }
+
+    /** Ручная проверка: приложение само проверяет раз в 6 часов в фоне, эта кнопка нужна, чтобы не ждать. */
+    private void checkNow() {
+        Toast.makeText(this, "Проверяю…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            final int latest = Updater.latest();
+            runOnUiThread(() -> {
+                if (latest == 0) {
+                    Toast.makeText(this, "Не получилось проверить. Проверьте интернет.", Toast.LENGTH_LONG).show();
+                } else if (latest > Updater.current(this)) {
+                    newer = latest;
+                    render();
+                } else {
+                    Toast.makeText(this, "Установлена последняя версия", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }).start();
     }
 
     private void pasteFromClipboard() {
@@ -187,8 +205,15 @@ public class MainActivity extends Activity {
             }
         }
 
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            text("Уведомления выключены, поэтому сообщение о новой версии не придёт.", 13, MUTED, false).setPadding(0, dp(22), 0, 0);
+            button("Включить уведомления", false, v -> startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())));
+        }
         button("Открыть страницу с расписанием", true, v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PAGE))));
         button("Вставить из буфера", false, v -> pasteFromClipboard());
+        button("Проверить обновления", false, v -> checkNow());
         text("Виджет: удерживайте пустое место на главном экране, выберите «Виджеты» и «Расписание». Размер можно менять.", 13, MUTED, false)
                 .setPadding(0, dp(22), 0, 0);
         text("Данные хранятся только на этом телефоне. Сеть нужна только для проверки новых версий.", 13, MUTED, false).setPadding(0, dp(6), 0, 0);

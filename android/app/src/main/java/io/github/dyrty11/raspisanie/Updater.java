@@ -61,6 +61,7 @@ final class Updater {
     static void checkAndNotify(Context context) {
         int latest = latest();
         android.content.SharedPreferences prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE);
+        if (latest > 0) prefs.edit().putLong("checked", System.currentTimeMillis()).apply();
         if (latest <= current(context) || latest <= prefs.getInt("notified", 0)) return;
 
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
