@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     private static final int MUTED = Color.parseColor("#9C95B3");
     private static final int ACCENT = Color.parseColor("#F59E0B");
     private LinearLayout content;
+    private int newer;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -41,6 +42,27 @@ public class MainActivity extends Activity {
         setContentView(scroll);
         handle(getIntent());
         render();
+        startUpdateChecks();
+    }
+
+    /** Фоновая проверка раз в 12 часов, разовое разрешение на уведомления и проверка при открытии. */
+    private void startUpdateChecks() {
+        UpdateJob.schedule(this);
+        android.content.SharedPreferences prefs = getSharedPreferences("updates", MODE_PRIVATE);
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked", false)
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            prefs.edit().putBoolean("asked", true).apply();
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        }
+        new Thread(() -> {
+            int latest = Updater.latest();
+            if (latest > Updater.current(this)) {
+                runOnUiThread(() -> {
+                    newer = latest;
+                    render();
+                });
+            }
+        }).start();
     }
 
     @Override
@@ -79,6 +101,10 @@ public class MainActivity extends Activity {
     private void render() {
         content.removeAllViews();
         text("Расписание", 30, INK, true);
+        if (newer > 0) {
+            text("Вышла новая версия 1." + newer, 15, ACCENT, true).setPadding(0, dp(14), 0, 0);
+            button("Скачать обновление", true, v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Updater.APK))));
+        }
         JSONObject data = Schedule.load(this);
 
         if (data.length() == 0) {
@@ -105,7 +131,8 @@ public class MainActivity extends Activity {
         button("Вставить из буфера", false, v -> pasteFromClipboard());
         text("Виджет: удерживайте пустое место на главном экране, выберите «Виджеты» и «Расписание». Размер можно менять.", 13, MUTED, false)
                 .setPadding(0, dp(22), 0, 0);
-        text("Данные хранятся только на этом телефоне.", 13, MUTED, false).setPadding(0, dp(6), 0, 0);
+        text("Данные хранятся только на этом телефоне. Сеть нужна только для проверки новых версий.", 13, MUTED, false).setPadding(0, dp(6), 0, 0);
+        text("Версия 1." + Updater.current(this), 12, MUTED, false).setPadding(0, dp(6), 0, 0);
     }
 
     private TextView text(String value, int sp, int color, boolean bold) {

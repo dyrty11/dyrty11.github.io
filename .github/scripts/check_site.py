@@ -55,6 +55,16 @@ for p in root.rglob("*"):
         if re.search(pat, text):
             errors.append(f"{p.relative_to(root)}: похоже на секрет ({pat[:12]}...)")
 
+# версия виджета в коде и в version.json должна совпадать, иначе уведомление об обновлении придёт зря
+try:
+    import json
+    in_code = re.search(r"const VERSION = (\d+);", (root / "raspisanie" / "scriptable.js").read_text(encoding="utf-8"))
+    published = json.loads((root / "raspisanie" / "version.json").read_text(encoding="utf-8"))["widget"]
+    if not in_code or int(in_code.group(1)) != published:
+        errors.append("raspisanie: VERSION в scriptable.js и widget в version.json не совпадают")
+except (OSError, ValueError, KeyError) as exc:
+    errors.append(f"raspisanie/version.json: {exc}")
+
 if errors:
     print("Найдены проблемы:")
     for e in errors:

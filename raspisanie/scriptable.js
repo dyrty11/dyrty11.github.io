@@ -5,6 +5,11 @@
 // Изменилось расписание: скопируйте код на сайте заново и замените этот.
 const DATA = __DATA__;
 
+// Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
+const VERSION = 2;
+const SITE = "https://dyrty11.github.io/raspisanie.html";
+const ACCENT = new Color("#f59e0b");
+
 const DAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 const family = config.widgetFamily || "large";
 const now = new Date();
@@ -34,6 +39,57 @@ function text(stack, value, font, color, lines = 1) {
   return item;
 }
 
+// Раз в 6 часов спрашиваем у сайта, какая версия последняя. Без сети виджет просто работает дальше.
+async function latestVersion() {
+  let latest = Keychain.contains("raspisanie.latest") ? Number(Keychain.get("raspisanie.latest")) : 0;
+  const checked = Keychain.contains("raspisanie.checked") ? Number(Keychain.get("raspisanie.checked")) : 0;
+  if (Date.now() - checked > 6 * 3600e3) {
+    try {
+      const request = new Request("https://dyrty11.github.io/raspisanie/version.json?t=" + Math.floor(Date.now() / 3600e3));
+      request.timeoutInterval = 5;
+      const info = await request.loadJSON();
+      latest = Number(info.widget) || latest;
+      Keychain.set("raspisanie.latest", String(latest));
+      Keychain.set("raspisanie.checked", String(Date.now()));
+    } catch (e) {}
+  }
+  return latest;
+}
+
+async function announceUpdate(latest) {
+  const told = Keychain.contains("raspisanie.told") ? Number(Keychain.get("raspisanie.told")) : 0;
+  if (told >= latest) return;
+  Keychain.set("raspisanie.told", String(latest));
+  const note = new Notification();
+  note.title = "Вышло обновление виджета расписания";
+  note.body = "Откройте страницу, скопируйте новый код и вставьте его в Scriptable вместо старого.";
+  note.openURL = SITE;
+  await note.schedule();
+}
+
+const latest = await latestVersion();
+const hasUpdate = latest > VERSION;
+if (hasUpdate) await announceUpdate(latest);
+
+if (config.runsInApp) {
+  // при первом запуске из приложения iOS спросит разрешение на уведомления
+  if (!Keychain.contains("raspisanie.asked")) {
+    Keychain.set("raspisanie.asked", "1");
+    const hello = new Notification();
+    hello.title = "Расписание";
+    hello.body = "Теперь я сообщу, когда выйдет новая версия виджета.";
+    await hello.schedule();
+  }
+  if (hasUpdate) {
+    const alert = new Alert();
+    alert.title = "Есть обновление виджета";
+    alert.message = "Откройте страницу, скопируйте новый код и замените им старый в Scriptable.";
+    alert.addAction("Открыть страницу");
+    alert.addCancelAction("Позже");
+    if ((await alert.presentAlert()) === 0) Safari.open(SITE);
+  }
+}
+
 const day = pickDay();
 const widget = new ListWidget();
 const title = !day ? "Расписание" : day.shift === 0 ? "Сегодня" : day.shift === 1 ? "Завтра" : DAYS[(day.date.getDay() + 6) % 7];
@@ -52,7 +108,9 @@ if (family.startsWith("accessory")) {
   head.centerAlignContent();
   text(head, title, Font.boldSystemFont(family === "small" ? 14 : 17), INK);
   head.addSpacer();
-  if (day && family !== "small") {
+  if (hasUpdate && family !== "small") {
+    text(head, "⬆︎ есть обновление", Font.mediumSystemFont(12), ACCENT);
+  } else if (day && family !== "small") {
     const date = `${day.date.getDate()}.${String(day.date.getMonth() + 1).padStart(2, "0")}`;
     // в шапке уже может стоять день недели, тогда справа только число
     text(head, day.shift < 2 ? `${DAYS[(day.date.getDay() + 6) % 7].toLowerCase()}, ${date}` : date, Font.mediumSystemFont(12), MUTED);
