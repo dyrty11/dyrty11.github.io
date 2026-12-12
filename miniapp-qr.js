@@ -64,7 +64,7 @@
         title: 'QR-код',
         render: function (root) {
             if (!Q || !window.qrcode) { root.appendChild(el('p', 'notice', 'Не загрузился генератор QR-кодов. Обновите страницу.')); return; }
-            var preview = el('div', 'glass qr-preview');
+            var preview = el('div', 'card qr-preview');
             var holder = el('div', 'qr-holder');
             var message = el('p', 'status');
             preview.appendChild(holder);
@@ -90,7 +90,7 @@
 
             root.appendChild(App.segmented([['text', 'Ссылка / текст'], ['wifi', 'Wi-Fi']], state.mode, function (m) { state.mode = m; App.show('qr'); }));
 
-            var form = el('div', 'glass block');
+            var form = el('div', 'card block');
             if (state.mode === 'wifi') {
                 form.appendChild(input('Название сети', state.ssid, function (v) { state.ssid = v; later(); }));
                 form.appendChild(input('Пароль', state.pass, function (v) { state.pass = v; later(); }, 'text'));
@@ -107,7 +107,7 @@
             root.appendChild(form);
             root.appendChild(preview);
 
-            var style = el('div', 'glass block');
+            var style = el('div', 'card block');
             style.appendChild(el('h3', '', 'Форма точек'));
             style.appendChild(chips(Q.BODY, state.body, function (v) { state.body = v; App.show('qr'); }));
             style.appendChild(el('h3', '', 'Цвет'));

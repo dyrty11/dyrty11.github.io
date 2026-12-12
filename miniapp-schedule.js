@@ -41,7 +41,7 @@
         var start = toMin(lesson.start), end = toMin(lesson.end);
         var past = shift === 0 && end <= now;
         var live = shift === 0 && start <= now && now < end;
-        var card = el('div', 'glass lesson-card' + (live ? ' live' : '') + (past ? ' past' : ''));
+        var card = el('div', 'card lesson-card' + (live ? ' live' : '') + (past ? ' past' : ''));
         var bar = el('i', 'bar');
         bar.style.backgroundColor = look.color;
         card.appendChild(bar);
@@ -89,7 +89,7 @@
             var list = App.state.days[d];
             if (!list || !list.length) continue;
             any = true;
-            var card = el('div', 'glass week-day' + (d === today ? ' today' : ''));
+            var card = el('div', 'card week-day' + (d === today ? ' today' : ''));
             var head = el('div', 'head');
             head.appendChild(el('strong', '', DAYS[d]));
             head.appendChild(el('span', 'muted', list[0].start + '–' + list[list.length - 1].end));
@@ -114,8 +114,7 @@
     function renderView(root) {
         var has = Object.keys(App.state.days).some(function (d) { return App.state.days[d].length; });
         if (!has) {
-            var empty = el('div', 'glass empty');
-            empty.appendChild(el('div', 'big', '📅'));
+            var empty = el('div', 'card empty');
             empty.appendChild(el('h2', '', 'Расписания пока нет'));
             empty.appendChild(el('p', 'muted', 'Добавьте PDF или текст из «Моей школы»: уроки сохранятся в боте, и он сможет присылать их по утрам.'));
             var add = el('button', 'btn primary', 'Добавить расписание');
@@ -128,7 +127,7 @@
         root.appendChild(App.segmented([['today', 'Сегодня'], ['tomorrow', 'Завтра'], ['week', 'Неделя']], mode, function (m) { mode = m; App.show('schedule'); }));
         root.appendChild(mode === 'week' ? weekView() : dayView(mode === 'tomorrow' ? 1 : 0));
 
-        var tools = el('div', 'glass block');
+        var tools = el('div', 'card block');
         tools.appendChild(App.switchRow('Утром в 7:00', 'Бот пришлёт уроки на день по будням', App.state.morning, function (on, input) {
             App.call('morning', { on: on }).then(function (j) {
                 App.state.morning = j.morning;
@@ -192,7 +191,7 @@
         var drawDays = function () {
             App.clear(days);
             Object.keys(draft).filter(function (d) { return draft[d].length; }).sort().forEach(function (d) {
-                var card = el('div', 'glass edit-day');
+                var card = el('div', 'card edit-day');
                 card.appendChild(el('h3', '', DAYS[d]));
                 draft[d].forEach(function (lesson, index) {
                     var row = el('div', 'edit-lesson');
@@ -233,7 +232,7 @@
         });
         root.appendChild(back);
 
-        var form = el('div', 'glass block');
+        var form = el('div', 'card block');
         var pick = el('label', 'btn primary file', 'Выбрать PDF');
         var file = el('input');
         file.type = 'file';

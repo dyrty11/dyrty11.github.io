@@ -6,7 +6,7 @@
     var abs = function (path) { return new URL(path, App.SITE).href; };
 
     function nextCard(root) {
-        var card = el('button', 'glass next');
+        var card = el('button', 'card next');
         card.type = 'button';
         var found = App.state.ready ? App.sched.nextLesson() : null;
         if (found) {
@@ -24,7 +24,7 @@
     }
 
     function filepilot(p) {
-        var card = el('section', 'glass project featured');
+        var card = el('section', 'card project featured');
         var head = el('div', 'p-head');
         var img = el('img', 'p-icon');
         img.src = 'img/filepilot-icon.png';
@@ -42,7 +42,7 @@
 
         var actions = el('div', 'row-actions');
         (p.downloads || [{ label: p.buttonText, url: p.link }]).forEach(function (d, i) {
-            actions.appendChild(App.link(d.url, '⬇️ ' + d.label, 'btn' + (i ? '' : ' primary')));
+            actions.appendChild(App.link(d.url, d.label, 'btn' + (i ? '' : ' primary')));
         });
         card.appendChild(actions);
 
@@ -59,7 +59,7 @@
             card.appendChild(news);
         }
         var tools = el('div', 'links');
-        tools.appendChild(App.link(abs(p.page), '📖 Подробнее'));
+        tools.appendChild(App.link(abs(p.page), 'Подробнее'));
         card.appendChild(tools);
 
         if (App.initData) {
@@ -72,7 +72,7 @@
     }
 
     function project(p) {
-        var card = el('section', 'glass project');
+        var card = el('section', 'card project');
         if (p.image) {
             var img = el('img', 'p-cover');
             img.src = p.image;

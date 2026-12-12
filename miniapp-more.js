@@ -33,7 +33,7 @@
     App.tabs.password = {
         title: 'Пароль',
         render: function (root) {
-            var card = el('div', 'glass pw-card');
+            var card = el('div', 'card pw-card');
             var out = el('output', 'pw-value');
             var meter = el('div', 'meter');
             var label = el('small', 'muted');
@@ -59,7 +59,7 @@
             card.appendChild(actions);
             root.appendChild(card);
 
-            var opts = el('div', 'glass block');
+            var opts = el('div', 'card block');
             var range = el('label', 'field');
             var value = el('span', '', 'Длина: ' + pw.length);
             var slider = el('input');
@@ -83,7 +83,7 @@
     App.tabs.more = {
         title: 'Связь',
         render: function (root) {
-            var form = el('div', 'glass block');
+            var form = el('div', 'card block');
             form.appendChild(el('h2', 'sub', 'Написать автору'));
             form.appendChild(el('p', 'muted', 'Идея, ошибка или вопрос. Ответ придёт в чат с ботом.'));
             var area = el('textarea');
@@ -110,13 +110,13 @@
             if (!App.initData) form.appendChild(el('p', 'hint', 'Откройте приложение из бота, чтобы отправить сообщение.'));
             root.appendChild(form);
 
-            var links = el('div', 'glass block links');
-            links.appendChild(App.link(App.SITE, '🌐 Сайт dyrty11'));
-            links.appendChild(App.link(App.SITE + 'raspisanie.html', '📱 Виджеты расписания для телефона'));
-            links.appendChild(App.link(App.SITE + 'contacts.html', '✍️ Другие контакты'));
+            var links = el('div', 'card block links');
+            links.appendChild(App.link(App.SITE, 'Сайт dyrty11'));
+            links.appendChild(App.link(App.SITE + 'raspisanie.html', 'Виджеты расписания для телефона'));
+            links.appendChild(App.link(App.SITE + 'contacts.html', 'Другие контакты'));
             root.appendChild(links);
 
-            root.appendChild(App.link('https://boosty.to/dyrty_11/donate', '❤️ Поддержать проект', 'btn primary wide'));
+            root.appendChild(App.link('https://boosty.to/dyrty_11/donate', 'Поддержать проект', 'btn primary wide'));
         }
     };
 }());
