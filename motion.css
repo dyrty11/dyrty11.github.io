@@ -234,3 +234,30 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .hero.stage::after { content: ""; position: absolute; top: auto; right: auto; left: 50%; bottom: 0; filter: none; border-radius: 0; opacity: 1; animation: none; z-index: -1; width: min(900px, 90vw); height: 320px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(45, 110, 230, 0.22), transparent); pointer-events: none; }
 :root[data-theme="light"] .hero.stage::after { background: radial-gradient(closest-side, rgba(45, 110, 230, 0.14), transparent); }
 @media (prefers-reduced-motion: reduce) { .project-card, .project-card .project-thumb, .service-card { transition: none; } .project-card:hover, .service-card:hover, .project-card:hover .project-thumb { transform: none; } }
+
+/* === Правки интерфейса: контраст, стек, подпись «файлы», теги в карточках === */
+/* 1. Подсказки и мелкие подписи в тёмной теме светлее, контраст около 9:1 на чёрном */
+:root:not([data-theme="light"]) ::placeholder,
+:root:not([data-theme="light"]) .file-hint,
+:root:not([data-theme="light"]) .upload-sub { color: #b0b0b6; opacity: 1; }
+
+/* 2. Стек в «Обо мне»: те же пилюли с иконками, что и теги проектов */
+.stack-list { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.stack-list li.tag { padding: var(--space-xs) var(--space-md); border: 0; border-radius: 999px; background: var(--card-2); color: var(--color-ink-2); font: 500 var(--text-sm) var(--font-body); }
+.stack-list li.tag:hover { color: var(--accent); }
+
+/* 4. «Прикрепить файлы»: заметная рамка и скрепка */
+.contact-form .upload, .upload { display: flex !important; flex-direction: row !important; align-items: center; gap: 16px; border: 1.5px dashed color-mix(in srgb, var(--accent) 70%, var(--border)); background: color-mix(in srgb, var(--accent) 6%, var(--card-bg)); box-shadow: 0 1px 0 rgb(255 255 255 / .04) inset; }
+.upload:hover, .upload:focus-within, .upload.dragover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card-bg)); }
+.upload-icon { border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: transparent; }
+.upload-title { text-transform: none; }
+
+/* 5. Теги в карточках: сетка в две колонки, без одинокого тега на второй строке */
+.project-card .project-tags { align-items: center; }
+.project-card .project-tags:has(.tag:nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.project-card .project-tags:has(.tag:nth-child(4)) .tag:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+    .project-card .project-tags:has(.tag:nth-child(3)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .project-card .project-tags:has(.tag:nth-child(3)) .tag:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.project-card .project-tags .tag { justify-content: center; text-align: center; min-height: 28px; white-space: nowrap; padding-inline: var(--space-sm); }
