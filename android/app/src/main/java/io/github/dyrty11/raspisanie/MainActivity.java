@@ -40,9 +40,58 @@ public class MainActivity extends Activity {
         content.setPadding(pad, dp(36), pad, pad);
         scroll.addView(content, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scroll);
+        installCrashLog();
+        String trace = getSharedPreferences("crash", MODE_PRIVATE).getString("trace", null);
+        if (trace != null) {
+            showCrash(trace);
+            return;
+        }
+        start();
+    }
+
+    private void start() {
         handle(getIntent());
         render();
-        startUpdateChecks();
+        // сбой фоновой проверки обновлений не должен мешать открытию приложения
+        try {
+            startUpdateChecks();
+        } catch (Throwable ignored) {
+            // обновления проверятся при следующем запуске
+        }
+    }
+
+    /** Если приложение вылетит, при следующем запуске покажем причину, чтобы её можно было прислать. */
+    private void installCrashLog() {
+        final android.content.SharedPreferences crash = getSharedPreferences("crash", MODE_PRIVATE);
+        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            try {
+                java.io.StringWriter writer = new java.io.StringWriter();
+                error.printStackTrace(new java.io.PrintWriter(writer));
+                crash.edit().putString("trace", writer.toString()).commit();
+            } catch (Throwable ignored) {
+                // записать не вышло, продолжаем обычное завершение
+            }
+            if (previous != null) previous.uncaughtException(thread, error);
+        });
+    }
+
+    private void showCrash(final String trace) {
+        content.removeAllViews();
+        text("Приложение закрылось с ошибкой", 20, INK, true);
+        text("Скопируйте текст ниже и пришлите разработчику, он поправит.", 14, MUTED, false).setPadding(0, dp(8), 0, dp(10));
+        TextView details = text(trace.length() > 1800 ? trace.substring(0, 1800) : trace, 11, MUTED, false);
+        details.setTextIsSelectable(true);
+        button("Скопировать текст ошибки", true, v -> {
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText("ошибка", trace));
+            Toast.makeText(this, "Скопировано", Toast.LENGTH_SHORT).show();
+        });
+        button("Продолжить", false, v -> {
+            getSharedPreferences("crash", MODE_PRIVATE).edit().remove("trace").apply();
+            content.removeAllViews();
+            start();
+        });
     }
 
     /** Фоновая проверка раз в 12 часов, разовое разрешение на уведомления и проверка при открытии. */

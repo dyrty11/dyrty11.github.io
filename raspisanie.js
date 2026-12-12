@@ -136,6 +136,11 @@
         var binary = '';
         bytes.forEach(function (b) { binary += String.fromCharCode(b); });
         var encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        if (/Android/i.test(navigator.userAgent)) {
+            // Chrome надёжнее открывает приложение через intent-адрес, а если оно не установлено, ведёт на скачивание
+            var apk = 'https://github.com/dyrty11/dyrty11.github.io/releases/latest/download/raspisanie.apk';
+            return 'intent://import?d=' + encoded + '#Intent;scheme=raspisanie;package=io.github.dyrty11.raspisanie;S.browser_fallback_url=' + encodeURIComponent(apk) + ';end';
+        }
         return 'raspisanie://import?d=' + encoded;
     }
 
