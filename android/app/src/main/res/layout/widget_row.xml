@@ -10,10 +10,12 @@
     android:paddingRight="4dp"
     android:paddingTop="2dp">
 
-    <View
+    <!-- обычный View в виджетах запрещён, поэтому цветная полоса сделана из ImageView -->
+    <ImageView
         android:id="@+id/bar"
         android:layout_width="4dp"
-        android:layout_height="26dp" />
+        android:layout_height="26dp"
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/time"
