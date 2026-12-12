@@ -10,8 +10,8 @@ android {
         applicationId 'io.github.dyrty11.raspisanie'
         minSdk 26
         targetSdk 34
-        versionCode (System.getenv('RUN_NUMBER') ?: '1').toInteger()
-        versionName '1.' + (System.getenv('RUN_NUMBER') ?: '0')
+        versionCode = Integer.parseInt(System.getenv('RUN_NUMBER') ?: '1')
+        versionName = '1.' + (System.getenv('RUN_NUMBER') ?: '0')
     }
 
     // Ключ лежит в репозитории: он нужен только затем, чтобы обновления ставились поверх прошлых.
