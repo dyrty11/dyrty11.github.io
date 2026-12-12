@@ -6,9 +6,9 @@
 const DATA = __DATA__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 4;
+const VERSION = 5;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
-const ACCENT = new Color("#f59e0b");
+const ACCENT = new Color("#2d6ee6");
 
 const DAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 const family = config.widgetFamily || "large";
@@ -16,54 +16,17 @@ const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes();
 const toMinutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 
-// «Жидкое стекло»: градиентный фон и полупрозрачные плитки с тонкой светлой кромкой
+// Плоский вид как на сайте: однотонный фон и плитки с тонкой рамкой
 const dyn = (light, dark) => Color.dynamic(new Color(light[0], light[1]), new Color(dark[0], dark[1]));
 const INK = dyn(["#1b1740", 1], ["#f7f5ff", 1]);
 const MUTED = dyn(["#5b5780", 1], ["#b9b3d6", 1]);
-const GLASS = dyn(["#ffffff", 0.55], ["#ffffff", 0.1]);
-const GLASS_LIVE = dyn(["#ffffff", 0.85], ["#ffffff", 0.22]);
-const EDGE = dyn(["#ffffff", 0.9], ["#ffffff", 0.24]);
+const BG = dyn(["#ffffff", 1], ["#1d1b20", 1]);
+const TILE = dyn(["#f1edf4", 1], ["#2a2830", 1]);
+const TILE_LIVE = dyn(["#dce8ff", 1], ["#1f3a6e", 1]);
+const EDGE = dyn(["#cac4d0", 1], ["#36343b", 1]);
 
-function background() {
-  const gradient = new LinearGradient();
-  gradient.colors = [dyn(["#cfd8ff", 1], ["#3b2a7a", 1]), dyn(["#eadcff", 1], ["#143a5c", 1]), dyn(["#c8eefa", 1], ["#241046", 1])];
-  gradient.locations = [0, 0.55, 1];
-  gradient.startPoint = new Point(0, 0);
-  gradient.endPoint = new Point(1, 1);
-  return gradient;
-}
-
-// Фон: цветные световые пятна под плитками. Настоящего размытия в Scriptable нет, поэтому пятна рисуются мягкими кругами.
-function backdrop() {
-  const dark = Device.isUsingDarkAppearance();
-  const size = 360;
-  const ctx = new DrawContext();
-  ctx.size = new Size(size, size);
-  ctx.opaque = true;
-  ctx.respectScreenScale = false;
-  ctx.setFillColor(new Color(dark ? "#171233" : "#dde4ff"));
-  ctx.fillRect(new Rect(0, 0, size, size));
-  const orb = (x, y, radius, hex, peak) => {
-    const steps = 16;
-    for (let i = 0; i < steps; i++) {
-      const r = radius * (1 - i / steps);
-      ctx.setFillColor(new Color(hex, (peak / steps) * 1.3));
-      ctx.fillEllipse(new Rect(x - r, y - r, r * 2, r * 2));
-    }
-  };
-  orb(40, 30, 270, "#8b5cf6", dark ? 0.8 : 0.55);
-  orb(340, 350, 250, "#22d3ee", dark ? 0.7 : 0.5);
-  orb(10, 300, 150, "#f472b6", dark ? 0.55 : 0.4);
-  orb(260, 60, 110, "#fbbf24", dark ? 0.3 : 0.3);
-  for (let i = 0; i < 20; i++) {
-    ctx.setFillColor(new Color("#ffffff", dark ? 0.012 : 0.03));
-    ctx.fillRect(new Rect(0, 0, size, size * 0.42 * (1 - i / 20)));
-  }
-  return ctx.getImage();
-}
-
-function glass(stack, strong = false, radius = 14) {
-  stack.backgroundColor = strong ? GLASS_LIVE : GLASS;
+function tile(stack, strong = false, radius = 14) {
+  stack.backgroundColor = strong ? TILE_LIVE : TILE;
   stack.cornerRadius = radius;
   stack.borderColor = EDGE;
   stack.borderWidth = 1;
@@ -191,18 +154,14 @@ if (family.startsWith("accessory")) {
   text(widget, next ? `${next[0]} ${next[2]}` : "Уроков нет", Font.semiboldSystemFont(13), Color.white(), 2);
   if (next) text(widget, next[3] ? `кабинет ${next[3]}` : title, Font.regularSystemFont(12), Color.white());
 } else {
-  try {
-    widget.backgroundImage = backdrop();
-  } catch (error) {
-    widget.backgroundGradient = background();
-  }
+  widget.backgroundColor = BG;
   widget.setPadding(14, 14, 12, 14);
   const head = widget.addStack();
   head.centerAlignContent();
   text(head, title, Font.boldSystemFont(family === "small" ? 14 : 17), INK);
   head.addSpacer();
   if (hasUpdate && family !== "small") {
-    text(head, "⬆︎ есть обновление", Font.mediumSystemFont(12), ACCENT);
+    text(head, "Есть обновление", Font.mediumSystemFont(12), ACCENT);
   } else if (day && family !== "small") {
     const date = `${day.date.getDate()}.${String(day.date.getMonth() + 1).padStart(2, "0")}`;
     // в шапке уже может стоять день недели, тогда справа только число
@@ -222,8 +181,8 @@ if (family.startsWith("accessory")) {
       pill.centerAlignContent();
       pill.addSpacer();
       const chosen = day && day.index === index;
-      if (chosen) glass(pill, true, 10);
-      else if (DATA[index]) glass(pill, false, 10);
+      if (chosen) tile(pill, true, 10);
+      else if (DATA[index]) tile(pill, false, 10);
       text(pill, label, chosen ? Font.boldSystemFont(12) : Font.mediumSystemFont(12), DATA[index] ? INK : MUTED);
       pill.addSpacer();
       pill.url = link(`day=${index}`);
@@ -240,7 +199,7 @@ if (family.startsWith("accessory")) {
     const card = widget.addStack();
     card.layoutVertically();
     card.setPadding(8, 10, 8, 10);
-    glass(card, live(first));
+    tile(card, live(first));
     const bar = card.addStack();
     bar.size = new Size(28, 4);
     bar.backgroundColor = new Color(first[4]);
@@ -262,7 +221,7 @@ if (family.startsWith("accessory")) {
       const row = widget.addStack();
       row.centerAlignContent();
       row.setPadding(4, 8, 4, 10);
-      glass(row, live(lesson), 12);
+      tile(row, live(lesson), 12);
       row.url = link(`day=${day.index}&lesson=${from + offset}`);
       const bar = row.addStack();
       bar.size = new Size(4, family === "medium" ? 24 : 26);

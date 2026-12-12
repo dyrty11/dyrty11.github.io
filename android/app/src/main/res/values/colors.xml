@@ -3,12 +3,8 @@
     <color name="w_ink">#15121F</color>
     <color name="w_muted">#77718A</color>
     <color name="icon_bg">#14111F</color>
-    <color name="rim_a">#F2FFFFFF</color>
-    <color name="rim_b">#59FFFFFF</color>
-    <color name="row_a">#80FFFFFF</color>
-    <color name="row_b">#40FFFFFF</color>
-    <color name="live_rim_a">#FFFFFFFF</color>
-    <color name="live_rim_b">#99FFFFFF</color>
-    <color name="live_a">#E0FFFFFF</color>
-    <color name="live_b">#A6FFFFFF</color>
+    <color name="w_card">#FFFFFF</color>
+    <color name="w_row">#F1EDF4</color>
+    <color name="w_rule">#CAC4D0</color>
+    <color name="w_accent">#1F5FD1</color>
 </resources>

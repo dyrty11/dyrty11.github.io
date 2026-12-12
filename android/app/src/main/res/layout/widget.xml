@@ -1,22 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="12dp">
 
-    <!-- подложка-стекло рисуется в коде (GlassArt) под размер виджета -->
-    <ImageView
-        android:id="@+id/bg"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -28,7 +18,7 @@
             android:id="@+id/prev"
             android:layout_width="34dp"
             android:layout_height="28dp"
-            android:background="@drawable/glass_row"
+            android:background="@drawable/row_bg"
             android:gravity="center"
             android:text="‹"
             android:textColor="@color/w_ink"
@@ -50,7 +40,7 @@
             android:id="@+id/next"
             android:layout_width="34dp"
             android:layout_height="28dp"
-            android:background="@drawable/glass_row"
+            android:background="@drawable/row_bg"
             android:gravity="center"
             android:text="›"
             android:textColor="@color/w_ink"
@@ -169,5 +159,4 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:orientation="vertical" />
-    </LinearLayout>
-</FrameLayout>
+</LinearLayout>

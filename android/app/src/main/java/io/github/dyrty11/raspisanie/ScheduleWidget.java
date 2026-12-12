@@ -90,15 +90,6 @@ public class ScheduleWidget extends AppWidgetProvider {
         int chosen = Schedule.selectedDay(context, now);
         Schedule.Pick pick = chosen >= 0 ? Schedule.pickFixed(data, now, chosen) : Schedule.pick(data, now);
 
-        Bundle sizes = manager.getAppWidgetOptions(id);
-        float density = context.getResources().getDisplayMetrics().density;
-        int widthDp = Math.max(120, sizes.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250));
-        int heightDp = Math.max(80, sizes.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180));
-        try {
-            views.setImageViewBitmap(R.id.bg, GlassArt.panel(context, Math.round(widthDp * density), Math.round(heightDp * density), 26));
-        } catch (Throwable ignored) {
-            // без картинки виджет остаётся рабочим, просто без стекла
-        }
         views.setTextViewText(R.id.title, Schedule.title(pick));
         views.removeAllViews(R.id.list);
         int muted = context.getResources().getColor(R.color.w_muted, null);
@@ -107,8 +98,8 @@ public class ScheduleWidget extends AppWidgetProvider {
         // полоса дней: касание выбирает день, у выбранного стеклянная подложка
         for (int i = 0; i < CHIPS.length; i++) {
             boolean selected = pick != null && pick.day == i;
-            views.setInt(CHIPS[i], "setBackgroundResource", selected ? R.drawable.glass_live : R.drawable.chip_off);
-            views.setTextColor(CHIPS[i], Schedule.hasLessons(data, i) ? ink : muted);
+            views.setInt(CHIPS[i], "setBackgroundResource", selected ? R.drawable.chip_on : R.drawable.chip_off);
+            views.setTextColor(CHIPS[i], selected ? Color.WHITE : Schedule.hasLessons(data, i) ? ink : muted);
             views.setOnClickPendingIntent(CHIPS[i], tap(context, ACTION_DAY, i));
         }
         views.setOnClickPendingIntent(R.id.prev, tap(context, ACTION_STEP, -1));
@@ -150,7 +141,7 @@ public class ScheduleWidget extends AppWidgetProvider {
                 row.setTextViewText(R.id.name, lesson.optString(2));
                 row.setTextViewText(R.id.room, lesson.optString(3));
                 row.setInt(R.id.bar, "setBackgroundColor", past ? (color & 0x00FFFFFF) | 0x59000000 : color);
-                row.setInt(R.id.row, "setBackgroundResource", live ? R.drawable.glass_live : R.drawable.glass_row);
+                row.setInt(R.id.row, "setBackgroundResource", live ? R.drawable.row_live : R.drawable.row_bg);
                 if (past) {
                     row.setTextColor(R.id.time, muted);
                     row.setTextColor(R.id.name, muted);

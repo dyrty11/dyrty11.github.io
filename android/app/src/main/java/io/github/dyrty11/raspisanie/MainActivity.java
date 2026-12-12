@@ -26,18 +26,14 @@ public class MainActivity extends Activity {
     private static final String PAGE = "https://dyrty11.github.io/raspisanie.html";
     private static final int INK = Color.parseColor("#F4F2FB");
     private static final int MUTED = Color.parseColor("#9C95B3");
-    private static final int ACCENT = Color.parseColor("#F59E0B");
+    private static final int ACCENT = Color.parseColor("#2D6EE6");
+    private static final int TITLE = Color.parseColor("#7AA6F2");
     private LinearLayout content;
     private int newer;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        try {
-            getWindow().setBackgroundDrawable(new GlassArt.Backdrop());
-        } catch (Throwable ignored) {
-            // останется обычный тёмный фон
-        }
         ScrollView scroll = new ScrollView(this);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -156,7 +152,7 @@ public class MainActivity extends Activity {
         content.removeAllViews();
         text("Расписание", 30, INK, true);
         if (newer > 0) {
-            text("Вышла новая версия 1." + newer, 15, ACCENT, true).setPadding(0, dp(14), 0, 0);
+            text("Вышла новая версия 1." + newer, 15, TITLE, true).setPadding(0, dp(14), 0, 0);
             button("Скачать обновление", true, v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Updater.APK))));
         }
         JSONObject data = Schedule.load(this);
@@ -171,16 +167,16 @@ public class MainActivity extends Activity {
             for (int day = 0; day < 7; day++) {
                 JSONArray list = data.optJSONArray(String.valueOf(day));
                 if (list == null) continue;
-                // каждый день лежит на своей стеклянной плашке
+                // каждый день лежит на своей карточке
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
-                card.setBackground(GlassArt.card(this, 22, false));
+                card.setBackground(flat(Color.parseColor("#1D1B20"), Color.parseColor("#36343B"), 18));
                 card.setPadding(dp(16), dp(12), dp(16), dp(12));
                 LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 cardParams.topMargin = dp(14);
                 root.addView(card, cardParams);
                 content = card;
-                text(Schedule.DAYS[day], 15, ACCENT, true).setPadding(0, 0, 0, dp(4));
+                text(Schedule.DAYS[day], 15, TITLE, true).setPadding(0, 0, 0, dp(4));
                 for (int i = 0; i < list.length(); i++) {
                     JSONArray l = list.optJSONArray(i);
                     if (l == null) continue;
@@ -214,8 +210,8 @@ public class MainActivity extends Activity {
         Button button = new Button(this);
         button.setText(label);
         button.setAllCaps(false);
-        button.setTextColor(primary ? Color.parseColor("#14111F") : INK);
-        button.setBackground(primary ? accent() : GlassArt.card(this, 16, true));
+        button.setTextColor(primary ? Color.WHITE : INK);
+        button.setBackground(flat(primary ? ACCENT : Color.parseColor("#2A2830"), primary ? ACCENT : Color.parseColor("#36343B"), 16));
         button.setStateListAnimator(null);
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
@@ -224,13 +220,12 @@ public class MainActivity extends Activity {
         content.addView(button, params);
     }
 
-    private android.graphics.drawable.Drawable accent() {
-        android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#FCD34D"), ACCENT, Color.parseColor("#EA8A0A")});
-        fill.setCornerRadius(dp(16));
-        fill.setStroke(dp(1), Color.parseColor("#B3FFFFFF"));
-        return fill;
+    private android.graphics.drawable.Drawable flat(int fill, int stroke, int radius) {
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(fill);
+        shape.setCornerRadius(dp(radius));
+        shape.setStroke(dp(1), stroke);
+        return shape;
     }
 
     private int dp(int value) {

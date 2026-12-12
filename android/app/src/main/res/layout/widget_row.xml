@@ -6,7 +6,7 @@
     android:layout_marginBottom="4dp"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:background="@drawable/glass_row"
+    android:background="@drawable/row_bg"
     android:paddingBottom="3dp"
     android:paddingLeft="8dp"
     android:paddingRight="10dp"
