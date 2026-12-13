@@ -6,7 +6,7 @@
 const DATA = __DATA__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 5;
+const VERSION = 6;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -126,6 +126,26 @@ const title = !day ? "Расписание" : day.shift === 0 ? "Сегодня"
 const live = (l) => day.shift === 0 && toMinutes(l[0]) <= minute && minute < toMinutes(l[1]);
 const upcoming = day ? day.list.filter((l) => day.shift > 0 || toMinutes(l[1]) > minute) : [];
 
+const span = (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ""}`);
+const lessonWord = (n) => (n % 10 === 1 && n % 100 !== 11 ? "урок" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "урока" : "уроков");
+
+// строка состояния: что идёт, что дальше, когда конец дня; для другого дня итог
+function statusLine() {
+  if (!day || !day.list.length) return "";
+  const list = day.list;
+  const begin = toMinutes(list[0][0]);
+  const finish = toMinutes(list[list.length - 1][1]);
+  const summary = `${list.length} ${lessonWord(list.length)} · ${list[0][0]}–${list[list.length - 1][1]} · в школе ${span(finish - begin)}`;
+  if (day.shift !== 0) return summary;
+  if (minute >= finish) return `Уроки закончились · ${summary}`;
+  if (minute < begin) return `Первый урок в ${list[0][0]}, через ${span(begin - minute)} · ${list.length} ${lessonWord(list.length)}`;
+  const current = list.find((l) => toMinutes(l[0]) <= minute && minute < toMinutes(l[1]));
+  const next = list.find((l) => toMinutes(l[0]) > minute);
+  let line = current ? `Сейчас ${current[2]}, ещё ${span(toMinutes(current[1]) - minute)}` : "Перемена";
+  if (next) line += ` · дальше ${next[2]} в ${next[0]}`;
+  return `${line} · конец в ${list[list.length - 1][1]}`;
+}
+
 // ссылки для касаний: виджет нельзя перерисовать на месте, поэтому касание открывает Scriptable на нужном дне
 const base = URLScheme.forRunningScript();
 const link = (query) => base + (base.includes("?") ? "&" : "?") + query;
@@ -188,6 +208,13 @@ if (family.startsWith("accessory")) {
       pill.url = link(`day=${index}`);
     });
   }
+  if (family !== "small") {
+    const line = statusLine();
+    if (line) {
+      widget.addSpacer(6);
+      text(widget, line, Font.regularSystemFont(11), MUTED, 2);
+    }
+  }
   widget.addSpacer(8);
 
   if (!day) {
@@ -209,7 +236,9 @@ if (family.startsWith("accessory")) {
     text(card, `${live(first) ? "до " + first[1] : "в " + first[0]}${first[3] ? " · каб. " + first[3] : ""}`,
       Font.mediumSystemFont(12), MUTED);
     widget.addSpacer();
-    if (second) text(widget, `Потом: ${second[2]}`, Font.regularSystemFont(11), MUTED);
+    if (live(first)) text(widget, `Ещё ${span(toMinutes(first[1]) - minute)}${second ? ` · потом ${second[2]}` : ""}`, Font.regularSystemFont(11), MUTED, 2);
+    else if (day.shift === 0 && upcoming.length) text(widget, `Через ${span(toMinutes(first[0]) - minute)}${second ? ` · потом ${second[2]}` : ""}`, Font.regularSystemFont(11), MUTED, 2);
+    else if (second) text(widget, `Потом: ${second[2]}`, Font.regularSystemFont(11), MUTED);
   } else {
     const limit = family === "medium" ? 3 : 7;
     // окно списка начинается с ближайшего урока, но не оставляет пустоту внизу
@@ -236,7 +265,9 @@ if (family.startsWith("accessory")) {
       row.addSpacer(8);
       text(row, name, live(lesson) ? Font.boldSystemFont(14) : Font.mediumSystemFont(14), past ? MUTED : INK);
       row.addSpacer();
-      if (room) text(row, room, Font.mediumSystemFont(12), MUTED);
+      const note = live(lesson) ? `ещё ${span(toMinutes(end) - minute)}` : day.shift === 0 && !past && family === "large" ? `через ${span(toMinutes(start) - minute)}` : "";
+      const tail = [room, note].filter(Boolean).join(" · ");
+      if (tail) text(row, tail, Font.mediumSystemFont(12), MUTED);
       widget.addSpacer(3);
     });
     widget.addSpacer();

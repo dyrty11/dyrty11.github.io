@@ -111,11 +111,15 @@ public class ScheduleWidget extends AppWidgetProvider {
         views.setViewVisibility(R.id.empty, empty ? android.view.View.VISIBLE : android.view.View.GONE);
         views.setTextViewText(R.id.empty, pick == null ? "Откройте приложение и добавьте расписание" : "В этот день уроков нет");
 
+        String status = empty ? "" : statusLine(pick, minute);
+        views.setViewVisibility(R.id.status, status.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+        views.setTextViewText(R.id.status, status);
+
         if (!empty) {
             // сколько строк влезает по высоте виджета
             Bundle options = manager.getAppWidgetOptions(id);
             int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200);
-            int limit = Math.max(1, Math.min(9, (height - 100) / 34));
+            int limit = Math.max(1, Math.min(9, (height - 130) / 34));
             int first = 0;
             if (pick.shift == 0) {
                 // начинаем с ближайшего урока, но не оставляем пустоту внизу
@@ -140,7 +144,10 @@ public class ScheduleWidget extends AppWidgetProvider {
                 RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_row);
                 row.setTextViewText(R.id.time, lesson.optString(0) + "\n" + lesson.optString(1));
                 row.setTextViewText(R.id.name, lesson.optString(2));
-                row.setTextViewText(R.id.room, lesson.optString(3));
+                String room = lesson.optString(3);
+                if (live) room = (room.isEmpty() ? "" : room + " · ") + "ещё " + span(end - minute);
+                else if (pick.shift == 0 && !past) room = (room.isEmpty() ? "" : room + " · ") + "через " + span(start - minute);
+                row.setTextViewText(R.id.room, room);
                 row.setInt(R.id.bar, "setBackgroundColor", past ? (color & 0x00FFFFFF) | 0x59000000 : color);
                 row.setInt(R.id.row, "setBackgroundResource", live ? R.drawable.row_live : R.drawable.row_bg);
                 if (past) {
@@ -155,6 +162,41 @@ public class ScheduleWidget extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.root,
                 PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         manager.updateAppWidget(id, views);
+    }
+
+    private static String span(int minutes) {
+        if (minutes < 60) return minutes + " мин";
+        return (minutes / 60) + " ч" + (minutes % 60 == 0 ? "" : " " + (minutes % 60) + " мин");
+    }
+
+    private static String word(int n) {
+        int a = n % 10, b = n % 100;
+        return a == 1 && b != 11 ? "урок" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "урока" : "уроков";
+    }
+
+    /** Строка под днями: что идёт, что дальше и когда конец, либо итог дня. */
+    private static String statusLine(Schedule.Pick pick, int minute) {
+        int count = pick.lessons.length();
+        JSONArray first = pick.lessons.optJSONArray(0);
+        JSONArray last = pick.lessons.optJSONArray(count - 1);
+        if (first == null || last == null) return "";
+        int begin = Schedule.minutes(first.optString(0));
+        int finish = Schedule.minutes(last.optString(1));
+        String summary = count + " " + word(count) + " · " + first.optString(0) + "–" + last.optString(1) + " · в школе " + span(finish - begin);
+        if (pick.shift != 0) return summary;
+        if (minute >= finish) return "Уроки закончились · " + summary;
+        if (minute < begin) return "Первый урок в " + first.optString(0) + ", через " + span(begin - minute) + " · " + count + " " + word(count);
+        String now = "", next = "";
+        for (int i = 0; i < count; i++) {
+            JSONArray l = pick.lessons.optJSONArray(i);
+            if (l == null) continue;
+            int s = Schedule.minutes(l.optString(0)), e = Schedule.minutes(l.optString(1));
+            if (s <= minute && minute < e) now = "Сейчас " + l.optString(2) + ", ещё " + span(e - minute);
+            else if (s > minute && next.isEmpty()) next = "дальше " + l.optString(2) + " в " + l.optString(0);
+        }
+        String line = now.isEmpty() ? "Перемена" : now;
+        if (!next.isEmpty()) line += " · " + next;
+        return line + " · конец в " + last.optString(1);
     }
 
     /** Обновиться на ближайшей границе урока (система может чуть сдвинуть время). */
