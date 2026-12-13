@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!banner) {
                 banner = document.createElement('div');
                 banner.className = 'cookie-banner';
-                banner.innerHTML = '<span>Сайт запоминает выбранную тему в localStorage вашего браузера. <a href="privacy.html">Узнать больше</a></span><button type="button" id="cookieAccept">ОК</button>';
+                banner.innerHTML = '<span>Сайт запоминает выбранную тему в localStorage вашего браузера. <a href="privacy.html">Подробнее в политике</a></span><button type="button" id="cookieAccept">ОК</button>';
                 document.body.appendChild(banner);
             }
             banner.hidden = false;
