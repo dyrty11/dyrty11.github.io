@@ -6,7 +6,7 @@
 const DATA = __DATA__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 8;
+const VERSION = 9;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -16,19 +16,12 @@ const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes();
 const toMinutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 
-// Плоский тёмный вид как на сайте. Цвета заданы жёстко (динамические цвета iOS в виджетах ненадёжны).
-// Плитки без заливки, только рамка: в режимах «Тонированный» и «Прозрачный» на главном экране iOS
-// закрашивает любую заливку одним цветом, и текст на ней пропадает.
+// Плоский тёмный вид. Цвета заданы жёстко. Заливок, рамок и скруглённых блоков нет: часть оболочек
+// (тонированный режим iOS, аналоги Scriptable на Android) рисует их белыми и прячет текст.
+// Всё держится на тексте: цвет урока, жирность и цвет времени у идущего урока.
 const INK = new Color("#f4f2fb");
-const MUTED = new Color("#aaa5bd");
+const MUTED = new Color("#a39eb6");
 const BG = new Color("#1d1b20");
-const EDGE = new Color("#4a4755");
-
-function tile(stack, strong = false, radius = 14) {
-  stack.cornerRadius = radius;
-  stack.borderColor = strong ? ACCENT : EDGE;
-  stack.borderWidth = strong ? 2 : 1;
-}
 
 // сегодня, если уроки ещё идут, иначе ближайший учебный день
 function pickDay() {
@@ -199,9 +192,7 @@ if (family.startsWith("accessory")) {
       pill.centerAlignContent();
       pill.addSpacer();
       const chosen = day && day.index === index;
-      if (chosen) tile(pill, true, 10);
-      else if (DATA[index]) tile(pill, false, 10);
-      text(pill, label, chosen ? Font.boldSystemFont(12) : Font.mediumSystemFont(12), DATA[index] ? INK : MUTED);
+      text(pill, label, chosen ? Font.heavySystemFont(14) : Font.mediumSystemFont(12), chosen ? ACCENT : DATA[index] ? INK : MUTED);
       pill.addSpacer();
       pill.url = link(`day=${index}`);
     });
@@ -223,16 +214,14 @@ if (family.startsWith("accessory")) {
     const [first, second] = upcoming.length ? upcoming : day.list;
     const card = widget.addStack();
     card.layoutVertically();
-    card.setPadding(8, 10, 8, 10);
-    tile(card, live(first));
-    const bar = card.addStack();
-    bar.size = new Size(28, 4);
-    bar.backgroundColor = new Color(first[4]);
-    bar.cornerRadius = 2;
-    card.addSpacer(5);
-    text(card, first[2], Font.semiboldSystemFont(16), INK, 2);
+    const top = card.addStack();
+    top.centerAlignContent();
+    text(top, "▌", Font.boldSystemFont(22), new Color(first[4]));
+    top.addSpacer(4);
+    text(top, first[2], Font.semiboldSystemFont(17), INK, 2);
+    card.addSpacer(3);
     text(card, `${live(first) ? "до " + first[1] : "в " + first[0]}${first[3] ? " · каб. " + first[3] : ""}`,
-      Font.mediumSystemFont(12), MUTED);
+      live(first) ? Font.semiboldSystemFont(12) : Font.mediumSystemFont(12), live(first) ? ACCENT : MUTED);
     widget.addSpacer();
     if (live(first)) text(widget, `Ещё ${span(toMinutes(first[1]) - minute)}${second ? ` · потом ${second[2]}` : ""}`, Font.regularSystemFont(11), MUTED, 2);
     else if (day.shift === 0 && upcoming.length) text(widget, `Через ${span(toMinutes(first[0]) - minute)}${second ? ` · потом ${second[2]}` : ""}`, Font.regularSystemFont(11), MUTED, 2);
@@ -247,25 +236,21 @@ if (family.startsWith("accessory")) {
       const past = day.shift === 0 && toMinutes(end) <= minute;
       const row = widget.addStack();
       row.centerAlignContent();
-      row.setPadding(4, 8, 4, 10);
-      tile(row, live(lesson), 12);
+      row.setPadding(2, 0, 2, 0);
       row.url = link(`day=${day.index}&lesson=${from + offset}`);
-      const bar = row.addStack();
-      bar.size = new Size(4, family === "medium" ? 24 : 26);
-      bar.backgroundColor = new Color(color, past ? 0.35 : 1);
-      bar.cornerRadius = 2;
-      row.addSpacer(8);
+      text(row, "▌", Font.boldSystemFont(family === "medium" ? 22 : 26), past ? MUTED : new Color(color));
+      row.addSpacer(6);
       const time = row.addStack();
       time.layoutVertically();
-      time.size = new Size(38, 0);
-      text(time, start, Font.semiboldMonospacedSystemFont(11), past ? MUTED : INK);
+      time.size = new Size(40, 0);
+      text(time, start, Font.semiboldMonospacedSystemFont(12), live(lesson) ? ACCENT : past ? MUTED : INK);
       text(time, end, Font.regularMonospacedSystemFont(10), MUTED);
       row.addSpacer(8);
-      text(row, name, live(lesson) ? Font.boldSystemFont(14) : Font.mediumSystemFont(14), past ? MUTED : INK);
+      text(row, name, live(lesson) ? Font.boldSystemFont(15) : Font.mediumSystemFont(14), past ? MUTED : INK);
       row.addSpacer();
       const note = live(lesson) ? `ещё ${span(toMinutes(end) - minute)}` : day.shift === 0 && !past && family === "large" ? `через ${span(toMinutes(start) - minute)}` : "";
       const tail = [room, note].filter(Boolean).join(" · ");
-      if (tail) text(row, tail, Font.mediumSystemFont(12), MUTED);
+      if (tail) text(row, tail, Font.mediumSystemFont(12), live(lesson) ? ACCENT : MUTED);
       widget.addSpacer(3);
     });
     widget.addSpacer();
