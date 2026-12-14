@@ -6,7 +6,7 @@
 const DATA = __DATA__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 7;
+const VERSION = 8;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -16,20 +16,18 @@ const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes();
 const toMinutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 
-// Плоский тёмный вид как на сайте. Цвета заданы жёстко: динамические цвета iOS в виджетах иногда
-// вычисляются для фона и текста по-разному, и тогда на светлой плитке остаётся белый текст.
+// Плоский тёмный вид как на сайте. Цвета заданы жёстко (динамические цвета iOS в виджетах ненадёжны).
+// Плитки без заливки, только рамка: в режимах «Тонированный» и «Прозрачный» на главном экране iOS
+// закрашивает любую заливку одним цветом, и текст на ней пропадает.
 const INK = new Color("#f4f2fb");
 const MUTED = new Color("#aaa5bd");
 const BG = new Color("#1d1b20");
-const TILE = new Color("#2a2830");
-const TILE_LIVE = new Color("#1f3a6e");
-const EDGE = new Color("#3a3842");
+const EDGE = new Color("#4a4755");
 
 function tile(stack, strong = false, radius = 14) {
-  stack.backgroundColor = strong ? TILE_LIVE : TILE;
   stack.cornerRadius = radius;
-  stack.borderColor = EDGE;
-  stack.borderWidth = 1;
+  stack.borderColor = strong ? ACCENT : EDGE;
+  stack.borderWidth = strong ? 2 : 1;
 }
 
 // сегодня, если уроки ещё идут, иначе ближайший учебный день

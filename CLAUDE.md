@@ -25,7 +25,7 @@
 
 ## Структура
 - Страницы: `index`, `projects`, `contacts`, `privacy`, `404`, `admin`; инструменты `qr`, `voidforge`, `cheatsheets`, `flasher`; мини-приложение `miniapp`; виджет расписания `raspisanie` (iPhone через Scriptable, Android через apk).
-- Виджет расписания: плоский тёмный вид без стекла и эмодзи. В Scriptable цвета задавать жёстко, не через `Color.dynamic` (в виджетах фон и текст вычисляются по-разному, получаются белые плитки). При изменении `raspisanie/scriptable.js` поднимать `VERSION` и `raspisanie/version.json` вместе.
+- Виджет расписания: плоский тёмный вид без стекла и эмодзи. В Scriptable цвета задавать жёстко, не через `Color.dynamic` (в виджетах фон и текст вычисляются по-разному, получаются белые плитки). Плитки только с рамкой, без заливки: в «Тонированном» и «Прозрачном» режимах iOS заливка становится белым квадратом. При изменении `raspisanie/scriptable.js` поднимать `VERSION` и `raspisanie/version.json` вместе.
 - Проекты описаны в `projects.json`. Страницы `project-*.html` генерирует `python3 scripts/build-project-pages.py`; он же обновляет `sitemap.xml`. После правки `projects.json` запускать его.
 - `home-qr.js` — живое QR-демо на главной; `wave.js` — канвас-волна; `reveal.js` — появление блоков; `featured.js` — избранные проекты.
 - QR-движок на Rust: `qr-wasm/`, собранный `qr/qr_core.wasm` кладёт GitHub Actions; запасной вариант на JS (`qr/vendor`). Service worker `qr-sw.js`, имя кэша `qr-vN`: при смене файлов увеличивать N.
