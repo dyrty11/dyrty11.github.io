@@ -145,3 +145,14 @@ textarea, .field input[type="text"], .field input:not([type]), .field input[type
 @media (min-width: 640px) { body { max-width: 560px; margin: 0 auto; } }
 
 .gap { margin: -2px 0; text-align: center; font-size: var(--text-xs); color: var(--color-muted); }
+
+.notice.change { border: 1px solid var(--color-accent); color: var(--color-ink); }
+.day-lesson { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.day-lesson input { width: 100%; min-width: 0; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 10px; padding: 8px 10px; font: var(--text-sm) var(--font-body); }
+.day-lesson .times { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.day-lesson .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn.small { min-height: 34px; padding: 4px 14px; }
+.btn.danger.small, .btn.danger { color: var(--color-error); }
+input[type="date"] { width: 100%; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 10px; padding: 8px 10px; font: var(--text-sm) var(--font-body); color-scheme: dark; }
+.block > input:not([type]) { width: 100%; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 10px; padding: 8px 10px; font: var(--text-sm) var(--font-body); }
+.edit-lesson input.teacher { grid-column: 2; color: var(--color-muted); font-size: 12px; }

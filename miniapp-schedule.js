@@ -12,7 +12,13 @@
     var toMin = function (t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); };
     var dayIndex = function (date) { return (date.getDay() + 6) % 7; };
     var dayDate = function (shift) { var d = new Date(); d.setDate(d.getDate() + shift); return d; };
-    var lessonsFor = function (date) { return App.state.days[dayIndex(date)] || []; };
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var keyOf = function (date) { return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()); };
+    var keyDate = function (key) { var p = key.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); };
+    var overOf = function (date) { var over = App.state.days.over; return (over && over[keyOf(date)]) || null; };
+    var lessonsFor = function (date) { var o = overOf(date); return o ? o.lessons : (App.state.days[dayIndex(date)] || []); };
+    var clone = function (value) { return JSON.parse(JSON.stringify(value)); };
+    var editKey = '';
     var nowMin = function () { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 
     function span(minutes) {
@@ -53,7 +59,8 @@
         var body = el('div', 'body');
         body.appendChild(el('strong', '', lesson.name));
         var note = live ? 'идёт, осталось ' + span(end - now) : past ? 'закончился' : shift === 0 ? 'через ' + span(start - now) : '';
-        if (lesson.room || note) body.appendChild(el('small', '', [lesson.room ? 'кабинет ' + lesson.room : '', note].filter(Boolean).join(' · ')));
+        var details = [lesson.room ? 'кабинет ' + lesson.room : '', lesson.teacher || '', lesson.ch ? 'замена' : '', note].filter(Boolean).join(' · ');
+        if (details) body.appendChild(el('small', '', details));
         if (live) {
             var track = el('div', 'track');
             var fill = el('i');
@@ -71,8 +78,17 @@
         var list = lessonsFor(date);
         var now = nowMin();
         box.appendChild(el('h2', 'sub', (shift ? 'Завтра' : 'Сегодня') + ' · ' + DAYS[dayIndex(date)].toLowerCase() + ', ' + date.getDate() + ' ' + MONTHS[date.getMonth()]));
+        var over = overOf(date);
+        if (over) box.appendChild(el('p', 'notice change', 'Изменения на этот день' + (over.note ? ': ' + over.note : '')));
+        var editDay = function () {
+            var button = el('button', 'btn', over ? 'Изменить замены' : 'Изменить этот день');
+            button.type = 'button';
+            button.addEventListener('click', function () { editKey = keyOf(date); mode = 'dayedit'; App.show('schedule'); });
+            return button;
+        };
         if (!list.length) {
-            box.appendChild(notice('В этот день уроков нет.'));
+            box.appendChild(notice(over ? 'Уроков в этот день нет.' : 'В этот день уроков нет.'));
+            box.appendChild(editDay());
             return box;
         }
         var last = toMin(list[list.length - 1].end);
@@ -88,6 +104,7 @@
             }
             box.appendChild(lessonCard(lesson, shift, now));
         });
+        box.appendChild(editDay());
         return box;
     }
 
@@ -183,7 +200,7 @@
     function field(lesson, name, label, onChange) {
         var input = el('input', name);
         input.value = lesson[name];
-        input.placeholder = name === 'room' ? 'кабинет' : '';
+        input.placeholder = name === 'room' ? 'кабинет' : name === 'teacher' ? 'учитель' : '';
         input.setAttribute('aria-label', label);
         input.addEventListener('change', function () {
             lesson[name] = input.value.trim() || (name === 'name' ? lesson[name] : '');
@@ -194,7 +211,8 @@
     }
 
     function renderEditor(root) {
-        draft = JSON.parse(JSON.stringify(App.state.days));
+        draft = clone(App.state.days);
+        delete draft.over;
         dirty = false;
         var status = el('p', 'status');
         var save = el('button', 'btn primary', 'Сохранить в бота');
@@ -213,6 +231,8 @@
                     row.appendChild(el('span', 'time', lesson.start + '\n' + lesson.end));
                     row.appendChild(field(lesson, 'name', 'Предмет', changed));
                     row.appendChild(field(lesson, 'room', 'Кабинет', changed));
+                    lesson.teacher = lesson.teacher || '';
+                    row.appendChild(field(lesson, 'teacher', 'Учитель', changed));
                     var remove = el('button', 'remove', '×');
                     remove.type = 'button';
                     remove.setAttribute('aria-label', 'Убрать урок ' + lesson.name);
@@ -293,7 +313,9 @@
         save.addEventListener('click', function () {
             save.disabled = true;
             save.textContent = 'Сохраняю…';
-            App.saveDays(draft).then(function (saved) {
+            var payload = clone(draft);
+            if (App.state.days.over) payload.over = App.state.days.over;
+            App.saveDays(payload).then(function (saved) {
                 App.state.days = saved;
                 dirty = false;
                 App.haptic('ok');
@@ -301,6 +323,159 @@
                 mode = 'today';
                 App.show('schedule');
             }, function () { changed(); App.toast('Не получилось сохранить. Откройте приложение из бота ещё раз.', true); });
+        });
+        bar.appendChild(save);
+        root.appendChild(bar);
+    }
+
+    // ---------- замены на один день ----------
+    function renderDayEditor(root) {
+        var date = keyDate(editKey);
+        var base = App.state.days[dayIndex(date)] || [];
+        var saved = (App.state.days.over || {})[editKey];
+        var lessons = clone(saved ? saved.lessons : base);
+        lessons.forEach(function (l) { l.teacher = l.teacher || ''; delete l.ch; });
+        var note = saved ? saved.note || '' : '';
+        var touched = false;
+        var list = el('div', 'edit-days');
+        var save = el('button', 'btn primary', 'Сохранить замены');
+        save.type = 'button';
+
+        var changed = function () { touched = true; };
+        var shortTime = function (t) { return /^\d{2}:\d{2}$/.test(t) ? t : '08:00'; };
+
+        var draw = function () {
+            App.clear(list);
+            if (!lessons.length) list.appendChild(notice('Уроков нет. Добавьте урок или сохраните: день будет без уроков.'));
+            lessons.forEach(function (lesson, index) {
+                var card = el('div', 'card day-lesson');
+                var times = el('div', 'times');
+                ['start', 'end'].forEach(function (name) {
+                    var input = el('input', 'tm');
+                    input.type = 'time';
+                    input.value = shortTime(lesson[name]);
+                    input.setAttribute('aria-label', name === 'start' ? 'Начало' : 'Конец');
+                    input.addEventListener('change', function () { if (input.value) { lesson[name] = input.value; changed(); } });
+                    times.appendChild(input);
+                });
+                card.appendChild(times);
+                card.appendChild(field(lesson, 'name', 'Предмет', changed));
+                card.appendChild(field(lesson, 'room', 'Кабинет', changed));
+                card.appendChild(field(lesson, 'teacher', 'Учитель', changed));
+                var tools = el('div', 'tools');
+                var swap = function (to) {
+                    // время остаётся на своём месте, меняются предмет, кабинет и учитель
+                    var other = lessons[to];
+                    ['name', 'room', 'teacher'].forEach(function (k) { var t = lesson[k]; lesson[k] = other[k]; other[k] = t; });
+                    changed();
+                    draw();
+                };
+                var button = function (label, title, run, danger) {
+                    var b = el('button', 'btn small' + (danger ? ' danger' : ''), label);
+                    b.type = 'button';
+                    b.setAttribute('aria-label', title);
+                    b.addEventListener('click', run);
+                    return b;
+                };
+                if (index > 0) tools.appendChild(button('Выше', 'Поставить выше', function () { swap(index - 1); }));
+                if (index < lessons.length - 1) tools.appendChild(button('Ниже', 'Поставить ниже', function () { swap(index + 1); }));
+                tools.appendChild(button('Убрать', 'Убрать урок ' + lesson.name, function () { lessons.splice(index, 1); changed(); draw(); }, true));
+                card.appendChild(tools);
+                list.appendChild(card);
+            });
+        };
+
+        var back = el('button', 'link-btn', '‹ Назад');
+        back.type = 'button';
+        back.addEventListener('click', function () {
+            (touched ? App.confirm('Выйти без сохранения?') : Promise.resolve(true)).then(function (ok) { if (ok) { mode = 'today'; App.show('schedule'); } });
+        });
+        root.appendChild(back);
+
+        root.appendChild(el('h2', 'sub', DAYS[dayIndex(date)] + ', ' + date.getDate() + ' ' + MONTHS[date.getMonth()]));
+        var head = el('div', 'card block');
+        var pick = el('input');
+        pick.type = 'date';
+        pick.value = editKey;
+        pick.setAttribute('aria-label', 'Дата');
+        pick.addEventListener('change', function () {
+            if (!pick.value) return;
+            (touched ? App.confirm('Выйти без сохранения?') : Promise.resolve(true)).then(function (ok) {
+                if (ok) { editKey = pick.value; App.show('schedule'); } else pick.value = editKey;
+            });
+        });
+        head.appendChild(el('p', 'hint', 'Дата'));
+        head.appendChild(pick);
+        var reason = el('input');
+        reason.placeholder = 'Причина, например: учитель заболел';
+        reason.maxLength = 100;
+        reason.value = note;
+        reason.addEventListener('input', function () { note = reason.value; changed(); });
+        head.appendChild(el('p', 'hint', 'Заметка (увидите в боте и в виджете)'));
+        head.appendChild(reason);
+        root.appendChild(head);
+        root.appendChild(list);
+        draw();
+
+        var actions = el('div', 'row-actions');
+        var addLesson = el('button', 'btn', 'Добавить урок');
+        addLesson.type = 'button';
+        addLesson.addEventListener('click', function () {
+            var last = lessons.length ? toMin(lessons[lessons.length - 1].end) + 10 : 8 * 60 + 30;
+            var t = function (m) { m = Math.min(m, 23 * 60 + 59); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+            lessons.push({ start: t(last), end: t(last + 40), name: 'Новый урок', room: '', teacher: '' });
+            changed();
+            draw();
+        });
+        actions.appendChild(addLesson);
+        var cancelAll = el('button', 'btn danger', 'Отменить все уроки');
+        cancelAll.type = 'button';
+        cancelAll.addEventListener('click', function () { lessons = []; if (!note) { note = 'Уроков нет'; reason.value = note; } changed(); draw(); });
+        actions.appendChild(cancelAll);
+        root.appendChild(actions);
+        root.appendChild(el('p', 'hint', 'Убрать урок: на его месте останется окно. «Выше» и «Ниже» меняют предметы местами, время остаётся на месте.'));
+
+        var send = function (over) {
+            var days = clone(App.state.days);
+            if (Object.keys(over).length) days.over = over; else delete days.over;
+            save.disabled = true;
+            return App.saveDays(days).then(function (result) {
+                App.state.days = result;
+                touched = false;
+                App.haptic('ok');
+                App.toast('Сохранено');
+                mode = 'today';
+                App.show('schedule');
+            }, function () { save.disabled = false; App.toast('Не получилось сохранить. Откройте приложение из бота ещё раз.', true); });
+        };
+
+        if (saved) {
+            var reset = el('button', 'btn', 'Вернуть обычное расписание');
+            reset.type = 'button';
+            reset.addEventListener('click', function () {
+                var over = clone(App.state.days.over || {});
+                delete over[editKey];
+                send(over);
+            });
+            root.appendChild(reset);
+        }
+
+        var bar = el('div', 'savebar');
+        save.addEventListener('click', function () {
+            for (var i = 0; i < lessons.length; i++) {
+                if (!lessons[i].name.trim()) return App.toast('У урока нет названия', true);
+                if (toMin(lessons[i].end) <= toMin(lessons[i].start)) return App.toast('Урок «' + lessons[i].name + '»: конец раньше начала', true);
+            }
+            var same = function (a, b) { return a.start === b.start && a.end === b.end && a.name === b.name && a.room === (b.room || '') && (a.teacher || '') === (b.teacher || ''); };
+            lessons.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+            var over = clone(App.state.days.over || {});
+            var untouched = lessons.length === base.length && lessons.every(function (l, i) { return same(l, base[i]); });
+            if (untouched && !note.trim()) delete over[editKey];
+            else {
+                lessons.forEach(function (l) { l.ch = !base.some(function (b) { return same(l, b); }); });
+                over[editKey] = { note: note.trim(), lessons: lessons };
+            }
+            send(over);
         });
         bar.appendChild(save);
         root.appendChild(bar);
@@ -321,10 +496,10 @@
                     root.appendChild(notice('Не удалось загрузить расписание. Проверьте интернет и откройте приложение ещё раз.'));
                 });
             }
-            if (mode === 'edit') renderEditor(root); else renderView(root);
+            if (mode === 'edit') renderEditor(root); else if (mode === 'dayedit') renderDayEditor(root); else renderView(root);
         },
         tick: function (root) {
-            if (mode === 'edit' || !App.state.ready) return;
+            if (mode === 'edit' || mode === 'dayedit' || !App.state.ready) return;
             var body = root.querySelector('.sched-body');
             if (!body || mode === 'week') return;
             var fresh = dayView(mode === 'tomorrow' ? 1 : 0);
