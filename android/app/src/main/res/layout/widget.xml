@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="14dp">
 
 
     <LinearLayout
@@ -18,7 +18,6 @@
             android:id="@+id/prev"
             android:layout_width="34dp"
             android:layout_height="28dp"
-            android:background="@drawable/row_bg"
             android:gravity="center"
             android:text="‹"
             android:textColor="@color/w_ink"
@@ -33,14 +32,13 @@
             android:layout_weight="1"
             android:singleLine="true"
             android:textColor="@color/w_ink"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/next"
             android:layout_width="34dp"
             android:layout_height="28dp"
-            android:background="@drawable/row_bg"
             android:gravity="center"
             android:text="›"
             android:textColor="@color/w_ink"
@@ -62,11 +60,11 @@
             android:layout_weight="1"
             android:background="@drawable/chip_off"
             android:gravity="center"
-            android:paddingBottom="4dp"
-            android:paddingTop="4dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="Пн"
             android:textColor="@color/w_ink"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/d1"
@@ -77,11 +75,11 @@
             android:layout_weight="1"
             android:background="@drawable/chip_off"
             android:gravity="center"
-            android:paddingBottom="4dp"
-            android:paddingTop="4dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="Вт"
             android:textColor="@color/w_ink"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/d2"
@@ -92,11 +90,11 @@
             android:layout_weight="1"
             android:background="@drawable/chip_off"
             android:gravity="center"
-            android:paddingBottom="4dp"
-            android:paddingTop="4dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="Ср"
             android:textColor="@color/w_ink"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/d3"
@@ -107,11 +105,11 @@
             android:layout_weight="1"
             android:background="@drawable/chip_off"
             android:gravity="center"
-            android:paddingBottom="4dp"
-            android:paddingTop="4dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="Чт"
             android:textColor="@color/w_ink"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/d4"
@@ -122,11 +120,11 @@
             android:layout_weight="1"
             android:background="@drawable/chip_off"
             android:gravity="center"
-            android:paddingBottom="4dp"
-            android:paddingTop="4dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="Пт"
             android:textColor="@color/w_ink"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/d5"
@@ -137,11 +135,11 @@
             android:layout_weight="1"
             android:background="@drawable/chip_off"
             android:gravity="center"
-            android:paddingBottom="4dp"
-            android:paddingTop="4dp"
+            android:paddingBottom="5dp"
+            android:paddingTop="5dp"
             android:text="Сб"
             android:textColor="@color/w_ink"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView

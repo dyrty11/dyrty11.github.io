@@ -20,6 +20,7 @@ import java.util.Calendar;
 public class ScheduleWidget extends AppWidgetProvider {
     private static final String ACTION_DAY = "io.github.dyrty11.raspisanie.DAY";
     private static final String ACTION_STEP = "io.github.dyrty11.raspisanie.STEP";
+    private static final String ACTION_OPEN = "io.github.dyrty11.raspisanie.OPEN";
     private static final String EXTRA = "value";
     private static final int[] CHIPS = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5};
 
@@ -41,15 +42,33 @@ public class ScheduleWidget extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
         Calendar now = Calendar.getInstance();
-        if (ACTION_DAY.equals(action)) {
+        if (ACTION_OPEN.equals(action)) {
+            // касание урока: раскрыть подробности, повторное касание сворачивает
+            int value = intent.getIntExtra(EXTRA, -1);
+            setOpen(context, now, openLesson(context, now) == value ? -1 : value);
+            refreshAll(context);
+        } else if (ACTION_DAY.equals(action)) {
+            setOpen(context, now, -1);
             Schedule.setSelectedDay(context, now, intent.getIntExtra(EXTRA, -1));
             refreshAll(context);
         } else if (ACTION_STEP.equals(action)) {
+            setOpen(context, now, -1);
             step(context, now, intent.getIntExtra(EXTRA, 1));
             refreshAll(context);
         } else {
             super.onReceive(context, intent);
         }
+    }
+
+    /** Какой урок раскрыт: день * 100 + номер, или -1. Сбрасывается на следующий день. */
+    private static int openLesson(Context context, Calendar now) {
+        android.content.SharedPreferences p = context.getSharedPreferences("widget", Context.MODE_PRIVATE);
+        return p.getInt("ostamp", 0) == now.get(Calendar.YEAR) * 1000 + now.get(Calendar.DAY_OF_YEAR) ? p.getInt("open", -1) : -1;
+    }
+
+    private static void setOpen(Context context, Calendar now, int value) {
+        context.getSharedPreferences("widget", Context.MODE_PRIVATE).edit()
+                .putInt("open", value).putInt("ostamp", now.get(Calendar.YEAR) * 1000 + now.get(Calendar.DAY_OF_YEAR)).apply();
     }
 
     /** Перейти к ближайшему дню с уроками вперёд или назад. */
@@ -101,7 +120,7 @@ public class ScheduleWidget extends AppWidgetProvider {
         for (int i = 0; i < CHIPS.length; i++) {
             boolean selected = pick != null && pick.day == i;
             views.setInt(CHIPS[i], "setBackgroundResource", selected ? R.drawable.chip_on : R.drawable.chip_off);
-            views.setTextColor(CHIPS[i], selected ? Color.WHITE : Schedule.hasLessons(data, i) ? ink : muted);
+            views.setTextColor(CHIPS[i], selected ? Color.BLACK : Schedule.hasLessons(data, i) ? ink : muted);
             views.setOnClickPendingIntent(CHIPS[i], tap(context, ACTION_DAY, i));
         }
         views.setOnClickPendingIntent(R.id.prev, tap(context, ACTION_STEP, -1));
@@ -123,7 +142,9 @@ public class ScheduleWidget extends AppWidgetProvider {
             // сколько строк влезает по высоте виджета
             Bundle options = manager.getAppWidgetOptions(id);
             int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200);
-            int limit = Math.max(1, Math.min(9, (height - 130) / 34));
+            int limit = Math.max(1, Math.min(9, (height - 130) / 38));
+            int open = openLesson(context, now);
+            if (open >= 0) limit = Math.max(1, limit - 1);
             int first = 0;
             if (pick.shift == 0) {
                 // начинаем с ближайшего урока, но не оставляем пустоту внизу
@@ -145,21 +166,34 @@ public class ScheduleWidget extends AppWidgetProvider {
                 boolean live = pick.shift == 0 && start <= minute && minute < end;
                 int color = Color.parseColor(lesson.optString(4, "#8b5cf6"));
 
-                RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_row);
+                boolean expanded = open == pick.day * 100 + i;
+                RemoteViews row = new RemoteViews(context.getPackageName(), live ? R.layout.widget_row_live : R.layout.widget_row);
                 row.setTextViewText(R.id.time, lesson.optString(0) + "\n" + lesson.optString(1));
                 row.setTextViewText(R.id.name, lesson.optString(2));
-                String room = lesson.optString(3);
                 String teacher = lesson.optString(5);
-                if (!teacher.isEmpty()) room = (room.isEmpty() ? "" : room + " · ") + teacher;
-                if (lesson.optBoolean(6, false)) room = (room.isEmpty() ? "" : room + " · ") + "замена";
-                if (live) room = (room.isEmpty() ? "" : room + " · ") + "ещё " + span(end - minute);
-                else if (pick.shift == 0 && !past) room = (room.isEmpty() ? "" : room + " · ") + "через " + span(start - minute);
-                row.setTextViewText(R.id.room, room);
+                String when = "";
+                if (live) when = "ещё " + span(end - minute);
+                else if (pick.shift == 0 && !past) when = "через " + span(start - minute);
+                // в свёрнутом виде справа кабинет или остаток времени, всё остальное в подробностях
+                String shortTail = lesson.optString(3).isEmpty() ? when : lesson.optString(3);
+                if (live) shortTail = when;
+                row.setTextViewText(R.id.room, shortTail);
                 row.setInt(R.id.bar, "setBackgroundColor", past ? (color & 0x00FFFFFF) | 0x59000000 : color);
-                row.setInt(R.id.row, "setBackgroundResource", live ? R.drawable.row_live : R.drawable.row_bg);
+                if (live) row.setInt(R.id.bar2, "setBackgroundColor", (color & 0x00FFFFFF) | 0x40000000);
+                row.setInt(R.id.row, "setBackgroundResource", live || expanded ? R.drawable.row_live : R.drawable.row_bg);
                 if (past) {
                     row.setTextColor(R.id.time, muted);
                     row.setTextColor(R.id.name, muted);
+                }
+                row.setOnClickPendingIntent(R.id.row, tap(context, ACTION_OPEN, pick.day * 100 + i));
+                if (expanded) {
+                    StringBuilder more = new StringBuilder(lesson.optString(0) + "–" + lesson.optString(1));
+                    if (!lesson.optString(3).isEmpty()) more.append(" · каб. ").append(lesson.optString(3));
+                    if (!teacher.isEmpty()) more.append("\n").append(teacher);
+                    if (lesson.optBoolean(6, false)) more.append("\nзамена");
+                    if (!when.isEmpty()) more.append("\n").append(when);
+                    row.setViewVisibility(R.id.detail, android.view.View.VISIBLE);
+                    row.setTextViewText(R.id.detail, more.toString());
                 }
                 views.addView(R.id.list, row);
             }
@@ -181,29 +215,17 @@ public class ScheduleWidget extends AppWidgetProvider {
         return a == 1 && b != 11 ? "урок" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "урока" : "уроков";
     }
 
-    /** Строка под днями: что идёт, что дальше и когда конец, либо итог дня. */
+    /** Строка под днями: коротко, что идёт и что дальше, либо итог дня. */
     private static String statusLine(Schedule.Pick pick, int minute) {
         int count = pick.lessons.length();
         JSONArray first = pick.lessons.optJSONArray(0);
         JSONArray last = pick.lessons.optJSONArray(count - 1);
         if (first == null || last == null) return "";
-        int begin = Schedule.minutes(first.optString(0));
-        int finish = Schedule.minutes(last.optString(1));
-        String summary = count + " " + word(count) + " · " + first.optString(0) + "–" + last.optString(1) + " · в школе " + span(finish - begin);
+        String summary = count + " " + word(count) + " · " + first.optString(0) + "–" + last.optString(1);
         if (pick.shift != 0) return summary;
-        if (minute >= finish) return "Уроки закончились · " + summary;
-        if (minute < begin) return "Первый урок в " + first.optString(0) + ", через " + span(begin - minute) + " · " + count + " " + word(count);
-        String now = "", next = "";
-        for (int i = 0; i < count; i++) {
-            JSONArray l = pick.lessons.optJSONArray(i);
-            if (l == null) continue;
-            int s = Schedule.minutes(l.optString(0)), e = Schedule.minutes(l.optString(1));
-            if (s <= minute && minute < e) now = "Сейчас " + l.optString(2) + ", ещё " + span(e - minute);
-            else if (s > minute && next.isEmpty()) next = "дальше " + l.optString(2) + " в " + l.optString(0);
-        }
-        String line = now.isEmpty() ? "Перемена" : now;
-        if (!next.isEmpty()) line += " · " + next;
-        return line + " · конец в " + last.optString(1);
+        if (minute >= Schedule.minutes(last.optString(1))) return "Уроки закончились · " + summary;
+        if (minute < Schedule.minutes(first.optString(0))) return "Начало в " + first.optString(0) + " · " + summary;
+        return summary;
     }
 
     /** Обновиться на ближайшей границе урока (система может чуть сдвинуть время). */

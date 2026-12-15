@@ -3,49 +3,67 @@
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="4dp"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
+    android:layout_marginBottom="2dp"
     android:background="@drawable/row_bg"
-    android:paddingBottom="3dp"
+    android:orientation="vertical"
+    android:paddingBottom="5dp"
     android:paddingLeft="8dp"
     android:paddingRight="10dp"
-    android:paddingTop="3dp">
+    android:paddingTop="5dp">
 
-    <!-- обычный View в виджетах запрещён, поэтому цветная полоса сделана из ImageView -->
-    <ImageView
-        android:id="@+id/bar"
-        android:layout_width="4dp"
-        android:layout_height="26dp"
-        android:importantForAccessibility="no" />
-
-    <TextView
-        android:id="@+id/time"
-        android:layout_width="40dp"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="8dp"
-        android:fontFamily="monospace"
-        android:maxLines="2"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- обычный View в виджетах запрещён, поэтому цветная полоса сделана из ImageView -->
+        <ImageView
+            android:id="@+id/bar"
+            android:layout_width="3dp"
+            android:layout_height="28dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/time"
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:fontFamily="monospace"
+            android:maxLines="2"
+            android:textColor="@color/w_muted"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="@color/w_ink"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/room"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="6dp"
+            android:singleLine="true"
+            android:textColor="@color/w_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- подробности: появляются по касанию урока -->
+    <TextView
+        android:id="@+id/detail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="62dp"
+        android:layout_marginTop="4dp"
+        android:lineSpacingExtra="2dp"
         android:textColor="@color/w_ink"
-        android:textSize="10sp" />
-
-    <TextView
-        android:id="@+id/name"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="6dp"
-        android:layout_weight="1"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:textColor="@color/w_ink"
-        android:textSize="14sp" />
-
-    <TextView
-        android:id="@+id/room"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="6dp"
-        android:singleLine="true"
-        android:textColor="@color/w_muted"
-        android:textSize="12sp" />
+        android:textSize="12sp"
+        android:visibility="gone" />
 </LinearLayout>
