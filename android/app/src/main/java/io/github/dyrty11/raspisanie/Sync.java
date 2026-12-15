@@ -23,6 +23,7 @@ final class Sync {
         SharedPreferences.Editor edit = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
         edit.putString("url", url).apply();
         SyncJob.ensure(context);
+        Push.register(context);
         return true;
     }
 

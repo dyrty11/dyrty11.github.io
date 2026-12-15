@@ -37,3 +37,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // Только приём пуша; без файла assets/firebase.json библиотека бездействует
+    implementation 'com.google.firebase:firebase-messaging:24.1.0'
+}
