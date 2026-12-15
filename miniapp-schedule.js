@@ -254,6 +254,36 @@
                     row.appendChild(field(lesson, 'room', 'Кабинет', changed));
                     lesson.teacher = lesson.teacher || '';
                     row.appendChild(field(lesson, 'teacher', 'Учитель', changed));
+                    var tools = el('div', 'lesson-tools');
+                    var tool = function (label, run) {
+                        var b = el('button', 'btn small', label);
+                        b.type = 'button';
+                        b.addEventListener('click', run);
+                        tools.appendChild(b);
+                    };
+                    var swapWith = function (to) {
+                        var other = draft[d][to];
+                        ['name', 'room', 'teacher'].forEach(function (k) { var t = lesson[k]; lesson[k] = other[k]; other[k] = t; });
+                        changed();
+                        drawDays();
+                    };
+                    if (index > 0) tool('Выше', function () { swapWith(index - 1); });
+                    if (index < draft[d].length - 1) tool('Ниже', function () { swapWith(index + 1); });
+                    var where = el('select', 'move-day');
+                    where.setAttribute('aria-label', 'Перенести урок на другой день недели');
+                    where.appendChild(new Option('Перенести на…', ''));
+                    DAYS.slice(0, 6).forEach(function (name, n) { if (String(n) !== String(d)) where.appendChild(new Option(name, String(n))); });
+                    where.addEventListener('change', function () {
+                        if (where.value === '') return;
+                        var target = where.value;
+                        var moved = draft[d].splice(index, 1)[0];
+                        if (!draft[d].length) delete draft[d];
+                        draft[target] = (draft[target] || []).concat([moved]).sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+                        changed();
+                        drawDays();
+                    });
+                    tools.appendChild(where);
+                    row.appendChild(tools);
                     var remove = el('button', 'remove', '×');
                     remove.type = 'button';
                     remove.setAttribute('aria-label', 'Убрать урок ' + lesson.name);
@@ -350,6 +380,19 @@
     }
 
     // ---------- замены на один день ----------
+    function sameLesson(a, b) {
+        return a.start === b.start && a.end === b.end && a.name === b.name && (a.room || '') === (b.room || '') && (a.teacher || '') === (b.teacher || '');
+    }
+
+    // кладёт день в набор замен: сортирует, отмечает изменённые уроки; совпал с обычным и без причины, замена убирается
+    function applyDay(over, key, note, lessons) {
+        var base = App.state.days[dayIndex(keyDate(key))] || [];
+        lessons.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+        var plain = lessons.length === base.length && lessons.every(function (l, i) { return sameLesson(l, base[i]); });
+        if (plain && !note) { delete over[key]; return; }
+        lessons.forEach(function (l) { l.ch = !base.some(function (b) { return sameLesson(l, b); }); });
+        over[key] = { note: note, lessons: lessons };
+    }
     function renderDayEditor(root) {
         var date = keyDate(editKey);
         var base = App.state.days[dayIndex(date)] || [];
@@ -400,6 +443,20 @@
                 };
                 if (index > 0) tools.appendChild(button('Выше', 'Поставить выше', function () { swap(index - 1); }));
                 if (index < lessons.length - 1) tools.appendChild(button('Ниже', 'Поставить ниже', function () { swap(index + 1); }));
+                tools.appendChild(button('Перенести', 'Перенести урок на другую дату', function () {
+                    var box = el('div', 'move-box');
+                    var target = el('input');
+                    target.type = 'date';
+                    target.value = editKey;
+                    target.setAttribute('aria-label', 'Дата переноса');
+                    var go = el('button', 'btn primary small', 'Перенести сюда');
+                    go.type = 'button';
+                    go.addEventListener('click', function () { moveLesson(index, target.value); });
+                    box.appendChild(target);
+                    box.appendChild(go);
+                    card.appendChild(box);
+                    tools.hidden = true;
+                }));
                 tools.appendChild(button('Убрать', 'Убрать урок ' + lesson.name, function () { lessons.splice(index, 1); changed(); draw(); }, true));
                 card.appendChild(tools);
                 list.appendChild(card);
@@ -456,7 +513,20 @@
         root.appendChild(actions);
         root.appendChild(el('p', 'hint', 'Убрать урок: на его месте останется окно. «Выше» и «Ниже» меняют предметы местами, время остаётся на месте.'));
 
-        var send = function (over) {
+        var moveLesson = function (index, target) {
+            if (!target || target === editKey) return App.toast('Выберите другую дату', true);
+            var moved = clone(lessons[index]);
+            delete moved.ch;
+            var rest = lessons.filter(function (l, i) { return i !== index; });
+            var over = clone(App.state.days.over || {});
+            applyDay(over, editKey, note.trim(), clone(rest));
+            var there = over[target] ? clone(over[target]) : { note: '', lessons: clone(App.state.days[dayIndex(keyDate(target))] || []) };
+            there.lessons.push(moved);
+            applyDay(over, target, there.note, there.lessons);
+            send(over, 'Урок перенесён на ' + keyDate(target).getDate() + ' ' + MONTHS[keyDate(target).getMonth()]);
+        };
+
+        var send = function (over, message) {
             var days = clone(App.state.days);
             if (Object.keys(over).length) days.over = over; else delete days.over;
             save.disabled = true;
@@ -464,7 +534,7 @@
                 App.state.days = result;
                 touched = false;
                 App.haptic('ok');
-                App.toast('Сохранено');
+                App.toast(message || 'Сохранено');
                 mode = 'today';
                 App.show('schedule');
             }, function () { save.disabled = false; App.toast('Не получилось сохранить. Откройте приложение из бота ещё раз.', true); });
@@ -487,15 +557,8 @@
                 if (!lessons[i].name.trim()) return App.toast('У урока нет названия', true);
                 if (toMin(lessons[i].end) <= toMin(lessons[i].start)) return App.toast('Урок «' + lessons[i].name + '»: конец раньше начала', true);
             }
-            var same = function (a, b) { return a.start === b.start && a.end === b.end && a.name === b.name && a.room === (b.room || '') && (a.teacher || '') === (b.teacher || ''); };
-            lessons.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
             var over = clone(App.state.days.over || {});
-            var untouched = lessons.length === base.length && lessons.every(function (l, i) { return same(l, base[i]); });
-            if (untouched && !note.trim()) delete over[editKey];
-            else {
-                lessons.forEach(function (l) { l.ch = !base.some(function (b) { return same(l, b); }); });
-                over[editKey] = { note: note.trim(), lessons: lessons };
-            }
+            applyDay(over, editKey, note.trim(), lessons);
             send(over);
         });
         bar.appendChild(save);

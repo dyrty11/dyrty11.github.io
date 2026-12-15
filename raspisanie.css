@@ -59,3 +59,7 @@ li { margin-top: var(--space-xs); }
 .over-list button { text-align: left; }
 .lesson input.teacher { grid-column: 2; color: var(--color-muted); font-size: 12px; }
 .over input[type="date"] { color-scheme: dark; }
+.lesson-tools { grid-column: 2 / 4; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.lesson-tools .btn { min-height: 32px; padding: 2px 12px; }
+.lesson-tools select, .over-lesson .tools + .tools input { background: var(--color-card, #1c1c1e); color: inherit; border: 1px solid var(--color-rule-2, #3a3a3c); border-radius: 999px; padding: 4px 10px; font: inherit; min-height: 32px; }
+.over-lesson .tools input[type="date"] { color-scheme: dark; flex: 1; }

@@ -156,3 +156,8 @@ textarea, .field input[type="text"], .field input:not([type]), .field input[type
 input[type="date"] { width: 100%; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 10px; padding: 8px 10px; font: var(--text-sm) var(--font-body); color-scheme: dark; }
 .block > input:not([type]) { width: 100%; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 10px; padding: 8px 10px; font: var(--text-sm) var(--font-body); }
 .edit-lesson input.teacher { grid-column: 2; color: var(--color-muted); font-size: 12px; }
+
+.move-box { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.move-box input { flex: 1; }
+.lesson-tools { grid-column: 2 / 4; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.lesson-tools select { background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 999px; padding: 4px 10px; font: var(--text-sm) var(--font-body); min-height: 34px; }

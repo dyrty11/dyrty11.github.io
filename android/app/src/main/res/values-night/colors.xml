@@ -1,10 +1,11 @@
 <resources>
-    <color name="w_bg">#14111F</color>
-    <color name="w_ink">#F4F2FB</color>
-    <color name="w_muted">#9C95B3</color>
+    <!-- Жидкое стекло: виджет всегда тёмный и переливающийся, текст белый -->
+    <color name="w_bg">#12131F</color>
+    <color name="w_ink">#FFFFFF</color>
+    <color name="w_muted">#B8FFFFFF</color>
     <color name="icon_bg">#14111F</color>
-    <color name="w_card">#1D1B20</color>
-    <color name="w_row">#2A2830</color>
-    <color name="w_rule">#36343B</color>
-    <color name="w_accent">#2D6EE6</color>
+    <color name="w_card">#12131F</color>
+    <color name="w_row">#1FFFFFFF</color>
+    <color name="w_rule">#38FFFFFF</color>
+    <color name="w_accent">#93C5FD</color>
 </resources>

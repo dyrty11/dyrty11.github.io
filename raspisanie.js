@@ -86,6 +86,35 @@
                 row.appendChild(input(lesson, 'name', 'Предмет'));
                 row.appendChild(input(lesson, 'room', 'Кабинет'));
                 row.appendChild(input(lesson, 'teacher', 'Учитель'));
+                var tools = el('div', 'lesson-tools');
+                var tool = function (label, run) {
+                    var b = el('button', 'btn', label);
+                    b.type = 'button';
+                    b.addEventListener('click', run);
+                    tools.appendChild(b);
+                };
+                var swapWith = function (to) {
+                    var other = days[d][to];
+                    ['name', 'room', 'teacher'].forEach(function (k) { var t = lesson[k]; lesson[k] = other[k]; other[k] = t; });
+                    save();
+                    render();
+                };
+                if (index > 0) tool('Выше', function () { swapWith(index - 1); });
+                if (index < days[d].length - 1) tool('Ниже', function () { swapWith(index + 1); });
+                var where = el('select', 'move-day');
+                where.setAttribute('aria-label', 'Перенести урок на другой день недели');
+                where.appendChild(new Option('Перенести на…', ''));
+                DAYS.forEach(function (name, n) { if (String(n) !== String(d)) where.appendChild(new Option(name, String(n))); });
+                where.addEventListener('change', function () {
+                    if (where.value === '') return;
+                    var moved = days[d].splice(index, 1)[0];
+                    if (!days[d].length) delete days[d];
+                    days[where.value] = (days[where.value] || []).concat([moved]).sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+                    save();
+                    render();
+                });
+                tools.appendChild(where);
+                row.appendChild(tools);
                 var remove = el('button', 'remove', '×');
                 remove.type = 'button';
                 remove.setAttribute('aria-label', 'Убрать урок ' + lesson.name);
@@ -340,6 +369,37 @@
             }
             if (index > 0) tool('Выше', function () { swap(index - 1); });
             if (index < working.lessons.length - 1) tool('Ниже', function () { swap(index + 1); });
+            tool('Перенести', function () {
+                var move = el('div', 'tools');
+                var target = el('input');
+                target.type = 'date';
+                target.value = $('overDate').value;
+                target.setAttribute('aria-label', 'Дата переноса');
+                var go = el('button', 'btn primary', 'Перенести сюда');
+                go.type = 'button';
+                go.addEventListener('click', function () {
+                    var to = target.value;
+                    if (!to || to === $('overDate').value) return;
+                    var moved = clone(lesson);
+                    working.lessons.splice(index, 1);
+                    commit();
+                    var there = over[to] ? clone(over[to]) : { note: '', lessons: clone(baseFor(to)) };
+                    there.lessons.push(moved);
+                    var keep = $('overDate').value;
+                    $('overDate').value = to;
+                    working = there;
+                    $('overNote').value = there.note;
+                    commit();
+                    $('overDate').value = keep;
+                    openDay();
+                    renderOver();
+                    say('copyStatus', 'Урок перенесён на ' + label(to) + '.');
+                });
+                move.appendChild(target);
+                move.appendChild(go);
+                box.appendChild(move);
+                tools.hidden = true;
+            });
             tool('Убрать', function () { working.lessons.splice(index, 1); commit(); renderOver(); });
             box.appendChild(tools);
             rows.appendChild(box);
