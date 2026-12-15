@@ -361,7 +361,7 @@
 
     document.addEventListener('click', function (event) {
         var target = event.target.closest && event.target.closest('#overAdd, #overCancel, #overRows .tools .btn:not(.no-scope)');
-        if (!target || scopeAsked || target.closest('.ask-sheet')) return;
+        if (!target || scopeAsked || target.closest('.ask-sheet') || target.textContent.indexOf('Перенести') === 0) return;
         event.stopPropagation();
         event.preventDefault();
         ensureScope().then(function (ok) { if (ok) target.click(); });
