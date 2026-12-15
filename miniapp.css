@@ -161,3 +161,7 @@ input[type="date"] { width: 100%; background: var(--color-paper); color: var(--c
 .move-box input { flex: 1; }
 .lesson-tools { grid-column: 2 / 4; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 .lesson-tools select { background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 999px; padding: 4px 10px; font: var(--text-sm) var(--font-body); min-height: 34px; }
+
+.grip { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px dashed currentColor; opacity: .75; font-size: 13px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dragging { opacity: .55; }
+.drop-target { outline: 2px solid #2d6ee6; outline-offset: 2px; }

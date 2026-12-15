@@ -63,3 +63,7 @@ li { margin-top: var(--space-xs); }
 .lesson-tools .btn { min-height: 32px; padding: 2px 12px; }
 .lesson-tools select, .over-lesson .tools + .tools input { background: var(--color-card, #1c1c1e); color: inherit; border: 1px solid var(--color-rule-2, #3a3a3c); border-radius: 999px; padding: 4px 10px; font: inherit; min-height: 32px; }
 .over-lesson .tools input[type="date"] { color-scheme: dark; flex: 1; }
+
+.grip { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px dashed currentColor; opacity: .75; font-size: 13px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dragging { opacity: .55; }
+.drop-target { outline: 2px solid #2d6ee6; outline-offset: 2px; }

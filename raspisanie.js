@@ -79,6 +79,7 @@
         $('result').hidden = !keys.length;
         keys.forEach(function (d) {
             var box = el('div', 'day day-' + d);
+            box.dataset.day = d;
             box.appendChild(el('h3', '', DAYS[d]));
             days[d].forEach(function (lesson, index) {
                 var row = el('div', 'lesson');
@@ -99,6 +100,9 @@
                     save();
                     render();
                 };
+                var grip = el('span', 'grip', '≡ Перетащить');
+                grip.setAttribute('aria-label', 'Перетащить урок на другое место');
+                tools.appendChild(grip);
                 if (index > 0) tool('Выше', function () { swapWith(index - 1); });
                 if (index < days[d].length - 1) tool('Ниже', function () { swapWith(index + 1); });
                 var where = el('select', 'move-day');
@@ -367,6 +371,9 @@
                 commit();
                 renderOver();
             }
+            var grip = el('span', 'grip', '≡ Перетащить');
+            grip.setAttribute('aria-label', 'Перетащить урок на другое место');
+            tools.appendChild(grip);
             if (index > 0) tool('Выше', function () { swap(index - 1); });
             if (index < working.lessons.length - 1) tool('Ниже', function () { swap(index + 1); });
             tool('Перенести', function () {
@@ -419,6 +426,17 @@
         });
     }
 
+    DragSort.attach($('week'), '.lesson', function (from, to, node) {
+        var d = node.closest('.day').dataset.day;
+        DragSort.moveContent(days[d], from, to);
+        save();
+        render();
+    });
+    DragSort.attach($('overRows'), '.over-lesson', function (from, to) {
+        DragSort.moveContent(working.lessons, from, to);
+        commit();
+        renderOver();
+    });
     $('overDate').addEventListener('change', function () { openDay(); renderOver(); });
     $('overNote').addEventListener('change', commit);
     $('overAdd').addEventListener('click', function () {

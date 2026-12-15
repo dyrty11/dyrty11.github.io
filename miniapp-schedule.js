@@ -239,6 +239,12 @@
         var save = el('button', 'btn primary', 'Сохранить в бота');
         save.type = 'button';
         var days = el('div', 'edit-days');
+        window.DragSort.attach(days, '.edit-lesson', function (from, to, node) {
+            var d = node.closest('.edit-day').dataset.day;
+            window.DragSort.moveContent(draft[d], from, to);
+            changed();
+            drawDays();
+        });
 
         var changed = function () { dirty = true; save.disabled = false; save.textContent = 'Сохранить в бота'; };
 
@@ -246,6 +252,7 @@
             App.clear(days);
             Object.keys(draft).filter(function (d) { return draft[d].length; }).sort().forEach(function (d) {
                 var card = el('div', 'card edit-day');
+                card.dataset.day = d;
                 card.appendChild(el('h3', '', DAYS[d]));
                 draft[d].forEach(function (lesson, index) {
                     var row = el('div', 'edit-lesson');
@@ -267,6 +274,9 @@
                         changed();
                         drawDays();
                     };
+                    var grip = el('span', 'grip', '≡ Перетащить');
+                    grip.setAttribute('aria-label', 'Перетащить урок на другое место');
+                    tools.appendChild(grip);
                     if (index > 0) tool('Выше', function () { swapWith(index - 1); });
                     if (index < draft[d].length - 1) tool('Ниже', function () { swapWith(index + 1); });
                     var where = el('select', 'move-day');
@@ -402,6 +412,11 @@
         var note = saved ? saved.note || '' : '';
         var touched = false;
         var list = el('div', 'edit-days');
+        window.DragSort.attach(list, '.day-lesson', function (from, to) {
+            window.DragSort.moveContent(lessons, from, to);
+            changed();
+            draw();
+        });
         var save = el('button', 'btn primary', 'Сохранить замены');
         save.type = 'button';
 
@@ -441,6 +456,9 @@
                     b.addEventListener('click', run);
                     return b;
                 };
+                var grip = el('span', 'grip', '≡ Перетащить');
+                grip.setAttribute('aria-label', 'Перетащить урок на другое место');
+                tools.appendChild(grip);
                 if (index > 0) tools.appendChild(button('Выше', 'Поставить выше', function () { swap(index - 1); }));
                 if (index < lessons.length - 1) tools.appendChild(button('Ниже', 'Поставить ниже', function () { swap(index + 1); }));
                 tools.appendChild(button('Перенести', 'Перенести урок на другую дату', function () {
