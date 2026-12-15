@@ -40,12 +40,12 @@ textarea { width: 100%; background: var(--color-paper); color: var(--color-ink);
 ol { padding-left: 1.2em; font-size: var(--text-sm); color: var(--color-ink-2); }
 li { margin-top: var(--space-xs); }
 #code { margin-top: var(--space-sm); }
-.phone-widget { max-width: 340px; margin: 0 auto; background: #14111f; border: 1px solid var(--color-rule); border-radius: 26px; padding: 14px; min-height: 120px; }
+.phone-widget { max-width: 340px; margin: 0 auto; background: radial-gradient(circle at 10% 0%, rgba(59,130,246,.55), transparent 60%), radial-gradient(circle at 95% 100%, rgba(168,85,247,.55), transparent 60%), #12131f; border: 1px solid rgba(255,255,255,.14); border-radius: 26px; padding: 14px; min-height: 120px; }
 .phone-widget strong { display: block; margin-bottom: 8px; font-size: 17px; }
-.phone-widget .row { display: grid; grid-template-columns: 4px 38px 1fr auto; gap: 8px; align-items: center; padding: 3px 6px; }
+.phone-widget .row { display: grid; grid-template-columns: 4px 38px 1fr auto; gap: 8px; align-items: center; padding: 5px 10px; margin-top: 4px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); border-radius: 16px; }
 .phone-widget i { width: 4px; height: 26px; border-radius: 2px; }
 .phone-widget .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 500; }
-.phone-widget .room { color: var(--color-muted); font-size: 12px; }
+.phone-widget .room { color: rgba(255,255,255,.62); font-size: 12px; }
 .android { margin-top: var(--space-md); }
 .android .btn { margin-right: var(--space-xs); text-decoration: none; }
 

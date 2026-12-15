@@ -10,7 +10,7 @@ let DATA = __DATA__;
 let OVER = __OVER__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 11;
+const VERSION = 12;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -20,12 +20,57 @@ const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes();
 const toMinutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 
-// Плоский тёмный вид. Цвета заданы жёстко. Заливок, рамок и скруглённых блоков нет: часть оболочек
-// (тонированный режим iOS, аналоги Scriptable на Android) рисует их белыми и прячет текст.
-// Всё держится на тексте: цвет урока, жирность и цвет времени у идущего урока.
-const INK = new Color("#f4f2fb");
-const MUTED = new Color("#a39eb6");
-const BG = new Color("#1d1b20");
+// Вид «жидкое стекло»: тёмный переливающийся фон и полупрозрачные скруглённые плашки с тонкой светлой кромкой.
+// Настоящий размытый материал iOS сторонним виджетам недоступен, поэтому стекло нарисовано слоями.
+// Если на телефоне плашки закрашиваются белым и прячут текст, в параметре виджета напишите «плоский»:
+// тогда остаётся один текст без заливок и рамок (параметр можно сочетать: «завтра плоский»).
+const PARAMS = String(args.widgetParameter || "").trim().toLowerCase().split(/[\s,;]+/).filter(Boolean);
+const GLASS = !PARAMS.some((p) => p.startsWith("плоск") || p === "flat");
+const INK = new Color("#ffffff");
+const MUTED = GLASS ? new Color("#ffffff", 0.62) : new Color("#a39eb6");
+const BG = new Color("#12131f");
+// акцент: на тёмном стекле светлее, чтобы читался
+const LIT = GLASS ? new Color("#93c5fd") : ACCENT;
+
+// Стеклянная плашка: лёгкая белая заливка, кромка и скругление. В плоском виде ничего не делает.
+function glass(stack, { fill = "#ffffff", alpha = 0.1, edge = "#ffffff", edgeAlpha = 0.22, radius = 16 } = {}) {
+  if (!GLASS) return stack;
+  stack.backgroundColor = new Color(fill, alpha);
+  stack.cornerRadius = radius;
+  stack.borderWidth = 1;
+  stack.borderColor = new Color(edge, edgeAlpha);
+  return stack;
+}
+
+// Фон: тёмный градиент и два мягких цветовых пятна, на которых стекло и видно.
+function glassBackground() {
+  widget.backgroundColor = BG;
+  try {
+    const gradient = new LinearGradient();
+    gradient.colors = [new Color("#1b2a5e"), new Color("#2a1650"), new Color("#0d1020")];
+    gradient.locations = [0, 0.55, 1];
+    gradient.startPoint = new Point(0, 0);
+    gradient.endPoint = new Point(1, 1);
+    widget.backgroundGradient = gradient;
+    const wide = family === "medium";
+    const w = wide ? 800 : 600, h = wide ? 380 : 640;
+    const ctx = new DrawContext();
+    ctx.size = new Size(w, h);
+    ctx.opaque = false;
+    ctx.respectScreenScale = true;
+    const blob = (cx, cy, radius, hex, alpha) => {
+      for (let i = 0; i < 24; i++) {
+        const r = radius * (1 - i / 24);
+        ctx.setFillColor(new Color(hex, alpha / 9));
+        ctx.fillEllipse(new Rect(cx - r, cy - r, r * 2, r * 2));
+      }
+    };
+    blob(w * 0.15, h * 0.1, Math.min(w, h) * 0.55, "#3b82f6", 0.9);
+    blob(w * 0.9, h * 0.95, Math.min(w, h) * 0.6, "#a855f7", 0.9);
+    blob(w * 0.85, h * 0.2, Math.min(w, h) * 0.3, "#22d3ee", 0.55);
+    widget.backgroundImage = ctx.getImage();
+  } catch (e) {}
+}
 
 const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 // уроки даты с учётом замены и заметка замены
@@ -134,11 +179,13 @@ const SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 function forcedDay() {
   const query = args.queryParameters && args.queryParameters.day;
   if (query !== undefined && /^[0-5]$/.test(query)) return Number(query);
-  const text = String(args.widgetParameter || "").trim().toLowerCase();
-  if (text === "сегодня") return todayIndex;
-  if (text === "завтра") return (todayIndex + 1) % 7;
-  const byName = SHORT.findIndex((d) => text.startsWith(d.toLowerCase()));
-  return byName;
+  for (const text of PARAMS) {
+    if (text === "сегодня") return todayIndex;
+    if (text === "завтра") return (todayIndex + 1) % 7;
+    const byName = SHORT.findIndex((d) => text.startsWith(d.toLowerCase()));
+    if (byName >= 0) return byName;
+  }
+  return -1;
 }
 function dayAt(index) {
   const shift = (index - todayIndex + 7) % 7;
@@ -201,14 +248,15 @@ if (family.startsWith("accessory")) {
   text(widget, next ? `${next[0]} ${next[2]}` : "Уроков нет", Font.semiboldSystemFont(13), Color.white(), 2);
   if (next) text(widget, next[3] ? `кабинет ${next[3]}` : title, Font.regularSystemFont(12), Color.white());
 } else {
-  widget.backgroundColor = BG;
+  if (GLASS) glassBackground();
+  else widget.backgroundColor = BG;
   widget.setPadding(14, 14, 12, 14);
   const head = widget.addStack();
   head.centerAlignContent();
   text(head, title, Font.boldSystemFont(family === "small" ? 14 : 17), INK);
   head.addSpacer();
   if (hasUpdate && family !== "small") {
-    text(head, "Есть обновление", Font.mediumSystemFont(12), ACCENT);
+    text(head, "Есть обновление", Font.mediumSystemFont(12), LIT);
   } else if (day && family !== "small") {
     const date = `${day.date.getDate()}.${String(day.date.getMonth() + 1).padStart(2, "0")}`;
     // в шапке уже может стоять день недели, тогда справа только число
@@ -223,13 +271,14 @@ if (family.startsWith("accessory")) {
     SHORT.forEach((label, index) => {
       if (index) strip.addSpacer(4);
       const pill = strip.addStack();
-      pill.setPadding(3, 0, 3, 0);
+      pill.setPadding(4, 0, 4, 0);
       pill.size = new Size(44, 0);
       pill.centerAlignContent();
       pill.addSpacer();
       const chosen = day && day.index === index;
+      if (chosen) glass(pill, { alpha: 0.24, edgeAlpha: 0.45, radius: 12 });
       const has = lessonsOn(dayAt(index).date).list.length > 0;
-      text(pill, label, chosen ? Font.heavySystemFont(14) : Font.mediumSystemFont(12), chosen ? ACCENT : has ? INK : MUTED);
+      text(pill, label, chosen ? Font.heavySystemFont(14) : Font.mediumSystemFont(12), chosen && !GLASS ? ACCENT : has || chosen ? INK : MUTED);
       pill.addSpacer();
       pill.url = link(`day=${index}`);
     });
@@ -237,9 +286,11 @@ if (family.startsWith("accessory")) {
   if (family !== "small") {
     if (day && day.note) {
       widget.addSpacer(6);
-      text(widget, `Замена: ${day.note}`, Font.semiboldSystemFont(12), ACCENT, 2);
+      const chip = glass(widget.addStack(), { fill: "#f59e0b", alpha: 0.2, edge: "#fbbf24", edgeAlpha: 0.5, radius: 10 });
+      if (GLASS) chip.setPadding(3, 8, 3, 8);
+      text(chip, `Замена: ${day.note}`, Font.semiboldSystemFont(12), GLASS ? new Color("#fde68a") : ACCENT, 2);
     }
-    const line = statusLine();
+    const line = GLASS && family === "medium" && upcoming.length > 2 ? "" : statusLine();
     if (line) {
       widget.addSpacer(6);
       text(widget, line, Font.regularSystemFont(11), MUTED, 2);
@@ -251,11 +302,12 @@ if (family.startsWith("accessory")) {
     text(widget, "Уроков нет", Font.mediumSystemFont(15), MUTED);
   } else if (!day.list.length) {
     text(widget, "В этот день уроков нет", Font.mediumSystemFont(15), MUTED);
-    if (day.note && family === "small") text(widget, day.note, Font.regularSystemFont(11), ACCENT, 3);
+    if (day.note && family === "small") text(widget, day.note, Font.regularSystemFont(11), LIT, 3);
   } else if (family === "small") {
     const [first, second] = upcoming.length ? upcoming : day.list;
-    const card = widget.addStack();
+    const card = glass(widget.addStack(), { alpha: 0.12, radius: 18, fill: first[4], edgeAlpha: 0.3 });
     card.layoutVertically();
+    if (GLASS) card.setPadding(10, 10, 10, 10);
     const top = card.addStack();
     top.centerAlignContent();
     text(top, "▌", Font.boldSystemFont(22), new Color(first[4]));
@@ -263,13 +315,13 @@ if (family.startsWith("accessory")) {
     text(top, first[2], Font.semiboldSystemFont(17), INK, 2);
     card.addSpacer(3);
     text(card, `${live(first) ? "до " + first[1] : "в " + first[0]}${first[3] ? " · каб. " + first[3] : ""}`,
-      live(first) ? Font.semiboldSystemFont(12) : Font.mediumSystemFont(12), live(first) ? ACCENT : MUTED);
+      live(first) ? Font.semiboldSystemFont(12) : Font.mediumSystemFont(12), live(first) ? LIT : MUTED);
     widget.addSpacer();
     if (live(first)) text(widget, `Ещё ${span(toMinutes(first[1]) - minute)}${second ? ` · потом ${second[2]}` : ""}`, Font.regularSystemFont(11), MUTED, 2);
     else if (day.shift === 0 && upcoming.length) text(widget, `Через ${span(toMinutes(first[0]) - minute)}${second ? ` · потом ${second[2]}` : ""}`, Font.regularSystemFont(11), MUTED, 2);
     else if (second) text(widget, `Потом: ${second[2]}`, Font.regularSystemFont(11), MUTED);
   } else {
-    const limit = family === "medium" ? 3 : 7;
+    const limit = family === "medium" ? 3 : GLASS ? 6 : 7;
     // окно списка начинается с ближайшего урока, но не оставляет пустоту внизу
     const first = upcoming.length ? day.list.indexOf(upcoming[0]) : 0;
     const from = Math.max(0, Math.min(day.list.length - limit, first));
@@ -284,22 +336,28 @@ if (family.startsWith("accessory")) {
       const past = day.shift === 0 && toMinutes(end) <= minute;
       const row = widget.addStack();
       row.centerAlignContent();
-      row.setPadding(2, 0, 2, 0);
+      if (GLASS) {
+        // идущий урок: стекло с оттенком цвета предмета; прошедший: почти прозрачное
+        if (live(lesson)) glass(row, { fill: color, alpha: 0.3, edge: color, edgeAlpha: 0.6, radius: 16 });
+        else glass(row, { alpha: past ? 0.04 : 0.1, edgeAlpha: past ? 0.1 : 0.22, radius: 16 });
+        row.setPadding(family === "medium" ? 3 : 5, 8, family === "medium" ? 3 : 5, 8);
+      } else row.setPadding(2, 0, 2, 0);
       row.url = link(`day=${day.index}&lesson=${from + offset}`);
       text(row, "▌", Font.boldSystemFont(family === "medium" ? 22 : 26), past ? MUTED : new Color(color));
       row.addSpacer(6);
       const time = row.addStack();
       time.layoutVertically();
       time.size = new Size(40, 0);
-      text(time, start, Font.semiboldMonospacedSystemFont(12), live(lesson) ? ACCENT : past ? MUTED : INK);
+      text(time, start, Font.semiboldMonospacedSystemFont(12), live(lesson) && !GLASS ? ACCENT : past ? MUTED : INK);
       text(time, end, Font.regularMonospacedSystemFont(10), MUTED);
       row.addSpacer(8);
       text(row, name, live(lesson) ? Font.boldSystemFont(15) : Font.mediumSystemFont(14), past ? MUTED : INK);
       row.addSpacer();
       const note = live(lesson) ? `ещё ${span(toMinutes(end) - minute)}` : day.shift === 0 && !past && family === "large" ? `через ${span(toMinutes(start) - minute)}` : "";
       const tail = [room, family === "large" ? teacher : "", changed ? "замена" : "", note].filter(Boolean).join(" · ");
-      if (tail) text(row, tail, Font.mediumSystemFont(12), live(lesson) ? ACCENT : changed ? ACCENT : MUTED);
-      widget.addSpacer(3);
+      const hot = GLASS ? new Color("#fde68a") : ACCENT;
+      if (tail) text(row, tail, Font.mediumSystemFont(12), live(lesson) ? (GLASS ? INK : ACCENT) : changed ? hot : MUTED);
+      widget.addSpacer(GLASS ? 4 : 3);
     });
     widget.addSpacer();
   }
