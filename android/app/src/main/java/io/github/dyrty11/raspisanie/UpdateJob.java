@@ -23,6 +23,7 @@ public class UpdateJob extends JobService {
             JobScheduler scheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
             if (scheduler == null) return;
             scheduler.cancel(42); // задание прежних версий, раз в 12 часов
+            SyncJob.ensure(context);
             boolean periodic = false;
             for (JobInfo job : scheduler.getAllPendingJobs()) {
                 if (job.getId() == PERIODIC_ID) periodic = true;

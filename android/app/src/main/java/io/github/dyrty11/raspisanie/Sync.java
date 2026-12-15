@@ -22,11 +22,13 @@ final class Sync {
         if (!url.matches("https://[^\\s]+/w/[0-9a-f]{36}")) return false;
         SharedPreferences.Editor edit = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
         edit.putString("url", url).apply();
+        SyncJob.ensure(context);
         return true;
     }
 
     static void clear(Context context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("url").apply();
+        SyncJob.ensure(context);
     }
 
     /** Скачивает расписание и сохраняет его. Вызывать не из главного потока. Возвращает число уроков или -1. */

@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
     private static final String PAGE = "https://dyrty11.github.io/raspisanie.html";
     private static final int INK = Color.parseColor("#FFFFFF");
     private static final int MUTED = Color.parseColor("#B8FFFFFF");
-    private static final int ACCENT = Color.parseColor("#40FFFFFF");
+    private static final int ACCENT = Color.parseColor("#2A2A2A");
     private static final int TITLE = Color.parseColor("#7AA6F2");
     private LinearLayout content;
     private int newer;
@@ -40,11 +40,7 @@ public class MainActivity extends Activity {
         int pad = dp(20);
         content.setPadding(pad, dp(36), pad, pad);
         scroll.addView(content, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        // переливающийся фон «жидкое стекло»
-        android.graphics.drawable.GradientDrawable backdrop = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#1B2A5E"), Color.parseColor("#2A1650"), Color.parseColor("#0D1020")});
-        scroll.setBackground(backdrop);
+        scroll.setBackgroundColor(Color.BLACK);
         setContentView(scroll);
         installCrashLog();
         String trace = getSharedPreferences("crash", MODE_PRIVATE).getString("trace", null);
@@ -222,7 +218,7 @@ public class MainActivity extends Activity {
                 // каждый день лежит на своей карточке
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
-                card.setBackground(flat(Color.parseColor("#1FFFFFFF"), Color.parseColor("#38FFFFFF"), 20));
+                card.setBackground(flat(Color.parseColor("#141414"), Color.TRANSPARENT, 0));
                 card.setPadding(dp(16), dp(12), dp(16), dp(12));
                 LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 cardParams.topMargin = dp(14);
@@ -277,7 +273,7 @@ public class MainActivity extends Activity {
         button.setText(label);
         button.setAllCaps(false);
         button.setTextColor(primary ? Color.WHITE : INK);
-        button.setBackground(flat(primary ? ACCENT : Color.parseColor("#1FFFFFFF"), primary ? Color.parseColor("#80FFFFFF") : Color.parseColor("#38FFFFFF"), 18));
+        button.setBackground(flat(primary ? Color.parseColor("#333333") : Color.parseColor("#141414"), Color.TRANSPARENT, 0));
         button.setStateListAnimator(null);
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));

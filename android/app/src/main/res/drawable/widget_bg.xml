@@ -1,25 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- переливающийся фон -->
-    <item>
-        <shape android:shape="rectangle">
-            <gradient android:angle="315" android:startColor="#1B2A5E" android:centerColor="#2A1650" android:endColor="#0D1020" />
-            <corners android:radius="28dp" />
-        </shape>
-    </item>
-    <!-- светлое пятно сверху слева -->
-    <item>
-        <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#00000000" android:endColor="#263B82F6" />
-            <corners android:radius="28dp" />
-        </shape>
-    </item>
-    <!-- кромка стекла -->
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
-            <corners android:radius="28dp" />
-            <stroke android:width="1dp" android:color="#47FFFFFF" />
-        </shape>
-    </item>
-</layer-list>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#000000" />
+</shape>

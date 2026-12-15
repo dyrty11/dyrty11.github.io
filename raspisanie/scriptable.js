@@ -10,7 +10,7 @@ let DATA = __DATA__;
 let OVER = __OVER__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 12;
+const VERSION = 13;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -266,8 +266,10 @@ if (family.startsWith("accessory")) {
   if (family === "large") {
     // полоса дней: касание открывает приложение на этом дне
     widget.addSpacer(6);
-    const strip = widget.addStack();
+    // как нижняя панель Telegram: одна стеклянная капсула, выбранный день светится внутри неё
+    const strip = glass(widget.addStack(), { alpha: 0.15, edgeAlpha: 0.42, radius: 22 });
     strip.centerAlignContent();
+    if (GLASS) strip.setPadding(4, 4, 4, 4);
     SHORT.forEach((label, index) => {
       if (index) strip.addSpacer(4);
       const pill = strip.addStack();
@@ -276,7 +278,7 @@ if (family.startsWith("accessory")) {
       pill.centerAlignContent();
       pill.addSpacer();
       const chosen = day && day.index === index;
-      if (chosen) glass(pill, { alpha: 0.24, edgeAlpha: 0.45, radius: 12 });
+      if (chosen) glass(pill, { alpha: 0.3, edgeAlpha: 0.6, radius: 18 });
       const has = lessonsOn(dayAt(index).date).list.length > 0;
       text(pill, label, chosen ? Font.heavySystemFont(14) : Font.mediumSystemFont(12), chosen && !GLASS ? ACCENT : has || chosen ? INK : MUTED);
       pill.addSpacer();
@@ -286,8 +288,8 @@ if (family.startsWith("accessory")) {
   if (family !== "small") {
     if (day && day.note) {
       widget.addSpacer(6);
-      const chip = glass(widget.addStack(), { fill: "#f59e0b", alpha: 0.2, edge: "#fbbf24", edgeAlpha: 0.5, radius: 10 });
-      if (GLASS) chip.setPadding(3, 8, 3, 8);
+      const chip = glass(widget.addStack(), { fill: "#f59e0b", alpha: 0.2, edge: "#fbbf24", edgeAlpha: 0.5, radius: 14 });
+      if (GLASS) chip.setPadding(4, 10, 4, 10);
       text(chip, `Замена: ${day.note}`, Font.semiboldSystemFont(12), GLASS ? new Color("#fde68a") : ACCENT, 2);
     }
     const line = GLASS && family === "medium" && upcoming.length > 2 ? "" : statusLine();
@@ -305,7 +307,7 @@ if (family.startsWith("accessory")) {
     if (day.note && family === "small") text(widget, day.note, Font.regularSystemFont(11), LIT, 3);
   } else if (family === "small") {
     const [first, second] = upcoming.length ? upcoming : day.list;
-    const card = glass(widget.addStack(), { alpha: 0.12, radius: 18, fill: first[4], edgeAlpha: 0.3 });
+    const card = glass(widget.addStack(), { alpha: 0.12, radius: 22, fill: first[4], edgeAlpha: 0.4 });
     card.layoutVertically();
     if (GLASS) card.setPadding(10, 10, 10, 10);
     const top = card.addStack();
@@ -338,9 +340,9 @@ if (family.startsWith("accessory")) {
       row.centerAlignContent();
       if (GLASS) {
         // идущий урок: стекло с оттенком цвета предмета; прошедший: почти прозрачное
-        if (live(lesson)) glass(row, { fill: color, alpha: 0.3, edge: color, edgeAlpha: 0.6, radius: 16 });
-        else glass(row, { alpha: past ? 0.04 : 0.1, edgeAlpha: past ? 0.1 : 0.22, radius: 16 });
-        row.setPadding(family === "medium" ? 3 : 5, 8, family === "medium" ? 3 : 5, 8);
+        if (live(lesson)) glass(row, { fill: color, alpha: 0.32, edge: color, edgeAlpha: 0.65, radius: 20 });
+        else glass(row, { alpha: past ? 0.05 : 0.14, edgeAlpha: past ? 0.12 : 0.34, radius: 20 });
+        row.setPadding(family === "medium" ? 4 : 6, 12, family === "medium" ? 4 : 6, 12);
       } else row.setPadding(2, 0, 2, 0);
       row.url = link(`day=${day.index}&lesson=${from + offset}`);
       text(row, "▌", Font.boldSystemFont(family === "medium" ? 22 : 26), past ? MUTED : new Color(color));
@@ -367,8 +369,8 @@ if (family.startsWith("accessory")) {
 const edges = day && day.shift === 0 ? day.list.flatMap((l) => [toMinutes(l[0]), toMinutes(l[1])]).filter((m) => m > minute) : [];
 const nextEdge = edges.length ? Math.min(...edges) : 24 * 60 + 1;
 const plannedRefresh = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, nextEdge);
-// с ссылкой из бота заглядываем в расписание хотя бы раз в 30 минут
-const soonest = new Date(Date.now() + 30 * 60e3);
+// с ссылкой из бота просим систему обновить виджет через 10 минут; чаще iOS не даёт, момент выбирает она сама
+const soonest = new Date(Date.now() + 10 * 60e3);
 widget.refreshAfterDate = SYNC && soonest < plannedRefresh ? soonest : plannedRefresh;
 
 if (config.runsInApp) {
