@@ -168,6 +168,27 @@
         }));
         root.appendChild(tools);
 
+        var sync = el('div', 'card block');
+        sync.appendChild(el('strong', '', 'Виджеты обновляются сами'));
+        sync.appendChild(el('p', 'hint', 'Вставьте ссылку в виджет один раз: после этого любые замены и правки расписания попадают в него без нового кода.'));
+        var copyLink = el('button', 'btn', 'Скопировать ссылку для виджетов');
+        copyLink.type = 'button';
+        copyLink.addEventListener('click', function () {
+            App.call('widget').then(function (j) {
+                return App.copy(j.url).then(function (ok) { App.toast(ok ? 'Ссылка скопирована' : 'Не удалось скопировать', !ok); });
+            }, function () { App.toast('Не получилось. Откройте приложение из бота ещё раз.', true); });
+        });
+        sync.appendChild(copyLink);
+        var resetLink = el('button', 'link-btn', 'Сбросить ссылку');
+        resetLink.type = 'button';
+        resetLink.addEventListener('click', function () {
+            App.confirm('Старая ссылка перестанет работать, виджеты придётся настроить заново. Сбросить?').then(function (ok) {
+                if (ok) App.call('widget', { reset: true }).then(function (j) { return App.copy(j.url).then(function (ok) { App.toast(ok ? 'Новая ссылка скопирована' : 'Не удалось скопировать', !ok); }); }, function () { App.toast('Не получилось', true); });
+            });
+        });
+        sync.appendChild(resetLink);
+        root.appendChild(sync);
+
         var actions = el('div', 'row-actions');
         var edit = el('button', 'btn', 'Изменить расписание');
         edit.type = 'button';

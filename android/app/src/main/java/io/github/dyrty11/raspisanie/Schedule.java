@@ -24,10 +24,57 @@ final class Schedule {
 
     static JSONObject load(Context context) {
         try {
-            return new JSONObject(prefs(context).getString("data", "{}"));
+            return withOverrides(new JSONObject(prefs(context).getString("data", "{}")), Calendar.getInstance());
         } catch (Exception e) {
             return new JSONObject();
         }
+    }
+
+    /** Замены на даты ближайшей недели ложатся поверх обычных дней; заметка замены лежит под ключом "n" + день. */
+    static JSONObject withOverrides(JSONObject data, Calendar now) throws Exception {
+        JSONObject over = data.optJSONObject("over");
+        if (over == null) return data;
+        for (int shift = 0; shift < 7; shift++) {
+            Calendar date = (Calendar) now.clone();
+            date.add(Calendar.DAY_OF_YEAR, shift);
+            JSONObject one = over.optJSONObject(dateKey(date));
+            if (one == null) continue;
+            String day = String.valueOf(dayIndex(date));
+            data.put(day, one.optJSONArray("lessons") == null ? new JSONArray() : one.getJSONArray("lessons"));
+            data.put("n" + day, one.optString("note", ""));
+            data.put("c" + day, true);
+        }
+        return data;
+    }
+
+    static String dateKey(Calendar date) {
+        return String.format(java.util.Locale.US, "%04d-%02d-%02d", date.get(Calendar.YEAR), date.get(Calendar.MONTH) + 1, date.get(Calendar.DAY_OF_MONTH));
+    }
+
+    /** Заметка замены для дня недели или пустая строка. */
+    static String note(JSONObject data, int day) {
+        return data.optString("n" + day, "");
+    }
+
+    static boolean changed(JSONObject data, int day) {
+        return data.optBoolean("c" + day, false);
+    }
+
+    private static JSONArray cleanLessons(JSONArray list) throws Exception {
+        JSONArray safe = new JSONArray();
+        for (int i = 0; i < Math.min(list.length(), 14); i++) {
+            JSONArray l = list.getJSONArray(i);
+            String start = l.getString(0);
+            String end = l.getString(1);
+            if (!start.matches("\\d{2}:\\d{2}") || !end.matches("\\d{2}:\\d{2}")) throw new IllegalArgumentException("time");
+            JSONArray item = new JSONArray();
+            item.put(start).put(end).put(cut(l.getString(2), 60)).put(cut(l.optString(3, ""), 20));
+            item.put(l.optString(4, "#8b5cf6").matches("#[0-9a-fA-F]{6}") ? l.optString(4) : "#8b5cf6");
+            item.put(cut(l.optString(5, ""), 60));
+            item.put(l.optBoolean(6, false));
+            safe.put(item);
+        }
+        return safe;
     }
 
     /** Принимает JSON расписания, возвращает число уроков или -1, если формат неверный. */
@@ -39,21 +86,29 @@ final class Schedule {
             for (int day = 0; day < 7; day++) {
                 JSONArray list = data.optJSONArray(String.valueOf(day));
                 if (list == null || list.length() == 0) continue;
-                JSONArray safe = new JSONArray();
-                for (int i = 0; i < Math.min(list.length(), 14); i++) {
-                    JSONArray l = list.getJSONArray(i);
-                    String start = l.getString(0);
-                    String end = l.getString(1);
-                    if (!start.matches("\\d{2}:\\d{2}") || !end.matches("\\d{2}:\\d{2}")) return -1;
-                    JSONArray item = new JSONArray();
-                    item.put(start).put(end).put(cut(l.getString(2), 60)).put(cut(l.optString(3, ""), 20));
-                    item.put(l.optString(4, "#8b5cf6").matches("#[0-9a-fA-F]{6}") ? l.optString(4) : "#8b5cf6");
-                    safe.put(item);
-                    count++;
-                }
+                JSONArray safe = cleanLessons(list);
+                count += safe.length();
                 clean.put(String.valueOf(day), safe);
             }
-            if (count == 0) return -1;
+            JSONObject over = data.optJSONObject("over");
+            if (over != null) {
+                JSONObject safeOver = new JSONObject();
+                java.util.Iterator<String> keys = over.keys();
+                int dates = 0;
+                while (keys.hasNext() && dates < 30) {
+                    String key = keys.next();
+                    JSONObject one = over.optJSONObject(key);
+                    if (one == null || !key.matches("\\d{4}-\\d{2}-\\d{2}")) continue;
+                    JSONObject item = new JSONObject();
+                    item.put("note", cut(one.optString("note", ""), 100));
+                    JSONArray lessons = one.optJSONArray("lessons");
+                    item.put("lessons", lessons == null ? new JSONArray() : cleanLessons(lessons));
+                    safeOver.put(key, item);
+                    dates++;
+                }
+                if (dates > 0) clean.put("over", safeOver);
+            }
+            if (count == 0 && !clean.has("over")) return -1;
             prefs(context).edit().putString("data", clean.toString()).apply();
             return count;
         } catch (Exception e) {

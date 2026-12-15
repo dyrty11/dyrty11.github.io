@@ -3,10 +3,14 @@
 
 // Виджет расписания. Создан на https://dyrty11.github.io/raspisanie.html
 // Изменилось расписание: скопируйте код на сайте заново и замените этот.
-const DATA = __DATA__;
+// Ссылка из бота: если она есть, расписание и замены берутся оттуда каждый раз, а ниже лежит запасная копия.
+const SYNC = "__SYNC__";
+let DATA = __DATA__;
+// Замены на отдельные даты: { "ГГГГ-ММ-ДД": { note, lessons } }. Пустой список значит «уроков нет».
+let OVER = __OVER__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 9;
+const VERSION = 11;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -23,12 +27,43 @@ const INK = new Color("#f4f2fb");
 const MUTED = new Color("#a39eb6");
 const BG = new Color("#1d1b20");
 
+const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+// уроки даты с учётом замены и заметка замены
+function lessonsOn(date) {
+  const over = OVER[dateKey(date)];
+  if (over) return { list: over.lessons || [], note: over.note || "" };
+  return { list: DATA[(date.getDay() + 6) % 7] || [], note: "" };
+}
+
+// Расписание из бота. Нет сети: берём последнюю удачную копию, потом встроенную.
+async function syncSchedule() {
+  if (!SYNC.startsWith("https://")) return;
+  const fm = FileManager.local();
+  const file = fm.joinPath(fm.documentsDirectory(), "raspisanie-sync.json");
+  let info = null;
+  try {
+    const request = new Request(SYNC);
+    request.timeoutInterval = 6;
+    info = await request.loadJSON();
+    if (!info || info.error) info = null;
+    else fm.writeString(file, JSON.stringify(info));
+  } catch (e) {}
+  if (!info) {
+    try { info = JSON.parse(fm.readString(file)); } catch (e) {}
+  }
+  if (!info) return;
+  const { over, ...week } = info;
+  DATA = week;
+  OVER = over || {};
+}
+await syncSchedule();
+
 // сегодня, если уроки ещё идут, иначе ближайший учебный день
 function pickDay() {
   for (let shift = 0; shift < 8; shift++) {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift);
-    const list = DATA[(date.getDay() + 6) % 7] || [];
-    if (list.length && (shift > 0 || toMinutes(list[list.length - 1][1]) > minute)) return { date, list, shift, index: (date.getDay() + 6) % 7 };
+    const { list, note } = lessonsOn(date);
+    if (list.length && (shift > 0 || toMinutes(list[list.length - 1][1]) > minute)) return { date, list, note, shift, index: (date.getDay() + 6) % 7 };
   }
   return null;
 }
@@ -107,7 +142,8 @@ function forcedDay() {
 }
 function dayAt(index) {
   const shift = (index - todayIndex + 7) % 7;
-  return { date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift), list: DATA[index] || [], shift, index };
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift);
+  return { date, ...lessonsOn(date), shift, index };
 }
 
 const forced = forcedDay();
@@ -146,7 +182,7 @@ async function showLesson() {
   const index = args.queryParameters && args.queryParameters.lesson;
   const lesson = day && index !== undefined ? day.list[Number(index)] : null;
   if (!lesson) return;
-  const [start, end, name, room] = lesson;
+  const [start, end, name, room, , teacher, changed] = lesson;
   let status = "";
   if (day.shift === 0) {
     status = toMinutes(end) <= minute ? "Урок закончился" : toMinutes(start) <= minute
@@ -154,7 +190,7 @@ async function showLesson() {
   }
   const alert = new Alert();
   alert.title = name;
-  alert.message = [`${start}–${end}`, room ? `Кабинет ${room}` : "", status].filter(Boolean).join("\n");
+  alert.message = [`${start}–${end}`, room ? `Кабинет ${room}` : "", teacher || "", changed ? "Замена" : "", day.note || "", status].filter(Boolean).join("\n");
   alert.addAction("Закрыть");
   await alert.presentAlert();
 }
@@ -192,12 +228,17 @@ if (family.startsWith("accessory")) {
       pill.centerAlignContent();
       pill.addSpacer();
       const chosen = day && day.index === index;
-      text(pill, label, chosen ? Font.heavySystemFont(14) : Font.mediumSystemFont(12), chosen ? ACCENT : DATA[index] ? INK : MUTED);
+      const has = lessonsOn(dayAt(index).date).list.length > 0;
+      text(pill, label, chosen ? Font.heavySystemFont(14) : Font.mediumSystemFont(12), chosen ? ACCENT : has ? INK : MUTED);
       pill.addSpacer();
       pill.url = link(`day=${index}`);
     });
   }
   if (family !== "small") {
+    if (day && day.note) {
+      widget.addSpacer(6);
+      text(widget, `Замена: ${day.note}`, Font.semiboldSystemFont(12), ACCENT, 2);
+    }
     const line = statusLine();
     if (line) {
       widget.addSpacer(6);
@@ -210,6 +251,7 @@ if (family.startsWith("accessory")) {
     text(widget, "Уроков нет", Font.mediumSystemFont(15), MUTED);
   } else if (!day.list.length) {
     text(widget, "В этот день уроков нет", Font.mediumSystemFont(15), MUTED);
+    if (day.note && family === "small") text(widget, day.note, Font.regularSystemFont(11), ACCENT, 3);
   } else if (family === "small") {
     const [first, second] = upcoming.length ? upcoming : day.list;
     const card = widget.addStack();
@@ -232,7 +274,13 @@ if (family.startsWith("accessory")) {
     const first = upcoming.length ? day.list.indexOf(upcoming[0]) : 0;
     const from = Math.max(0, Math.min(day.list.length - limit, first));
     day.list.slice(from, from + limit).forEach((lesson, offset) => {
-      const [start, end, name, room, color] = lesson;
+      const [start, end, name, room, color, teacher, changed] = lesson;
+      const index = from + offset;
+      const gap = index > 0 ? toMinutes(start) - toMinutes(day.list[index - 1][1]) : 0;
+      if (family === "large" && gap >= 40) {
+        text(widget, `окно ${span(gap)}`, Font.mediumSystemFont(11), MUTED);
+        widget.addSpacer(2);
+      }
       const past = day.shift === 0 && toMinutes(end) <= minute;
       const row = widget.addStack();
       row.centerAlignContent();
@@ -249,8 +297,8 @@ if (family.startsWith("accessory")) {
       text(row, name, live(lesson) ? Font.boldSystemFont(15) : Font.mediumSystemFont(14), past ? MUTED : INK);
       row.addSpacer();
       const note = live(lesson) ? `ещё ${span(toMinutes(end) - minute)}` : day.shift === 0 && !past && family === "large" ? `через ${span(toMinutes(start) - minute)}` : "";
-      const tail = [room, note].filter(Boolean).join(" · ");
-      if (tail) text(row, tail, Font.mediumSystemFont(12), live(lesson) ? ACCENT : MUTED);
+      const tail = [room, family === "large" ? teacher : "", changed ? "замена" : "", note].filter(Boolean).join(" · ");
+      if (tail) text(row, tail, Font.mediumSystemFont(12), live(lesson) ? ACCENT : changed ? ACCENT : MUTED);
       widget.addSpacer(3);
     });
     widget.addSpacer();
@@ -260,7 +308,10 @@ if (family.startsWith("accessory")) {
 // когда обновиться: у ближайшей границы урока (точное время выбирает iOS)
 const edges = day && day.shift === 0 ? day.list.flatMap((l) => [toMinutes(l[0]), toMinutes(l[1])]).filter((m) => m > minute) : [];
 const nextEdge = edges.length ? Math.min(...edges) : 24 * 60 + 1;
-widget.refreshAfterDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, nextEdge);
+const plannedRefresh = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, nextEdge);
+// с ссылкой из бота заглядываем в расписание хотя бы раз в 30 минут
+const soonest = new Date(Date.now() + 30 * 60e3);
+widget.refreshAfterDate = SYNC && soonest < plannedRefresh ? soonest : plannedRefresh;
 
 if (config.runsInApp) {
   await showLesson();

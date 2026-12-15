@@ -7,6 +7,18 @@
     var $ = function (id) { return document.getElementById(id); };
     var days = load();
     var template = '';
+    var OKEY = 'raspisanie.over.v1';
+    var SKEY = 'raspisanie.sync.v1';
+    var over = loadJson(OKEY);
+    var MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+    function loadJson(key) {
+        try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+    }
+
+    function store(key, value) {
+        try { localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value)); } catch (e) { /* приватный режим */ }
+    }
 
     function load() {
         try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
@@ -48,8 +60,8 @@
 
     function input(lesson, field, label) {
         var node = el('input', field);
-        node.value = lesson[field];
-        node.placeholder = field === 'room' ? 'кабинет' : '';
+        node.value = lesson[field] || '';
+        node.placeholder = field === 'room' ? 'кабинет' : field === 'teacher' ? 'учитель' : '';
         node.setAttribute('aria-label', label);
         node.addEventListener('change', function () {
             lesson[field] = node.value.trim() || (field === 'name' ? lesson[field] : '');
@@ -73,6 +85,7 @@
                 row.appendChild(el('span', 'time', lesson.start + '\n' + lesson.end));
                 row.appendChild(input(lesson, 'name', 'Предмет'));
                 row.appendChild(input(lesson, 'room', 'Кабинет'));
+                row.appendChild(input(lesson, 'teacher', 'Учитель'));
                 var remove = el('button', 'remove', '×');
                 remove.type = 'button';
                 remove.setAttribute('aria-label', 'Убрать урок ' + lesson.name);
@@ -114,20 +127,49 @@
         });
     }
 
-    function widgetData() {
+    function widgetLessons(list) {
+        return list.map(function (l) {
+            var look = R.style(l.name);
+            return [l.start, l.end, look.short, l.room || '', look.color, l.teacher || '', l.ch === true];
+        });
+    }
+
+    function weekData() {
         var data = {};
         Object.keys(days).forEach(function (d) {
-            data[d] = days[d].map(function (l) {
-                var look = R.style(l.name);
-                return [l.start, l.end, look.short, l.room, look.color];
-            });
+            if (days[d].length) data[d] = widgetLessons(days[d]);
         });
         return data;
     }
 
+    // замены на сегодня и дальше; прошедшие даты в виджет не нужны
+    function overData() {
+        var data = {};
+        var edge = dateKey(new Date(Date.now() - 86400000));
+        Object.keys(over).sort().forEach(function (key) {
+            if (key >= edge) data[key] = { note: over[key].note || '', lessons: widgetLessons(over[key].lessons) };
+        });
+        return data;
+    }
+
+    function widgetData() {
+        var data = weekData();
+        var extra = overData();
+        if (Object.keys(extra).length) data.over = extra;
+        return data;
+    }
+
+    function syncLink() {
+        var value = ($('syncUrl').value || '').trim();
+        return /^https:\/\/[^\s"']+\/w\/[0-9a-f]{36}$/.test(value) ? value : '';
+    }
+
     function widgetCode() {
-        var json = JSON.stringify(widgetData());
-        return template.replace('__DATA__', function () { return json; });
+        var json = JSON.stringify(weekData());
+        var extra = JSON.stringify(overData());
+        return template.replace('__DATA__', function () { return json; })
+            .replace('__OVER__', function () { return extra; })
+            .replace('__SYNC__', function () { return syncLink(); });
     }
 
     // ссылка для приложения: данные в адресе, на сервер они не уходят
@@ -216,7 +258,149 @@
         });
     });
 
+    // ---------- замены на день ----------
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function dateKey(date) { return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()); }
+    function parseKey(key) { var p = key.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+    function clone(value) { return JSON.parse(JSON.stringify(value)); }
+    function toMin(t) { var p = t.split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+    function baseFor(key) { return days[(parseKey(key).getDay() + 6) % 7] || []; }
+    function same(a, b) {
+        return a.start === b.start && a.end === b.end && a.name === b.name && (a.room || '') === (b.room || '') && (a.teacher || '') === (b.teacher || '');
+    }
+    function label(key) { var d = parseKey(key); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+
+    var tomorrow = new Date(Date.now() + 86400000);
+    $('overDate').value = dateKey(tomorrow);
+    var working = null;
+
+    function openDay() {
+        var key = $('overDate').value;
+        if (!key) { working = null; return; }
+        working = over[key] ? clone(over[key]) : { note: '', lessons: clone(baseFor(key)) };
+        $('overNote').value = working.note;
+    }
+
+    // сохраняем: если день совпал с обычным и причины нет, замену убираем
+    function commit() {
+        var key = $('overDate').value;
+        if (!key || !working) return;
+        working.note = $('overNote').value.trim().slice(0, 100);
+        working.lessons.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+        var base = baseFor(key);
+        var plain = !working.note && working.lessons.length === base.length && working.lessons.every(function (l, i) { return same(l, base[i]); });
+        if (plain) delete over[key];
+        else {
+            working.lessons.forEach(function (l) { l.ch = !base.some(function (b) { return same(l, b); }); });
+            over[key] = clone(working);
+        }
+        store(OKEY, over);
+        renderOverList();
+        renderPreview();
+    }
+
+    function renderOver() {
+        var rows = $('overRows');
+        rows.textContent = '';
+        if (!working) return;
+        if (!working.lessons.length) rows.appendChild(el('p', 'hint', 'Уроков нет. Добавьте урок или оставьте день пустым.'));
+        working.lessons.forEach(function (lesson, index) {
+            var box = el('div', 'over-lesson');
+            function field(name, ph, wide, type) {
+                var node = el('input', wide ? 'wide' : '');
+                node.type = type || 'text';
+                node.value = lesson[name] || '';
+                node.placeholder = ph;
+                node.setAttribute('aria-label', ph);
+                node.addEventListener('change', function () {
+                    if (!node.value && (name === 'start' || name === 'end')) { node.value = lesson[name]; return; }
+                    lesson[name] = node.value.trim();
+                    if (name === 'name' && !lesson.name) lesson.name = 'Урок';
+                    commit();
+                });
+                box.appendChild(node);
+            }
+            field('name', 'Предмет', true);
+            field('start', 'Начало', false, 'time');
+            field('end', 'Конец', false, 'time');
+            field('room', 'Кабинет');
+            field('teacher', 'Учитель');
+            var tools = el('div', 'tools');
+            function tool(text, run) {
+                var b = el('button', 'btn', text);
+                b.type = 'button';
+                b.addEventListener('click', run);
+                tools.appendChild(b);
+            }
+            function swap(to) {
+                var other = working.lessons[to];
+                ['name', 'room', 'teacher'].forEach(function (k) { var t = lesson[k]; lesson[k] = other[k]; other[k] = t; });
+                commit();
+                renderOver();
+            }
+            if (index > 0) tool('Выше', function () { swap(index - 1); });
+            if (index < working.lessons.length - 1) tool('Ниже', function () { swap(index + 1); });
+            tool('Убрать', function () { working.lessons.splice(index, 1); commit(); renderOver(); });
+            box.appendChild(tools);
+            rows.appendChild(box);
+        });
+    }
+
+    function renderOverList() {
+        var box = $('overList');
+        box.textContent = '';
+        var edge = dateKey(new Date(Date.now() - 86400000));
+        Object.keys(over).sort().filter(function (k) { return k >= edge; }).forEach(function (key) {
+            var one = over[key];
+            var b = el('button', 'btn quiet', label(key) + ': ' + (one.lessons.length ? plural(one.lessons.length) : 'уроков нет') + (one.note ? ', ' + one.note : ''));
+            b.type = 'button';
+            b.addEventListener('click', function () { $('overDate').value = key; openDay(); renderOver(); });
+            box.appendChild(b);
+        });
+    }
+
+    $('overDate').addEventListener('change', function () { openDay(); renderOver(); });
+    $('overNote').addEventListener('change', commit);
+    $('overAdd').addEventListener('click', function () {
+        if (!working) return;
+        var last = working.lessons.length ? toMin(working.lessons[working.lessons.length - 1].end) + 10 : 510;
+        var t = function (m) { m = Math.min(m, 1439); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+        working.lessons.push({ start: t(last), end: t(last + 40), name: 'Новый урок', room: '', teacher: '' });
+        commit();
+        renderOver();
+    });
+    $('overCancel').addEventListener('click', function () {
+        if (!working) return;
+        working.lessons = [];
+        if (!$('overNote').value.trim()) $('overNote').value = 'Уроков нет';
+        commit();
+        renderOver();
+    });
+    $('overReset').addEventListener('click', function () {
+        var key = $('overDate').value;
+        if (!key) return;
+        delete over[key];
+        store(OKEY, over);
+        openDay();
+        renderOver();
+        renderOverList();
+        renderPreview();
+    });
+
+    var savedSync = '';
+    try { savedSync = localStorage.getItem(SKEY) || ''; } catch (e) { savedSync = ''; }
+    $('syncUrl').value = savedSync;
+    $('syncUrl').addEventListener('change', function () {
+        var ok = !$('syncUrl').value.trim() || syncLink();
+        if (!ok) say('copyStatus', 'Это не похоже на ссылку из бота. Она заканчивается на /w/ и длинный код.', true);
+        else say('copyStatus', '');
+        store(SKEY, syncLink());
+    });
+
     // шаблон берём заранее: Safari копирует только сразу по нажатию
     fetch('raspisanie/scriptable.js').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { template = t; });
+    openDay();
+    renderOver();
+    renderOverList();
     render();
 }());

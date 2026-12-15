@@ -51,7 +51,29 @@
             <div class="week" id="week"></div>
             <button type="button" class="btn quiet" id="clear">Очистить всё</button>
 
+            <h2>Замены на день</h2>
+            <p class="hint">Заболел учитель, сменили кабинет, поменяли уроки местами: выберите дату и поправьте. Убранный урок превращается в окно. Замена видна в виджете только в этот день.</p>
+            <div class="card over">
+                <label for="overDate">Дата</label>
+                <input type="date" id="overDate">
+                <label for="overNote">Причина</label>
+                <input type="text" id="overNote" maxlength="100" placeholder="Например: учитель заболел" autocomplete="off">
+                <div class="over-rows" id="overRows"></div>
+                <div class="over-actions">
+                    <button type="button" class="btn" id="overAdd">Добавить урок</button>
+                    <button type="button" class="btn" id="overCancel">Отменить все уроки</button>
+                    <button type="button" class="btn quiet" id="overReset">Вернуть обычное</button>
+                </div>
+                <div class="over-list" id="overList"></div>
+            </div>
+
             <h2>3. Поставьте виджет</h2>
+            <div class="card">
+                <h3>Автообновление из бота</h3>
+                <p class="hint">В мини-приложении бота нажмите «Скопировать ссылку для виджетов» и вставьте её сюда. Тогда виджет сам берёт расписание и замены из бота, а код вставляется один раз. Замены с этой страницы в таком виджете не используются: правьте их в боте.</p>
+                <label for="syncUrl">Ссылка из бота</label>
+                <input type="url" id="syncUrl" placeholder="https://…/w/…" autocomplete="off" spellcheck="false">
+            </div>
             <div class="columns">
                 <div class="card">
                     <h3>iPhone</h3>

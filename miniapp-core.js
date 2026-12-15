@@ -4,7 +4,7 @@
     var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     var API = 'https://tight-hat-fd58.vig5750.workers.dev/api/';
     var SITE = 'https://dyrty11.github.io/';
-    var App = window.App = { tg: tg, tabs: {}, SITE: SITE, state: { days: {}, morning: false, sub: false, ready: false } };
+    var App = window.App = { tg: tg, tabs: {}, SITE: SITE, state: { days: {}, morning: false, sub: false, upd: false, ready: false } };
 
     // подписанные данные пользователя: SDK или адрес после #
     App.initData = (tg && tg.initData) || new URLSearchParams(location.hash.slice(1)).get('tgWebAppData') || '';
@@ -48,6 +48,7 @@
             App.state.days = j.days || {};
             App.state.morning = Boolean(j.morning);
             App.state.sub = Boolean(j.sub);
+            App.state.upd = Boolean(j.upd);
             App.state.ready = true;
             return App.state;
         });

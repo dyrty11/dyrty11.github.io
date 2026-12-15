@@ -28,6 +28,7 @@ public class ScheduleWidget extends AppWidgetProvider {
         for (int id : ids) render(context, manager, id);
         scheduleNext(context);
         UpdateJob.ensure(context);
+        Sync.pullAsync(context);
     }
 
     @Override
@@ -109,9 +110,12 @@ public class ScheduleWidget extends AppWidgetProvider {
 
         boolean empty = pick == null || pick.lessons.length() == 0;
         views.setViewVisibility(R.id.empty, empty ? android.view.View.VISIBLE : android.view.View.GONE);
-        views.setTextViewText(R.id.empty, pick == null ? "Откройте приложение и добавьте расписание" : "В этот день уроков нет");
+        String note = pick == null ? "" : Schedule.note(data, pick.day);
+        views.setTextViewText(R.id.empty, pick == null ? "Откройте приложение и добавьте расписание"
+                : "В этот день уроков нет" + (note.isEmpty() ? "" : " · " + note));
 
         String status = empty ? "" : statusLine(pick, minute);
+        if (!empty && !note.isEmpty()) status = "Замена: " + note + (status.isEmpty() ? "" : "\n" + status);
         views.setViewVisibility(R.id.status, status.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
         views.setTextViewText(R.id.status, status);
 
@@ -145,6 +149,9 @@ public class ScheduleWidget extends AppWidgetProvider {
                 row.setTextViewText(R.id.time, lesson.optString(0) + "\n" + lesson.optString(1));
                 row.setTextViewText(R.id.name, lesson.optString(2));
                 String room = lesson.optString(3);
+                String teacher = lesson.optString(5);
+                if (!teacher.isEmpty()) room = (room.isEmpty() ? "" : room + " · ") + teacher;
+                if (lesson.optBoolean(6, false)) room = (room.isEmpty() ? "" : room + " · ") + "замена";
                 if (live) room = (room.isEmpty() ? "" : room + " · ") + "ещё " + span(end - minute);
                 else if (pick.shift == 0 && !past) room = (room.isEmpty() ? "" : room + " · ") + "через " + span(start - minute);
                 row.setTextViewText(R.id.room, room);

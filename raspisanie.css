@@ -48,3 +48,14 @@ li { margin-top: var(--space-xs); }
 .phone-widget .room { color: var(--color-muted); font-size: 12px; }
 .android { margin-top: var(--space-md); }
 .android .btn { margin-right: var(--space-xs); text-decoration: none; }
+
+#syncUrl, .over input[type="date"], .over input[type="text"], .over-rows input { width: 100%; background: var(--color-card, #1c1c1e); color: inherit; border: 1px solid var(--color-rule-2, #3a3a3c); border-radius: 12px; padding: 8px 12px; font: inherit; min-height: 40px; box-sizing: border-box; }
+.over-rows { display: grid; gap: 10px; margin-top: 14px; }
+.over-lesson { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 12px; border: 1px solid var(--color-rule-2, #3a3a3c); border-radius: 18px; }
+.over-lesson .wide { grid-column: 1 / -1; }
+.over-lesson .tools { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.over-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.over-list { display: grid; gap: 6px; margin-top: 14px; }
+.over-list button { text-align: left; }
+.lesson input.teacher { grid-column: 2; color: var(--color-muted); font-size: 12px; }
+.over input[type="date"] { color-scheme: dark; }

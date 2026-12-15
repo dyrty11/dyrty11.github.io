@@ -109,6 +109,14 @@
                 var fp = projects.find(function (p) { return p.title === 'FilePilot'; });
                 if (fp) list.appendChild(filepilot(fp));
                 list.appendChild(el('h2', 'sub', 'Проекты'));
+                if (App.initData) {
+                    var updates = el('div', 'card block');
+                    updates.appendChild(App.switchRow('Об обновлениях проектов', 'Бот напишет, когда обновится любой проект', App.state.upd, function (on, input) {
+                        App.call('upd', { on: on }).then(function (j) { App.state.upd = j.upd; App.toast(j.upd ? 'Буду сообщать об обновлениях' : 'Больше не сообщаю'); },
+                            function () { input.checked = !on; App.toast('Не получилось сохранить', true); });
+                    }));
+                    list.appendChild(updates);
+                }
                 projects.filter(function (p) { return p !== fp; }).forEach(function (p) { list.appendChild(project(p)); });
             }).catch(function () {
                 list.appendChild(el('p', 'notice', 'Не удалось загрузить проекты. Проверьте интернет.'));

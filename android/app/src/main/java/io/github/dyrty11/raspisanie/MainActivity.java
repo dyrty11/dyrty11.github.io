@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
         // сбой фоновой проверки обновлений не должен мешать открытию приложения
         try {
             startUpdateChecks();
+            Sync.pullAsync(this);
         } catch (Throwable ignored) {
             // обновления проверятся при следующем запуске
         }
@@ -157,6 +158,34 @@ public class MainActivity extends Activity {
         render();
     }
 
+    /** Ссылка из бота: запоминаем и сразу забираем расписание. */
+    private void pasteSyncLink() {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = clipboard.getPrimaryClip();
+        CharSequence text = clip != null && clip.getItemCount() > 0 ? clip.getItemAt(0).coerceToText(this) : null;
+        if (text == null || !Sync.setUrl(this, text.toString())) {
+            Toast.makeText(this, "В буфере нет ссылки из бота. Скопируйте её в мини-приложении.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        syncNow();
+    }
+
+    private void syncNow() {
+        Toast.makeText(this, "Забираю расписание…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            final int count = Sync.pull(this);
+            runOnUiThread(() -> {
+                if (count < 0) {
+                    Toast.makeText(this, "Не получилось. Проверьте интернет и ссылку.", Toast.LENGTH_LONG).show();
+                } else {
+                    ScheduleWidget.refreshAll(this);
+                    Toast.makeText(this, "Расписание обновлено, уроков: " + count, Toast.LENGTH_SHORT).show();
+                    render();
+                }
+            });
+        }).start();
+    }
+
     private void saved(int count) {
         if (count < 0) {
             Toast.makeText(this, "Не получилось. Скопируйте расписание на странице заново.", Toast.LENGTH_LONG).show();
@@ -184,7 +213,7 @@ public class MainActivity extends Activity {
             LinearLayout root = content;
             for (int day = 0; day < 7; day++) {
                 JSONArray list = data.optJSONArray(String.valueOf(day));
-                if (list == null) continue;
+                if (list == null || list.length() == 0) continue;
                 // каждый день лежит на своей карточке
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
@@ -212,11 +241,18 @@ public class MainActivity extends Activity {
                     .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())));
         }
         button("Открыть страницу с расписанием", true, v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PAGE))));
+        if (Sync.url(this).isEmpty()) {
+            button("Вставить ссылку из бота", true, v -> pasteSyncLink());
+            text("Скопируйте ссылку в мини-приложении бота: тогда расписание и замены приходят сами.", 13, MUTED, false).setPadding(0, dp(8), 0, 0);
+        } else {
+            button("Обновить из бота", false, v -> syncNow());
+            button("Отключить связь с ботом", false, v -> { Sync.clear(this); render(); });
+        }
         button("Вставить из буфера", false, v -> pasteFromClipboard());
         button("Проверить обновления", false, v -> checkNow());
         text("Виджет: удерживайте пустое место на главном экране, выберите «Виджеты» и «Расписание». Размер можно менять.", 13, MUTED, false)
                 .setPadding(0, dp(22), 0, 0);
-        text("Данные хранятся только на этом телефоне. Сеть нужна только для проверки новых версий.", 13, MUTED, false).setPadding(0, dp(6), 0, 0);
+        text("Данные хранятся на этом телефоне. Сеть нужна для проверки новых версий и, если вставлена ссылка, для расписания из бота.", 13, MUTED, false).setPadding(0, dp(6), 0, 0);
         text("Версия 1." + Updater.current(this), 12, MUTED, false).setPadding(0, dp(6), 0, 0);
     }
 

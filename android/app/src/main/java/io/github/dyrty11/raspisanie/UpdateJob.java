@@ -52,6 +52,7 @@ public class UpdateJob extends JobService {
         new Thread(() -> {
             try {
                 Updater.checkAndNotify(context);
+                if (Sync.pull(context) >= 0) ScheduleWidget.refreshAll(context);
             } catch (Throwable ignored) {
                 // сбой сети не должен ронять службу
             } finally {
