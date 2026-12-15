@@ -1,0 +1,10 @@
+.ask-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .55); }
+.ask-sheet { box-sizing: border-box; width: min(480px, 100%); display: grid; gap: 8px; padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: #1c1c1e; color: #fff; border: 1px solid rgba(255, 255, 255, .14); border-radius: 28px 28px 0 0; max-height: 92vh; overflow: auto; }
+.ask-title { margin: 0; font-size: 18px; font-weight: 700; }
+.ask-text { margin: 0 0 4px; color: rgba(255, 255, 255, .68); font-size: 14px; line-height: 1.4; }
+.ask-btn { min-height: 46px; padding: 8px 16px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: 15px; cursor: pointer; }
+.ask-btn.primary { background: #2d6ee6; border-color: #2d6ee6; }
+.ask-btn.danger { color: #ff8a80; }
+.ask-btn.quiet { background: transparent; color: rgba(255, 255, 255, .7); }
+.ask-date { min-height: 44px; padding: 6px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .2); background: #2a2a2e; color: #fff; font: inherit; color-scheme: dark; }
+@media (min-width: 600px) { .ask-backdrop { align-items: center; } .ask-sheet { border-radius: 28px; } }

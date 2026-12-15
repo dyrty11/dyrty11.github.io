@@ -123,10 +123,27 @@
                 remove.type = 'button';
                 remove.setAttribute('aria-label', 'Убрать урок ' + lesson.name);
                 remove.addEventListener('click', function () {
-                    days[d].splice(index, 1);
-                    if (!days[d].length) delete days[d];
-                    save();
-                    render();
+                    Ask.deleteLesson({ name: lesson.name, dateLabel: '', weekday: Number(d) }).then(function (answer) {
+                        if (!answer) return;
+                        if (answer.scope === 'forever') {
+                            DragSort.removeLesson(days[d], index, answer.mode);
+                            if (!days[d].length) delete days[d];
+                            save();
+                            return render();
+                        }
+                        var next = new Date();
+                        while ((next.getDay() + 6) % 7 !== Number(d)) next.setDate(next.getDate() + 1);
+                        Ask.date({ title: 'На какой день?', text: DAYS[d] + ': урок «' + lesson.name + '» уберём только в этот день.', value: dateKey(next), button: 'Убрать в этот день' }).then(function (picked) {
+                            if (!picked) return;
+                            if ((parseKey(picked).getDay() + 6) % 7 !== Number(d)) return say('copyStatus', 'Эта дата выпадает на другой день недели.', true);
+                            var one = over[picked] ? clone(over[picked]) : { note: '', lessons: clone(baseFor(picked)) };
+                            var slot = DragSort.findSlot(one.lessons, lesson);
+                            if (slot < 0) return say('copyStatus', 'В этот день такого урока уже нет.', true);
+                            DragSort.removeLesson(one.lessons, slot, answer.mode);
+                            putOver(picked, one);
+                            say('copyStatus', 'Урок убран ' + label(picked) + '.');
+                        });
+                    });
                 });
                 row.appendChild(remove);
                 box.appendChild(row);
@@ -307,7 +324,52 @@
     $('overDate').value = dateKey(tomorrow);
     var working = null;
 
+    var scopeAsked = false;
+    var foreverMode = false;
+    var pendingScope = null;
+
+    // первая правка дня: спрашиваем, менять только эту дату или обычное расписание
+    function ensureScope() {
+        if (scopeAsked) return Promise.resolve(true);
+        if (pendingScope) return pendingScope;
+        var key = $('overDate').value;
+        if (!key) return Promise.resolve(false);
+        var settle;
+        pendingScope = new Promise(function (resolve) { settle = resolve; });
+        Ask.scope({ dateLabel: label(key), weekday: (parseKey(key).getDay() + 6) % 7, text: 'Только на этот день появится замена. Навсегда: обычное расписание этого дня недели станет таким.' }).then(function (answer) {
+            if (!answer) return false;
+            scopeAsked = true;
+            foreverMode = answer === 'forever';
+            return true;
+        }).then(function (ok) { pendingScope = null; settle(ok); });
+        return pendingScope;
+    }
+
+    // положить замену на дату, не меняя выбранную в форме
+    function putOver(key, one) {
+        var keep = $('overDate').value;
+        $('overDate').value = key;
+        working = one;
+        $('overNote').value = one.note;
+        scopeAsked = true;
+        foreverMode = false;
+        commit();
+        $('overDate').value = keep;
+        openDay();
+        renderOver();
+    }
+
+    document.addEventListener('click', function (event) {
+        var target = event.target.closest && event.target.closest('#overAdd, #overCancel, #overRows .tools .btn:not(.no-scope)');
+        if (!target || scopeAsked || target.closest('.ask-sheet')) return;
+        event.stopPropagation();
+        event.preventDefault();
+        ensureScope().then(function (ok) { if (ok) target.click(); });
+    }, true);
+
     function openDay() {
+        scopeAsked = false;
+        foreverMode = false;
         var key = $('overDate').value;
         if (!key) { working = null; return; }
         working = over[key] ? clone(over[key]) : { note: '', lessons: clone(baseFor(key)) };
@@ -320,6 +382,13 @@
         if (!key || !working) return;
         working.note = $('overNote').value.trim().slice(0, 100);
         working.lessons.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+        if (foreverMode) {
+            var weekday = (parseKey(key).getDay() + 6) % 7;
+            var permanent = clone(working.lessons).map(function (l) { delete l.ch; return l; });
+            if (permanent.length) days[weekday] = permanent; else delete days[weekday];
+            save();
+            render();
+        }
         var base = baseFor(key);
         var plain = !working.note && working.lessons.length === base.length && working.lessons.every(function (l, i) { return same(l, base[i]); });
         if (plain) delete over[key];
@@ -347,9 +416,12 @@
                 node.setAttribute('aria-label', ph);
                 node.addEventListener('change', function () {
                     if (!node.value && (name === 'start' || name === 'end')) { node.value = lesson[name]; return; }
-                    lesson[name] = node.value.trim();
-                    if (name === 'name' && !lesson.name) lesson.name = 'Урок';
-                    commit();
+                    ensureScope().then(function (ok) {
+                        if (!ok) { node.value = lesson[name] || ''; return; }
+                        lesson[name] = node.value.trim();
+                        if (name === 'name' && !lesson.name) lesson.name = 'Урок';
+                        commit();
+                    });
                 });
                 box.appendChild(node);
             }
@@ -407,7 +479,33 @@
                 box.appendChild(move);
                 tools.hidden = true;
             });
-            tool('Убрать', function () { working.lessons.splice(index, 1); commit(); renderOver(); });
+            var removeBtn = el('button', 'btn no-scope', 'Убрать');
+            removeBtn.type = 'button';
+            removeBtn.addEventListener('click', function () {
+                var key = $('overDate').value;
+                var weekday = (parseKey(key).getDay() + 6) % 7;
+                Ask.deleteLesson({ name: lesson.name, dateLabel: label(key), weekday: weekday }).then(function (answer) {
+                    if (!answer) return;
+                    if (answer.scope === 'day') {
+                        scopeAsked = true;
+                        foreverMode = false;
+                        DragSort.removeLesson(working.lessons, index, answer.mode);
+                    } else {
+                        var slots = days[weekday] || [];
+                        var slot = DragSort.findSlot(slots, lesson);
+                        if (slot >= 0) {
+                            DragSort.removeLesson(slots, slot, answer.mode);
+                            if (slots.length) days[weekday] = slots; else delete days[weekday];
+                            save();
+                            render();
+                        } else say('copyStatus', 'В обычном расписании такого урока нет, убрал только на этот день.', true);
+                        DragSort.removeLesson(working.lessons, index, answer.mode);
+                    }
+                    commit();
+                    renderOver();
+                });
+            });
+            tools.appendChild(removeBtn);
             box.appendChild(tools);
             rows.appendChild(box);
         });
@@ -433,9 +531,12 @@
         render();
     });
     DragSort.attach($('overRows'), '.over-lesson', function (from, to) {
-        DragSort.moveContent(working.lessons, from, to);
-        commit();
-        renderOver();
+        ensureScope().then(function (ok) {
+            if (!ok) return;
+            DragSort.moveContent(working.lessons, from, to);
+            commit();
+            renderOver();
+        });
     });
     $('overDate').addEventListener('change', function () { openDay(); renderOver(); });
     $('overNote').addEventListener('change', commit);

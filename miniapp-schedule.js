@@ -298,10 +298,34 @@
                     remove.type = 'button';
                     remove.setAttribute('aria-label', 'Убрать урок ' + lesson.name);
                     remove.addEventListener('click', function () {
-                        draft[d].splice(index, 1);
-                        if (!draft[d].length) delete draft[d];
-                        changed();
-                        drawDays();
+                        window.Ask.deleteLesson({ name: lesson.name, dateLabel: '', weekday: Number(d) }).then(function (answer) {
+                            if (!answer) return;
+                            if (answer.scope === 'forever') {
+                                window.DragSort.removeLesson(draft[d], index, answer.mode);
+                                if (!draft[d].length) delete draft[d];
+                                changed();
+                                return drawDays();
+                            }
+                            // на один день: спрашиваем дату и кладём замену, обычное расписание не трогаем
+                            var next = new Date();
+                            while (dayIndex(next) !== Number(d)) next.setDate(next.getDate() + 1);
+                            window.Ask.date({ title: 'На какой день?', text: DAYS[d] + ': урок «' + lesson.name + '» уберём только в этот день.', value: keyOf(next), button: 'Убрать в этот день' }).then(function (picked) {
+                                if (!picked) return;
+                                if (dayIndex(keyDate(picked)) !== Number(d)) return App.toast('Эта дата выпадает на другой день недели', true);
+                                var days = clone(App.state.days);
+                                var over = clone(days.over || {});
+                                var one = over[picked] ? clone(over[picked]) : { note: '', lessons: clone(days[d] || []) };
+                                var slot = window.DragSort.findSlot(one.lessons, lesson);
+                                if (slot < 0) return App.toast('В этот день такого урока уже нет', true);
+                                window.DragSort.removeLesson(one.lessons, slot, answer.mode);
+                                applyDay(over, picked, one.note, one.lessons, days);
+                                if (Object.keys(over).length) days.over = over; else delete days.over;
+                                App.saveDays(days).then(function (result) {
+                                    App.state.days = result;
+                                    App.toast('Урок убран ' + keyDate(picked).getDate() + ' ' + MONTHS[keyDate(picked).getMonth()]);
+                                }, function () { App.toast('Не получилось сохранить', true); });
+                            });
+                        });
                     });
                     row.appendChild(remove);
                     card.appendChild(row);
@@ -395,8 +419,8 @@
     }
 
     // кладёт день в набор замен: сортирует, отмечает изменённые уроки; совпал с обычным и без причины, замена убирается
-    function applyDay(over, key, note, lessons) {
-        var base = App.state.days[dayIndex(keyDate(key))] || [];
+    function applyDay(over, key, note, lessons, baseDays) {
+        var base = (baseDays || App.state.days)[dayIndex(keyDate(key))] || [];
         lessons.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
         var plain = lessons.length === base.length && lessons.every(function (l, i) { return sameLesson(l, base[i]); });
         if (plain && !note) { delete over[key]; return; }
@@ -475,7 +499,12 @@
                     card.appendChild(box);
                     tools.hidden = true;
                 }));
-                tools.appendChild(button('Убрать', 'Убрать урок ' + lesson.name, function () { lessons.splice(index, 1); changed(); draw(); }, true));
+                tools.appendChild(button('Убрать', 'Убрать урок ' + lesson.name, function () {
+                    window.Ask.deleteLesson({ name: lesson.name, dateLabel: date.getDate() + ' ' + MONTHS[date.getMonth()], weekday: dayIndex(date) }).then(function (answer) {
+                        if (!answer) return;
+                        if (answer.scope === 'day') { window.DragSort.removeLesson(lessons, index, answer.mode); changed(); draw(); } else removeForever(index, answer.mode);
+                    });
+                }, true));
                 card.appendChild(tools);
                 list.appendChild(card);
             });
@@ -544,8 +573,29 @@
             send(over, 'Урок перенесён на ' + keyDate(target).getDate() + ' ' + MONTHS[keyDate(target).getMonth()]);
         };
 
-        var send = function (over, message) {
+        // убрать урок из обычного расписания дня недели и из этой даты; сохраняется сразу вместе с остальными правками дня
+        var removeForever = function (index, answer) {
             var days = clone(App.state.days);
+            var weekday = dayIndex(date);
+            var slots = days[weekday] || [];
+            var slot = window.DragSort.findSlot(slots, lessons[index]);
+            if (slot < 0) {
+                App.toast('В обычном расписании такого урока нет, убрал только на этот день', true);
+                window.DragSort.removeLesson(lessons, index, answer);
+                changed();
+                return draw();
+            }
+            window.DragSort.removeLesson(slots, slot, answer);
+            if (slots.length) days[weekday] = slots; else delete days[weekday];
+            var rest = clone(lessons);
+            window.DragSort.removeLesson(rest, index, answer);
+            var over = clone(days.over || {});
+            applyDay(over, editKey, note.trim(), rest, days);
+            send(over, 'Урок убран навсегда', days);
+        };
+
+        var send = function (over, message, baseDays) {
+            var days = clone(baseDays || App.state.days);
             if (Object.keys(over).length) days.over = over; else delete days.over;
             save.disabled = true;
             return App.saveDays(days).then(function (result) {
@@ -576,8 +626,22 @@
                 if (toMin(lessons[i].end) <= toMin(lessons[i].start)) return App.toast('Урок «' + lessons[i].name + '»: конец раньше начала', true);
             }
             var over = clone(App.state.days.over || {});
-            applyDay(over, editKey, note.trim(), lessons);
-            send(over);
+            var weekday = dayIndex(date);
+            var base = App.state.days[weekday] || [];
+            var differs = lessons.length !== base.length || lessons.some(function (l, i) { return !sameLesson(l, base[i]); });
+            var finish = function (forever) {
+                if (!forever) { applyDay(over, editKey, note.trim(), lessons); return send(over); }
+                var days = clone(App.state.days);
+                var permanent = clone(lessons).map(function (l) { delete l.ch; return l; });
+                permanent.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+                if (permanent.length) days[weekday] = permanent; else delete days[weekday];
+                applyDay(over, editKey, note.trim(), clone(permanent), days);
+                send(over, 'Расписание изменено навсегда', days);
+            };
+            if (!differs) return finish(false);
+            window.Ask.scope({ dateLabel: date.getDate() + ' ' + MONTHS[date.getMonth()], weekday: weekday, text: 'Только на этот день появится замена. Навсегда: обычное расписание этого дня недели станет таким.' }).then(function (answer) {
+                if (answer) finish(answer === 'forever');
+            });
         });
         bar.appendChild(save);
         root.appendChild(bar);

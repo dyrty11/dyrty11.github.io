@@ -10,6 +10,21 @@
         items.forEach(function (content, i) { KEYS.forEach(function (k) { list[i][k] = content[k]; }); });
     }
 
+    // Убрать урок. 'window': время остаётся пустым (окно). 'remove': следующие уроки сдвигаются на его место,
+    // последняя ячейка времени пропадает.
+    function removeLesson(list, index, mode) {
+        if (mode === 'remove') {
+            moveContent(list, index, list.length - 1);
+            list.pop();
+        } else list.splice(index, 1);
+    }
+
+    // Ищет в списке дня урок, похожий на lesson: то же время, иначе то же название. -1, если нет.
+    function findSlot(list, lesson) {
+        var byTime = list.findIndex(function (l) { return l.start === lesson.start && l.end === lesson.end; });
+        return byTime >= 0 ? byTime : list.findIndex(function (l) { return l.name === lesson.name; });
+    }
+
     // container: общий родитель карточек; itemSel: селектор карточки; ручка внутри карточки с классом grip.
     // При отпускании вызывается onMove(от, к, карточка). DOM во время жеста не меняется, поэтому касание не теряется.
     function dragSort(container, itemSel, onMove) {
@@ -47,5 +62,5 @@
         });
     }
 
-    window.DragSort = { moveContent: moveContent, attach: dragSort };
+    window.DragSort = { moveContent: moveContent, removeLesson: removeLesson, findSlot: findSlot, attach: dragSort };
 }());
