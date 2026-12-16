@@ -183,7 +183,7 @@ public class ScheduleWidget extends AppWidgetProvider {
             int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200);
             int limit = Math.max(1, Math.min(SLOT.length, (height - 215) / 50));
             int open = openLesson(context, now);
-            if (open >= 0) limit = Math.max(1, limit - 1);
+            if (open >= 0) limit = Math.max(1, limit - 2);
             java.util.ArrayList<Integer> rest = new java.util.ArrayList<>();
             for (int i = 0; i < pick.lessons.length(); i++) {
                 if (i == heroIndex || pick.lessons.optJSONArray(i) == null) continue;
@@ -215,11 +215,23 @@ public class ScheduleWidget extends AppWidgetProvider {
                 views.setTextColor(TIME[n], muted);
                 views.setTextViewText(NAME2[n], lesson.optString(2));
                 views.setTextColor(DOT2[n], color);
-                StringBuilder more = new StringBuilder(lesson.optString(0) + "–" + lesson.optString(1));
-                if (!lesson.optString(3).isEmpty()) more.append(" · каб. ").append(lesson.optString(3));
-                if (!teacher.isEmpty()) more.append("\n").append(teacher);
-                if (lesson.optBoolean(6, false)) more.append("\nзамена");
-                if (!when.isEmpty()) more.append("\n").append(when);
+                int total = pick.lessons.length();
+                StringBuilder more = new StringBuilder();
+                more.append("Урок ").append(i + 1).append(" из ").append(total);
+                more.append("\nВремя: ").append(lesson.optString(0)).append("–").append(lesson.optString(1)).append(" (").append(end - start).append(" мин)");
+                more.append("\nКабинет: ").append(lesson.optString(3).isEmpty() ? "не указан" : lesson.optString(3));
+                more.append("\nУчитель: ").append(teacher.isEmpty() ? "не указан" : teacher);
+                if (lesson.optBoolean(6, false)) more.append("\nЭто замена");
+                if (!when.isEmpty()) more.append("\n").append(when.substring(0, 1).toUpperCase()).append(when.substring(1));
+                else if (past) more.append("\nУрок закончился");
+                JSONArray following = i + 1 < total ? pick.lessons.optJSONArray(i + 1) : null;
+                if (following != null) {
+                    int gap = Schedule.minutes(following.optString(0)) - end;
+                    more.append("\nДальше: ").append(following.optString(2)).append(" в ").append(following.optString(0));
+                    more.append(gap >= 40 ? " (окно " + span(gap) + ")" : gap > 0 ? " (перемена " + gap + " мин)" : "");
+                } else {
+                    more.append("\nПоследний урок дня");
+                }
                 views.setTextViewText(MORE[n], more.toString());
                 views.setInt(SLOT[n], "setBackgroundResource", expanded ? R.drawable.row_live : R.drawable.row_bg);
                 // смена грани запускает анимацию ViewFlipper: затухание и подъём
