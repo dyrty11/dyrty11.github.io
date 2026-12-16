@@ -11,7 +11,7 @@ let OVER = __OVER__;
 let HW = {};
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 17;
+const VERSION = 18;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -33,7 +33,7 @@ const LIT = new Color("#ffffff");
 const FLAT = PARAMS.some((p) => p.startsWith("плоск") || p === "flat");
 function fill(stack, hex, radius, pad) {
   if (!FLAT) {
-    stack.backgroundColor = new Color(hex);
+    stack.backgroundColor = new Color(hex, 0.94);
     stack.cornerRadius = radius;
     if (pad) stack.setPadding(...pad);
   }
@@ -343,9 +343,9 @@ if (family.startsWith("accessory")) {
       const pill = strip.addStack();
       pill.size = new Size(44, 28);
       pill.centerAlignContent();
-      if (chosen) fill(pill, "#ffffff", 14);
+      if (chosen) fill(pill, "#2d6ee6", 14);
       pill.addSpacer();
-      text(pill, label, chosen ? Font.heavySystemFont(14) : Font.regularSystemFont(13), chosen ? (FLAT ? INK : new Color("#000000")) : has ? new Color("#c7c7cc") : new Color("#48484a"));
+      text(pill, label, chosen ? Font.heavySystemFont(14) : Font.regularSystemFont(13), chosen ? INK : has ? new Color("#c7c7cc") : new Color("#48484a"));
       pill.addSpacer();
       pill.url = link(`day=${index}`);
     });
