@@ -144,8 +144,8 @@ public class ScheduleWidget extends AppWidgetProvider {
                 if (l.optBoolean(6, false)) meta += " · замена";
                 views.setTextViewText(R.id.hero_meta, meta);
                 views.setTextViewText(R.id.hero_time, heroLive ? span(e0 - minute) : pick.shift == 0 ? "через " + span(s0 - minute) : "");
-                views.setInt(R.id.hbar, "setBackgroundColor", color);
-                views.setInt(R.id.hbar2, "setBackgroundColor", heroLive ? (color & 0x00FFFFFF) | 0x40000000 : color);
+                views.setTextColor(R.id.hbar, color);
+                views.setTextColor(R.id.hbar2, heroLive ? (color & 0x00FFFFFF) | 0x40000000 : color);
                 views.setViewVisibility(R.id.hero_progress, heroLive ? android.view.View.VISIBLE : android.view.View.GONE);
                 if (heroLive) views.setProgressBar(R.id.hero_progress, 100, Math.max(0, Math.min(100, (minute - s0) * 100 / Math.max(1, e0 - s0))), false);
                 views.setOnClickPendingIntent(R.id.hero, lessonIntent(context, pick.day, heroIndex));
@@ -154,7 +154,7 @@ public class ScheduleWidget extends AppWidgetProvider {
             // сколько строк влезает по высоте виджета (главный блок занимает место двух)
             Bundle options = manager.getAppWidgetOptions(id);
             int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200);
-            int limit = Math.max(1, Math.min(8, (height - 190) / 38));
+            int limit = Math.max(1, Math.min(8, (height - 215) / 50));
             java.util.ArrayList<Integer> rest = new java.util.ArrayList<>();
             for (int i = 0; i < pick.lessons.length(); i++) {
                 if (i == heroIndex || pick.lessons.optJSONArray(i) == null) continue;
@@ -174,7 +174,7 @@ public class ScheduleWidget extends AppWidgetProvider {
                 row.setTextViewText(R.id.time, lesson.optString(0) + "\n" + lesson.optString(1));
                 row.setTextViewText(R.id.name, lesson.optString(2));
                 row.setTextViewText(R.id.room, lesson.optString(3));
-                row.setInt(R.id.bar, "setBackgroundColor", past ? (color & 0x00FFFFFF) | 0x59000000 : color);
+                row.setTextColor(R.id.bar, past ? (color & 0x00FFFFFF) | 0x59000000 : color);
                 if (past) {
                     row.setTextColor(R.id.time, muted);
                     row.setTextColor(R.id.name, muted);

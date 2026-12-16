@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
                 // каждый день лежит на своей карточке
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
-                card.setBackground(flat(Color.parseColor("#141414"), Color.TRANSPARENT, 0));
+                card.setBackground(flat(Color.parseColor("#141414"), Color.TRANSPARENT, 22));
                 card.setPadding(dp(16), dp(12), dp(16), dp(12));
                 LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 cardParams.topMargin = dp(14);
@@ -273,7 +273,7 @@ public class MainActivity extends Activity {
         button.setText(label);
         button.setAllCaps(false);
         button.setTextColor(primary ? Color.WHITE : INK);
-        button.setBackground(flat(primary ? Color.parseColor("#333333") : Color.parseColor("#141414"), Color.TRANSPARENT, 0));
+        button.setBackground(flat(primary ? Color.parseColor("#333333") : Color.parseColor("#141414"), Color.TRANSPARENT, 26));
         button.setStateListAnimator(null);
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));

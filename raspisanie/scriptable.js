@@ -10,7 +10,7 @@ let DATA = __DATA__;
 let OVER = __OVER__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 15;
+const VERSION = 16;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -28,6 +28,16 @@ const INK = new Color("#ffffff");
 const MUTED = new Color("#8e8e93");
 const BG = new Color("#000000");
 const LIT = new Color("#ffffff");
+// Мягкие скруглённые плашки сплошного цвета. Если на телефоне плашки закрашиваются белым, в параметре виджета напишите «плоский»: останется один текст.
+const FLAT = PARAMS.some((p) => p.startsWith("плоск") || p === "flat");
+function fill(stack, hex, radius, pad) {
+  if (!FLAT) {
+    stack.backgroundColor = new Color(hex);
+    stack.cornerRadius = radius;
+    if (pad) stack.setPadding(...pad);
+  }
+  return stack;
+}
 
 const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 // уроки даты с учётом замены и заметка замены
@@ -187,41 +197,43 @@ async function showPage() {
   const html = /*PAGE-START*/`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#000;color:#fff;font:16px -apple-system,Roboto,system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) 18px 48px}
-h1{font-size:32px;margin:6px 0 2px;letter-spacing:-.6px}
-.sub{color:#8e8e93;font-size:14px;min-height:20px;margin-bottom:16px}
-.tabs{display:flex;gap:4px;margin-bottom:18px}
-.tab{flex:1;text-align:center;padding:10px 0;font-size:14px;color:#8e8e93;transition:background .25s,color .25s,transform .15s}
-.tab:active{transform:scale(.94)}
+body{margin:0;background:#000;color:#fff;font:16px -apple-system,Roboto,system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) 16px 56px}
+h1{font-size:34px;margin:6px 4px 2px;letter-spacing:-.8px;font-weight:700}
+.sub{color:#8e8e93;font-size:14px;min-height:20px;margin:0 4px 18px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;background:#1c1c1e;border-radius:999px;padding:5px}
+.tab{flex:1;text-align:center;padding:10px 0;font-size:14px;color:#8e8e93;border-radius:999px;transition:background .3s,color .3s,transform .2s}
+.tab:active{transform:scale(.92)}
 .tab.on{background:#fff;color:#000;font-weight:700}
-#hero{margin-bottom:18px}
-.hero{background:#111;padding:16px 16px 16px 20px;position:relative;animation:in .5s both}
-.hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
-.hero.live:before{animation:blink 1.8s ease-in-out infinite}
-.hl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8e8e93}
-.hn{font-size:26px;font-weight:700;margin:4px 0 2px;letter-spacing:-.4px}
-.hm{color:#c7c7cc;font-size:14px}
-.hc{position:absolute;right:16px;top:14px;text-align:right;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1}
-.hc small{display:block;font-size:12px;font-weight:400;color:#8e8e93;letter-spacing:0;margin-top:4px}
-.hp{height:3px;background:#2a2a2c;margin-top:14px;overflow:hidden}
-.hp i{display:block;height:100%;width:0;background:var(--c);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+#hero{margin-bottom:12px}
+.hero{background:#1c1c1e;border-radius:28px;padding:20px 20px 18px;position:relative;animation:pop .55s cubic-bezier(.2,.9,.3,1) both}
+.hl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8e8e93;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.live .dot{animation:pulse 1.8s ease-in-out infinite}
+.hn{font-size:30px;font-weight:700;margin:10px 0 4px;letter-spacing:-.6px;padding-right:90px}
+.hm{color:#aeaeb2;font-size:14px}
+.hc{position:absolute;right:20px;top:18px;text-align:right;font-size:34px;font-weight:700;letter-spacing:-1.5px;line-height:1}
+.hc small{display:block;font-size:12px;font-weight:400;color:#8e8e93;letter-spacing:0;margin-top:5px}
+.hp{height:6px;background:#2c2c2e;border-radius:3px;margin-top:18px;overflow:hidden}
+.hp i{display:block;height:100%;width:0;background:var(--c);border-radius:3px;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
 #list{transition:opacity .22s,transform .22s}
-#list.out{opacity:0;transform:translateY(6px)}
-.row{display:block;padding:13px 0 13px 14px;position:relative;border-top:1px solid #1c1c1e;animation:in .4s both}
-.row:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;background:var(--c);transition:top .3s,bottom .3s}
-.row.open:before{top:10px;bottom:10px}
-.top{display:flex;align-items:baseline;gap:12px}
-.t{font:12px ui-monospace,Menlo,monospace;color:#8e8e93;width:42px;flex:none}
+#list.out{opacity:0;transform:translateY(8px)}
+.row{display:block;background:#141416;border-radius:22px;padding:15px 18px;margin-bottom:8px;animation:in .45s both;transition:background .3s,transform .2s}
+.row:active{transform:scale(.985)}
+.row.open{background:#1c1c1e}
+.top{display:flex;align-items:center;gap:12px}
+.t{font:13px ui-monospace,Menlo,monospace;color:#8e8e93;width:44px;flex:none}
 .n{flex:1;font-size:17px}
 .past{opacity:.38}
+.cur{display:none}
 .r{color:#8e8e93;font-size:14px}
-.more{max-height:0;overflow:hidden;opacity:0;transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .3s,margin .3s;margin:0 0 0 54px;color:#c7c7cc;font-size:14px;line-height:1.6}
-.open .more{max-height:140px;opacity:1;margin-top:8px}
-.gap{color:#636366;font-size:12px;padding:8px 0 0 14px}
-.empty{color:#8e8e93;padding:24px 0}
-.set{display:block;margin-top:30px;color:#636366;font-size:13px;text-align:center;text-decoration:none}
-@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes blink{50%{opacity:.25}}
+.more{max-height:0;overflow:hidden;opacity:0;transition:max-height .5s cubic-bezier(.2,.8,.2,1),opacity .35s,margin .35s;margin:0 0 0 22px;color:#c7c7cc;font-size:14px;line-height:1.65}
+.open .more{max-height:140px;opacity:1;margin-top:10px}
+.gap{color:#636366;font-size:12px;padding:4px 0 10px 20px}
+.empty{color:#8e8e93;padding:24px 4px}
+.set{display:block;margin-top:26px;color:#636366;font-size:13px;text-align:center;text-decoration:none}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.35}}
 </style></head><body>
 <h1 id="h"></h1><div class="sub" id="s"></div><div class="tabs" id="tabs"></div><div id="hero"></div><div id="list"></div>
 <a class="set" href="raspisanie://settings">Настройки и ссылка из бота</a>
@@ -236,20 +248,24 @@ const now=()=>NOW0+Math.floor((Date.now()-T0)/60000);
 let cur=START;
 function head(d){document.getElementById("h").textContent=d.shift===0?"Сегодня":d.shift===1?"Завтра":d.name;
  document.getElementById("s").textContent=d.name.toLowerCase()+", "+d.date+(d.note?" · замена: "+d.note:"");}
-function hero(first){
- const d=WEEK[cur],box=document.getElementById("hero");
- if(!d.list.length){box.innerHTML="";return;}
- const n=now();let l=null,live=false,label="";
+function pickHero(d,n){
+ let l=null,live=false,label="";
  if(d.shift===0){
   l=d.list.find(x=>m(x[0])<=n&&n<m(x[1]));
   if(l){live=true;label="Сейчас";}
   else{l=d.list.find(x=>m(x[0])>n);label="Дальше";}
  }else{l=d.list[0];label="Первый урок";}
+ return {l,live,label};
+}
+function hero(first){
+ const d=WEEK[cur],box=document.getElementById("hero");
+ if(!d.list.length){box.innerHTML="";return;}
+ const n=now();const h=pickHero(d,n);const l=h.l,live=h.live,label=h.label;
  if(!l){box.innerHTML="";return;}
  const s=m(l[0]),e=m(l[1]);
  const big=live?e-n:d.shift===0?s-n:null;
  const cap=live?"мин до конца":"мин до начала";
- const html='<div class="hero'+(live?" live":"")+'" style="--c:'+E(l[4]||"#8b5cf6")+'"><div class="hl">'+label+'</div><div class="hn">'+E(l[2])+'</div><div class="hm">'+l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"")+(l[5]?" · "+E(l[5]):"")+'</div>'
+ const html='<div class="hero'+(live?" live":"")+'" style="--c:'+E(l[4]||"#8b5cf6")+'"><div class="hl"><span class="dot"></span>'+label+'</div><div class="hn">'+E(l[2])+'</div><div class="hm">'+l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"")+(l[5]?" · "+E(l[5]):"")+'</div>'
   +(big!==null?'<div class="hc">'+big+'<small>'+cap+'</small></div>':"")
   +(live?'<div class="hp"><i data-p="'+Math.round((n-s)/(e-s)*100)+'"></i></div>':"")+'</div>';
  const key=l[0]+l[2]+live;
@@ -261,7 +277,7 @@ function hero(first){
  const i=box.querySelector(".hp i");if(i)setTimeout(()=>i.style.width=i.dataset.p+"%",80);
 }
 function draw(first){
- const d=WEEK[cur],n=now();head(d);
+ const d=WEEK[cur],n=now(),H=pickHero(d,n).l;head(d);
  document.getElementById("tabs").innerHTML=WEEK.map((w,i)=>'<div class="tab'+(i===cur?" on":"")+'" data-i="'+i+'">'+SH[i]+'</div>').join("");
  document.getElementById("hero").dataset.k="";hero();
  const box=document.getElementById("list");
@@ -272,7 +288,7 @@ function draw(first){
   let more=l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"");
   if(l[5])more+="<br>"+E(l[5]);if(l[6])more+="<br>замена";
   if(d.shift===0&&!past&&s>n)more+="<br>начнётся через "+span(s-n);
-  return (gap>=40?'<div class="gap">окно '+span(gap)+'</div>':"")+'<div class="row'+(past?" past":"")+'" data-i="'+i+'" style="--c:'+E(l[4]||"#8b5cf6")+';animation-delay:'+(120+i*45)+'ms"><div class="top"><span class="t">'+l[0]+'</span><span class="n">'+E(l[2])+'</span><span class="r">'+E(l[3])+'</span></div><div class="more">'+more+'</div></div>';
+  return (gap>=40?'<div class="gap">окно '+span(gap)+'</div>':"")+'<div class="row'+(past?" past":"")+(l===H?" cur":"")+'" data-i="'+i+'" style="--c:'+E(l[4]||"#8b5cf6")+';animation-delay:'+(120+i*45)+'ms"><div class="top"><span class="dot"></span><span class="t">'+l[0]+'</span><span class="n">'+E(l[2])+'</span><span class="r">'+E(l[3])+'</span></div><div class="more">'+more+'</div></div>';
  }).join("");
  if(first&&OPEN>=0&&d.list[OPEN])setTimeout(()=>toggle([...box.children].find(x=>x.dataset.i==OPEN)),700);
 }
@@ -315,14 +331,20 @@ if (family.startsWith("accessory")) {
   if (family === "large") {
     // дни одной строкой: выбранный белый и жирный, остальные приглушены, касание открывает страницу на этом дне
     widget.addSpacer(10);
-    const strip = widget.addStack();
+    const strip = fill(widget.addStack(), "#1c1c1e", 20, [4, 4, 4, 4]);
     strip.centerAlignContent();
     SHORT.forEach((label, index) => {
-      if (index) strip.addSpacer();
+      if (index) strip.addSpacer(2);
       const chosen = day && day.index === index;
       const has = lessonsOn(dayAt(index).date).list.length > 0;
-      const item = text(strip, label, chosen ? Font.heavySystemFont(15) : Font.regularSystemFont(14), chosen ? INK : has ? new Color("#c7c7cc") : new Color("#48484a"));
-      item.url = link(`day=${index}`);
+      const pill = strip.addStack();
+      pill.size = new Size(44, 28);
+      pill.centerAlignContent();
+      if (chosen) fill(pill, "#ffffff", 14);
+      pill.addSpacer();
+      text(pill, label, chosen ? Font.heavySystemFont(14) : Font.regularSystemFont(13), chosen ? (FLAT ? INK : new Color("#000000")) : has ? new Color("#c7c7cc") : new Color("#48484a"));
+      pill.addSpacer();
+      pill.url = link(`day=${index}`);
     });
   }
   if (family !== "small") {
@@ -346,7 +368,7 @@ if (family.startsWith("accessory")) {
     const [first, second] = upcoming.length ? upcoming : day.list;
     const top = widget.addStack();
     top.centerAlignContent();
-    text(top, "▌", Font.boldSystemFont(24), new Color(first[4]));
+    text(top, "●", Font.boldSystemFont(16), new Color(first[4]));
     top.addSpacer(4);
     text(top, first[2], Font.semiboldSystemFont(18), INK, 2);
     widget.addSpacer(4);
@@ -361,10 +383,12 @@ if (family.startsWith("accessory")) {
       const heroIndex = day.list.indexOf(heroLesson);
       const [hs, he, hn, hr, hc, ht, hx] = heroLesson;
       const isLive = live(heroLesson);
-      const box = widget.addStack();
+      const card = fill(widget.addStack(), "#1c1c1e", 22, [12, 14, 12, 14]);
+      card.layoutVertically();
+      card.url = link(`day=${day.index}&lesson=${heroIndex}`);
+      const box = card.addStack();
       box.centerAlignContent();
-      box.url = link(`day=${day.index}&lesson=${heroIndex}`);
-      text(box, "▌", Font.boldSystemFont(46), new Color(hc));
+      text(box, "●", Font.boldSystemFont(18), new Color(hc));
       box.addSpacer(8);
       const col = box.addStack();
       col.layoutVertically();
@@ -375,22 +399,23 @@ if (family.startsWith("accessory")) {
       const left = isLive ? span(toMinutes(he) - minute) : day.shift === 0 ? `через ${span(toMinutes(hs) - minute)}` : "";
       if (left) text(box, left, Font.boldSystemFont(16), INK);
       if (isLive) {
-        // полоса прогресса урока нарисована картинкой
+        // полоса прогресса урока нарисована картинкой с закруглёнными краями
         try {
           const ctx = new DrawContext();
-          ctx.size = new Size(600, 8);
+          ctx.size = new Size(600, 12);
           ctx.opaque = false;
           ctx.respectScreenScale = true;
-          ctx.setFillColor(new Color("#2a2a2c"));
-          ctx.fillRect(new Rect(0, 0, 600, 8));
+          ctx.setFillColor(new Color("#2c2c2e"));
+          ctx.fillRect(new Rect(0, 0, 600, 12));
           ctx.setFillColor(new Color(hc));
-          ctx.fillRect(new Rect(0, 0, Math.round(600 * Math.min(1, Math.max(0, (minute - toMinutes(hs)) / (toMinutes(he) - toMinutes(hs))))), 8));
-          widget.addSpacer(8);
-          const bar = widget.addImage(ctx.getImage());
-          bar.imageSize = new Size(300, 4);
+          ctx.fillRect(new Rect(0, 0, Math.round(600 * Math.min(1, Math.max(0, (minute - toMinutes(hs)) / (toMinutes(he) - toMinutes(hs))))), 12));
+          card.addSpacer(10);
+          const bar = card.addImage(ctx.getImage());
+          bar.imageSize = new Size(280, 5);
+          bar.cornerRadius = 3;
         } catch (e) {}
       }
-      widget.addSpacer(12);
+      widget.addSpacer(10);
     }
     const limit = family === "medium" ? 1 : 5;
     const rest = day.list
@@ -398,22 +423,22 @@ if (family.startsWith("accessory")) {
       .filter((x) => x.lesson !== heroLesson && !(day.shift === 0 && toMinutes(x.lesson[1]) <= minute));
     rest.slice(0, limit).forEach(({ lesson, index }) => {
       const [start, end, name, room, color, teacher, changed] = lesson;
-      const row = widget.addStack();
+      const row = fill(widget.addStack(), "#141416", 16, [7, 12, 7, 12]);
       row.centerAlignContent();
       row.url = link(`day=${day.index}&lesson=${index}`);
-      text(row, "▌", Font.boldSystemFont(family === "medium" ? 20 : 24), new Color(color));
-      row.addSpacer(6);
+      text(row, "●", Font.boldSystemFont(12), new Color(color));
+      row.addSpacer(8);
       const time = row.addStack();
       time.layoutVertically();
       time.size = new Size(40, 0);
       text(time, start, Font.semiboldMonospacedSystemFont(12), INK);
       text(time, end, Font.regularMonospacedSystemFont(10), MUTED);
-      row.addSpacer(8);
+      row.addSpacer(6);
       text(row, name, Font.regularSystemFont(15), INK);
       row.addSpacer();
       const tail = [room, family === "large" ? teacher : "", changed ? "замена" : ""].filter(Boolean).join(" · ");
       if (tail) text(row, tail, Font.regularSystemFont(12), MUTED);
-      widget.addSpacer(family === "medium" ? 4 : 6);
+      widget.addSpacer(6);
     });
     widget.addSpacer();
   }
