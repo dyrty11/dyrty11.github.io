@@ -28,6 +28,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".DayActivity"
+            android:exported="false"
+            android:launchMode="singleTask" />
+
         <service
             android:name=".PushService"
             android:exported="false">

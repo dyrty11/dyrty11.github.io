@@ -10,7 +10,7 @@ let DATA = __DATA__;
 let OVER = __OVER__;
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 14;
+const VERSION = 15;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -184,71 +184,109 @@ async function showPage() {
   });
   const startDay = day ? day.index : Math.min(todayIndex, 5);
   const open = args.queryParameters && args.queryParameters.lesson !== undefined ? Number(args.queryParameters.lesson) : -1;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  const html = /*PAGE-START*/`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#000;color:#fff;font:16px -apple-system,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px 40px}
-h1{font-size:30px;margin:8px 0 2px;letter-spacing:-.5px}
-.sub{color:#8e8e93;font-size:14px;min-height:20px;margin-bottom:14px}
+body{margin:0;background:#000;color:#fff;font:16px -apple-system,Roboto,system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) 18px 48px}
+h1{font-size:32px;margin:6px 0 2px;letter-spacing:-.6px}
+.sub{color:#8e8e93;font-size:14px;min-height:20px;margin-bottom:16px}
 .tabs{display:flex;gap:4px;margin-bottom:18px}
-.tab{flex:1;text-align:center;padding:9px 0;font-size:14px;color:#8e8e93;border-radius:10px;transition:background .25s,color .25s}
+.tab{flex:1;text-align:center;padding:10px 0;font-size:14px;color:#8e8e93;transition:background .25s,color .25s,transform .15s}
+.tab:active{transform:scale(.94)}
 .tab.on{background:#fff;color:#000;font-weight:700}
+#hero{margin-bottom:18px}
+.hero{background:#111;padding:16px 16px 16px 20px;position:relative;animation:in .5s both}
+.hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.hero.live:before{animation:blink 1.8s ease-in-out infinite}
+.hl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8e8e93}
+.hn{font-size:26px;font-weight:700;margin:4px 0 2px;letter-spacing:-.4px}
+.hm{color:#c7c7cc;font-size:14px}
+.hc{position:absolute;right:16px;top:14px;text-align:right;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1}
+.hc small{display:block;font-size:12px;font-weight:400;color:#8e8e93;letter-spacing:0;margin-top:4px}
+.hp{height:3px;background:#2a2a2c;margin-top:14px;overflow:hidden}
+.hp i{display:block;height:100%;width:0;background:var(--c);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
 #list{transition:opacity .22s,transform .22s}
 #list.out{opacity:0;transform:translateY(6px)}
-.row{display:block;padding:12px 0 12px 14px;position:relative;border-top:1px solid #1c1c1e;cursor:pointer;animation:in .4s both}
-.row:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--c);transition:top .3s,bottom .3s}
+.row{display:block;padding:13px 0 13px 14px;position:relative;border-top:1px solid #1c1c1e;animation:in .4s both}
+.row:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;background:var(--c);transition:top .3s,bottom .3s}
 .row.open:before{top:10px;bottom:10px}
-.row.live:before{animation:blink 1.8s ease-in-out infinite}
 .top{display:flex;align-items:baseline;gap:12px}
 .t{font:12px ui-monospace,Menlo,monospace;color:#8e8e93;width:42px;flex:none}
 .n{flex:1;font-size:17px}
-.live .n{font-weight:700}
-.past{opacity:.4}
+.past{opacity:.38}
 .r{color:#8e8e93;font-size:14px}
-.more{max-height:0;overflow:hidden;opacity:0;transition:max-height .42s cubic-bezier(.2,.8,.2,1),opacity .3s,margin .3s;margin:0 0 0 54px;color:#c7c7cc;font-size:14px;line-height:1.6}
-.open .more{max-height:160px;opacity:1;margin-top:8px}
-.bar{height:3px;background:#1c1c1e;border-radius:2px;margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--c);transition:width 1s cubic-bezier(.2,.8,.2,1)}
-.gap{color:#636366;font-size:12px;padding:6px 0 0 14px}
+.more{max-height:0;overflow:hidden;opacity:0;transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .3s,margin .3s;margin:0 0 0 54px;color:#c7c7cc;font-size:14px;line-height:1.6}
+.open .more{max-height:140px;opacity:1;margin-top:8px}
+.gap{color:#636366;font-size:12px;padding:8px 0 0 14px}
 .empty{color:#8e8e93;padding:24px 0}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.set{display:block;margin-top:30px;color:#636366;font-size:13px;text-align:center;text-decoration:none}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes blink{50%{opacity:.25}}
 </style></head><body>
-<h1 id="h"></h1><div class="sub" id="s"></div><div class="tabs" id="tabs"></div><div id="list"></div>
+<h1 id="h"></h1><div class="sub" id="s"></div><div class="tabs" id="tabs"></div><div id="hero"></div><div id="list"></div>
+<a class="set" href="raspisanie://settings">Настройки и ссылка из бота</a>
 <script>
-const WEEK=${esc(week)},NOW=${minute},START=${startDay},OPEN=${open};
+const WEEK=${esc(week)},NOW0=${minute},START=${startDay},OPEN=${open},T0=Date.now();
+if(!/Android/.test(navigator.userAgent))document.querySelector(".set").remove();
+const SH=["Пн","Вт","Ср","Чт","Пт","Сб"];
 const m=t=>+t.slice(0,2)*60+ +t.slice(3);
-const E=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const E=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const span=x=>x<60?x+" мин":Math.floor(x/60)+" ч"+(x%60?" "+x%60+" мин":"");
+const now=()=>NOW0+Math.floor((Date.now()-T0)/60000);
 let cur=START;
 function head(d){document.getElementById("h").textContent=d.shift===0?"Сегодня":d.shift===1?"Завтра":d.name;
  document.getElementById("s").textContent=d.name.toLowerCase()+", "+d.date+(d.note?" · замена: "+d.note:"");}
+function hero(first){
+ const d=WEEK[cur],box=document.getElementById("hero");
+ if(!d.list.length){box.innerHTML="";return;}
+ const n=now();let l=null,live=false,label="";
+ if(d.shift===0){
+  l=d.list.find(x=>m(x[0])<=n&&n<m(x[1]));
+  if(l){live=true;label="Сейчас";}
+  else{l=d.list.find(x=>m(x[0])>n);label="Дальше";}
+ }else{l=d.list[0];label="Первый урок";}
+ if(!l){box.innerHTML="";return;}
+ const s=m(l[0]),e=m(l[1]);
+ const big=live?e-n:d.shift===0?s-n:null;
+ const cap=live?"мин до конца":"мин до начала";
+ const html='<div class="hero'+(live?" live":"")+'" style="--c:'+E(l[4]||"#8b5cf6")+'"><div class="hl">'+label+'</div><div class="hn">'+E(l[2])+'</div><div class="hm">'+l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"")+(l[5]?" · "+E(l[5]):"")+'</div>'
+  +(big!==null?'<div class="hc">'+big+'<small>'+cap+'</small></div>':"")
+  +(live?'<div class="hp"><i data-p="'+Math.round((n-s)/(e-s)*100)+'"></i></div>':"")+'</div>';
+ const key=l[0]+l[2]+live;
+ if(box.dataset.k===key&&box.firstChild){ // тот же урок: обновляем только цифры и полосу без перерисовки
+  const c=box.querySelector(".hc");if(c&&big!==null)c.firstChild.nodeValue=big;
+  const i=box.querySelector(".hp i");if(i)i.style.width=Math.round((n-s)/(e-s)*100)+"%";
+  return;}
+ box.dataset.k=key;box.innerHTML=html;
+ const i=box.querySelector(".hp i");if(i)setTimeout(()=>i.style.width=i.dataset.p+"%",80);
+}
 function draw(first){
- const d=WEEK[cur];head(d);
- document.getElementById("tabs").innerHTML=WEEK.map((w,i)=>'<div class="tab'+(i===cur?" on":"")+'" data-i="'+i+'">'+["Пн","Вт","Ср","Чт","Пт","Сб"][i]+'</div>').join("");
+ const d=WEEK[cur],n=now();head(d);
+ document.getElementById("tabs").innerHTML=WEEK.map((w,i)=>'<div class="tab'+(i===cur?" on":"")+'" data-i="'+i+'">'+SH[i]+'</div>').join("");
+ document.getElementById("hero").dataset.k="";hero();
  const box=document.getElementById("list");
  if(!d.list.length){box.innerHTML='<div class="empty">В этот день уроков нет</div>';return;}
  box.innerHTML=d.list.map((l,i)=>{
-  const s=m(l[0]),e=m(l[1]),live=d.shift===0&&s<=NOW&&NOW<e,past=d.shift===0&&e<=NOW;
+  const s=m(l[0]),e=m(l[1]),past=d.shift===0&&e<=n;
   const gap=i?s-m(d.list[i-1][1]):0;
-  let info=[l[0]+"–"+l[1]];if(l[3])info.push("кабинет "+E(l[3]));
-  let more=info.join(" · ");if(l[5])more+="<br>"+E(l[5]);if(l[6])more+="<br>замена";
-  if(live)more+="<br>идёт, ещё "+span(e-NOW)+'<div class="bar"><i data-p="'+Math.round((NOW-s)/(e-s)*100)+'"></i></div>';
-  else if(d.shift===0&&!past)more+="<br>начнётся через "+span(s-NOW);
-  return (gap>=40?'<div class="gap">окно '+span(gap)+'</div>':"")+'<div class="row'+(live?" live":"")+(past?" past":"")+'" data-i="'+i+'" style="--c:'+E(l[4]||"#8b5cf6")+';animation-delay:'+i*40+'ms"><div class="top"><span class="t">'+l[0]+'</span><span class="n">'+E(l[2])+'</span><span class="r">'+E(l[3])+'</span></div><div class="more">'+more+'</div></div>';
+  let more=l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"");
+  if(l[5])more+="<br>"+E(l[5]);if(l[6])more+="<br>замена";
+  if(d.shift===0&&!past&&s>n)more+="<br>начнётся через "+span(s-n);
+  return (gap>=40?'<div class="gap">окно '+span(gap)+'</div>':"")+'<div class="row'+(past?" past":"")+'" data-i="'+i+'" style="--c:'+E(l[4]||"#8b5cf6")+';animation-delay:'+(120+i*45)+'ms"><div class="top"><span class="t">'+l[0]+'</span><span class="n">'+E(l[2])+'</span><span class="r">'+E(l[3])+'</span></div><div class="more">'+more+'</div></div>';
  }).join("");
- if(first&&OPEN>=0&&d.list[OPEN])setTimeout(()=>toggle(box.children[[...box.children].findIndex(x=>x.dataset.i==OPEN)]),450);
+ if(first&&OPEN>=0&&d.list[OPEN])setTimeout(()=>toggle([...box.children].find(x=>x.dataset.i==OPEN)),700);
 }
 function toggle(row){if(!row||!row.classList.contains("row"))return;
  const was=row.classList.contains("open");
  document.querySelectorAll(".row.open").forEach(x=>x.classList.remove("open"));
- if(!was){row.classList.add("open");const i=row.querySelector(".bar i");if(i)setTimeout(()=>i.style.width=i.dataset.p+"%",60);}}
+ if(!was)row.classList.add("open");}
 document.addEventListener("click",e=>{
  const t=e.target.closest(".tab");
  if(t){const box=document.getElementById("list");cur=+t.dataset.i;box.classList.add("out");setTimeout(()=>{draw(false);box.classList.remove("out")},200);return;}
  const r=e.target.closest(".row");if(r)toggle(r);});
 draw(true);
-</script></body></html>`;
+setInterval(hero,15000);
+</script></body></html>`/*PAGE-END*/;
   const view = new WebView();
   await view.loadHTML(html);
   await view.present(true);
@@ -317,29 +355,64 @@ if (family.startsWith("accessory")) {
     if (live(first)) text(widget, `Ещё ${span(toMinutes(first[1]) - minute)}`, Font.regularSystemFont(11), MUTED);
     else if (second) text(widget, `Потом ${second[2]}`, Font.regularSystemFont(11), MUTED, 2);
   } else {
-    const limit = family === "medium" ? 3 : 7;
-    // список начинается с ближайшего урока, но не оставляет пустоту внизу
-    const first = upcoming.length ? day.list.indexOf(upcoming[0]) : 0;
-    const from = Math.max(0, Math.min(day.list.length - limit, first));
-    day.list.slice(from, from + limit).forEach((lesson, offset) => {
+    // главный блок: идущий урок, иначе ближайший, у другого дня первый
+    const heroLesson = day.shift === 0 ? day.list.find(live) || day.list.find((l) => toMinutes(l[0]) > minute) : day.list[0];
+    if (heroLesson) {
+      const heroIndex = day.list.indexOf(heroLesson);
+      const [hs, he, hn, hr, hc, ht, hx] = heroLesson;
+      const isLive = live(heroLesson);
+      const box = widget.addStack();
+      box.centerAlignContent();
+      box.url = link(`day=${day.index}&lesson=${heroIndex}`);
+      text(box, "▌", Font.boldSystemFont(46), new Color(hc));
+      box.addSpacer(8);
+      const col = box.addStack();
+      col.layoutVertically();
+      text(col, isLive ? "СЕЙЧАС" : day.shift === 0 ? "ДАЛЬШЕ" : "ПЕРВЫЙ УРОК", Font.mediumSystemFont(10), MUTED);
+      text(col, hn, Font.boldSystemFont(family === "medium" ? 21 : 25), INK);
+      text(col, [`${hs}–${he}`, hr ? `каб. ${hr}` : "", family === "large" ? ht : "", hx ? "замена" : ""].filter(Boolean).join(" · "), Font.regularSystemFont(12), MUTED);
+      box.addSpacer();
+      const left = isLive ? span(toMinutes(he) - minute) : day.shift === 0 ? `через ${span(toMinutes(hs) - minute)}` : "";
+      if (left) text(box, left, Font.boldSystemFont(16), INK);
+      if (isLive) {
+        // полоса прогресса урока нарисована картинкой
+        try {
+          const ctx = new DrawContext();
+          ctx.size = new Size(600, 8);
+          ctx.opaque = false;
+          ctx.respectScreenScale = true;
+          ctx.setFillColor(new Color("#2a2a2c"));
+          ctx.fillRect(new Rect(0, 0, 600, 8));
+          ctx.setFillColor(new Color(hc));
+          ctx.fillRect(new Rect(0, 0, Math.round(600 * Math.min(1, Math.max(0, (minute - toMinutes(hs)) / (toMinutes(he) - toMinutes(hs))))), 8));
+          widget.addSpacer(8);
+          const bar = widget.addImage(ctx.getImage());
+          bar.imageSize = new Size(300, 4);
+        } catch (e) {}
+      }
+      widget.addSpacer(12);
+    }
+    const limit = family === "medium" ? 1 : 5;
+    const rest = day.list
+      .map((lesson, index) => ({ lesson, index }))
+      .filter((x) => x.lesson !== heroLesson && !(day.shift === 0 && toMinutes(x.lesson[1]) <= minute));
+    rest.slice(0, limit).forEach(({ lesson, index }) => {
       const [start, end, name, room, color, teacher, changed] = lesson;
-      const index = from + offset;
-      const past = day.shift === 0 && toMinutes(end) <= minute;
       const row = widget.addStack();
       row.centerAlignContent();
       row.url = link(`day=${day.index}&lesson=${index}`);
-      text(row, "▌", Font.boldSystemFont(family === "medium" ? 22 : 26), past ? new Color("#3a3a3c") : new Color(color));
+      text(row, "▌", Font.boldSystemFont(family === "medium" ? 20 : 24), new Color(color));
       row.addSpacer(6);
       const time = row.addStack();
       time.layoutVertically();
       time.size = new Size(40, 0);
-      text(time, start, Font.semiboldMonospacedSystemFont(12), past ? MUTED : INK);
+      text(time, start, Font.semiboldMonospacedSystemFont(12), INK);
       text(time, end, Font.regularMonospacedSystemFont(10), MUTED);
       row.addSpacer(8);
-      text(row, name, live(lesson) ? Font.boldSystemFont(16) : Font.regularSystemFont(15), past ? MUTED : INK);
+      text(row, name, Font.regularSystemFont(15), INK);
       row.addSpacer();
-      const tail = live(lesson) ? `ещё ${span(toMinutes(end) - minute)}` : [room, family === "large" ? teacher : "", changed ? "замена" : ""].filter(Boolean).join(" · ");
-      if (tail) text(row, tail, Font.regularSystemFont(12), live(lesson) ? INK : MUTED);
+      const tail = [room, family === "large" ? teacher : "", changed ? "замена" : ""].filter(Boolean).join(" · ");
+      if (tail) text(row, tail, Font.regularSystemFont(12), MUTED);
       widget.addSpacer(family === "medium" ? 4 : 6);
     });
     widget.addSpacer();
