@@ -170,6 +170,11 @@ public class ScheduleWidget extends AppWidgetProvider {
                 if (!l.optString(5).isEmpty()) meta += " · " + l.optString(5);
                 if (l.optBoolean(6, false)) meta += " · замена";
                 views.setTextViewText(R.id.hero_meta, meta);
+                Calendar heroDate = (Calendar) now.clone();
+                heroDate.add(Calendar.DAY_OF_YEAR, pick.shift);
+                String heroHw = Schedule.homework(data, heroDate, l.optString(0));
+                views.setViewVisibility(R.id.hero_hw, heroHw.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+                views.setTextViewText(R.id.hero_hw, "ДЗ: " + heroHw);
                 views.setTextViewText(R.id.hero_time, heroLive ? span(e0 - minute) : pick.shift == 0 ? "через " + span(s0 - minute) : "");
                 views.setTextColor(R.id.hbar, color);
                 views.setTextColor(R.id.hbar2, heroLive ? (color & 0x00FFFFFF) | 0x40000000 : color);
@@ -222,6 +227,10 @@ public class ScheduleWidget extends AppWidgetProvider {
                 more.append("\nКабинет: ").append(lesson.optString(3).isEmpty() ? "не указан" : lesson.optString(3));
                 more.append("\nУчитель: ").append(teacher.isEmpty() ? "не указан" : teacher);
                 if (lesson.optBoolean(6, false)) more.append("\nЭто замена");
+                Calendar lessonDate = (Calendar) now.clone();
+                lessonDate.add(Calendar.DAY_OF_YEAR, pick.shift);
+                String homework = Schedule.homework(data, lessonDate, lesson.optString(0));
+                if (!homework.isEmpty()) more.append("\nЗадано: ").append(homework);
                 if (!when.isEmpty()) more.append("\n").append(when.substring(0, 1).toUpperCase()).append(when.substring(1));
                 else if (past) more.append("\nУрок закончился");
                 JSONArray following = i + 1 < total ? pick.lessons.optJSONArray(i + 1) : null;

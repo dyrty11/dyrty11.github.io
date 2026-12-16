@@ -214,6 +214,17 @@
                     android:singleLine="true"
                     android:textColor="@color/w_muted"
                     android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/hero_hw"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/w_ink"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <TextView
@@ -364,6 +375,8 @@
                     android:layout_marginLeft="22dp"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="9"
                     android:textColor="@color/w_muted"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -469,6 +482,8 @@
                     android:layout_marginLeft="22dp"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="9"
                     android:textColor="@color/w_muted"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -574,6 +589,8 @@
                     android:layout_marginLeft="22dp"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="9"
                     android:textColor="@color/w_muted"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -679,6 +696,8 @@
                     android:layout_marginLeft="22dp"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="9"
                     android:textColor="@color/w_muted"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -784,6 +803,8 @@
                     android:layout_marginLeft="22dp"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="9"
                     android:textColor="@color/w_muted"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -889,6 +910,8 @@
                     android:layout_marginLeft="22dp"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="9"
                     android:textColor="@color/w_muted"
                     android:textSize="13sp" />
             </LinearLayout>

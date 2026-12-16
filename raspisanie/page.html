@@ -15,6 +15,7 @@ h1{font-size:34px;margin:6px 4px 2px;letter-spacing:-.8px;font-weight:700}
 .live .dot{animation:pulse 1.8s ease-in-out infinite}
 .hn{font-size:30px;font-weight:700;margin:10px 0 4px;letter-spacing:-.6px;padding-right:90px}
 .hm{color:#aeaeb2;font-size:14px}
+.hw{color:#fff;margin-top:8px;line-height:1.5}
 .hc{position:absolute;right:20px;top:18px;text-align:right;font-size:34px;font-weight:700;letter-spacing:-1.5px;line-height:1}
 .hc small{display:block;font-size:12px;font-weight:400;color:#8e8e93;letter-spacing:0;margin-top:5px}
 .hp{height:6px;background:#2c2c2e;border-radius:3px;margin-top:18px;overflow:hidden}
@@ -31,7 +32,7 @@ h1{font-size:34px;margin:6px 4px 2px;letter-spacing:-.8px;font-weight:700}
 .cur{display:none}
 .r{color:#8e8e93;font-size:14px}
 .more{max-height:0;overflow:hidden;opacity:0;transition:max-height .5s cubic-bezier(.2,.8,.2,1),opacity .35s,margin .35s;margin:0 0 0 22px;color:#c7c7cc;font-size:14px;line-height:1.65}
-.open .more{max-height:140px;opacity:1;margin-top:10px}
+.open .more{max-height:260px;opacity:1;margin-top:10px}
 .gap{color:#636366;font-size:12px;padding:4px 0 10px 20px}
 .empty{color:#8e8e93;padding:24px 4px}
 @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -66,7 +67,7 @@ function hero(first){
  const s=m(l[0]),e=m(l[1]);
  const big=live?e-n:d.shift===0?s-n:null;
  const cap=live?"мин до конца":"мин до начала";
- const html='<div class="hero'+(live?" live":"")+'" style="--c:'+E(l[4]||"#8b5cf6")+'"><div class="hl"><span class="dot"></span>'+label+'</div><div class="hn">'+E(l[2])+'</div><div class="hm">'+l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"")+(l[5]?" · "+E(l[5]):"")+'</div>'
+ const html='<div class="hero'+(live?" live":"")+'" style="--c:'+E(l[4]||"#8b5cf6")+'"><div class="hl"><span class="dot"></span>'+label+'</div><div class="hn">'+E(l[2])+'</div><div class="hm">'+l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"")+(l[5]?" · "+E(l[5]):"")+'</div>'+(l[7]?'<div class="hm hw">ДЗ: '+E(l[7])+'</div>':"")
   +(big!==null?'<div class="hc">'+big+'<small>'+cap+'</small></div>':"")
   +(live?'<div class="hp"><i data-p="'+Math.round((n-s)/(e-s)*100)+'"></i></div>':"")+'</div>';
  const key=l[0]+l[2]+live;
@@ -86,8 +87,9 @@ function draw(first){
  box.innerHTML=d.list.map((l,i)=>{
   const s=m(l[0]),e=m(l[1]),past=d.shift===0&&e<=n;
   const gap=i?s-m(d.list[i-1][1]):0;
-  let more=l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"");
-  if(l[5])more+="<br>"+E(l[5]);if(l[6])more+="<br>замена";
+  let more="Урок "+(i+1)+" из "+d.list.length+" · "+(e-s)+" мин<br>"+l[0]+"–"+l[1]+(l[3]?" · кабинет "+E(l[3]):"");
+  if(l[5])more+="<br>Учитель: "+E(l[5]);if(l[6])more+="<br>замена";
+  if(l[7])more+="<br>Задано: "+E(l[7]);
   if(d.shift===0&&!past&&s>n)more+="<br>начнётся через "+span(s-n);
   return (gap>=40?'<div class="gap">окно '+span(gap)+'</div>':"")+'<div class="row'+(past?" past":"")+(l===H?" cur":"")+'" data-i="'+i+'" style="--c:'+E(l[4]||"#8b5cf6")+';animation-delay:'+(120+i*45)+'ms"><div class="top"><span class="dot"></span><span class="t">'+l[0]+'</span><span class="n">'+E(l[2])+'</span><span class="r">'+E(l[3])+'</span></div><div class="more">'+more+'</div></div>';
  }).join("");

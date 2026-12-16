@@ -56,6 +56,13 @@ final class Schedule {
         return data.optString("n" + day, "");
     }
 
+    /** Домашнее задание на урок: дата и время начала, либо пустая строка. */
+    static String homework(JSONObject data, Calendar date, String start) {
+        JSONObject hw = data.optJSONObject("hw");
+        JSONObject one = hw == null ? null : hw.optJSONObject(dateKey(date));
+        return one == null ? "" : one.optString(start, "");
+    }
+
     static boolean changed(JSONObject data, int day) {
         return data.optBoolean("c" + day, false);
     }
@@ -107,6 +114,26 @@ final class Schedule {
                     dates++;
                 }
                 if (dates > 0) clean.put("over", safeOver);
+            }
+            JSONObject hw = data.optJSONObject("hw");
+            if (hw != null) {
+                JSONObject safeHw = new JSONObject();
+                java.util.Iterator<String> days = hw.keys();
+                int dates = 0;
+                while (days.hasNext() && dates < 40) {
+                    String key = days.next();
+                    JSONObject one = hw.optJSONObject(key);
+                    if (one == null || !key.matches("\\d{4}-\\d{2}-\\d{2}")) continue;
+                    JSONObject item = new JSONObject();
+                    java.util.Iterator<String> starts = one.keys();
+                    while (starts.hasNext()) {
+                        String start = starts.next();
+                        if (start.matches("\\d{2}:\\d{2}")) item.put(start, cut(one.optString(start, ""), 300));
+                    }
+                    safeHw.put(key, item);
+                    dates++;
+                }
+                if (dates > 0) clean.put("hw", safeHw);
             }
             if (count == 0 && !clean.has("over")) return -1;
             prefs(context).edit().putString("data", clean.toString()).apply();
