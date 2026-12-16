@@ -34,16 +34,13 @@ h1{font-size:34px;margin:6px 4px 2px;letter-spacing:-.8px;font-weight:700}
 .open .more{max-height:140px;opacity:1;margin-top:10px}
 .gap{color:#636366;font-size:12px;padding:4px 0 10px 20px}
 .empty{color:#8e8e93;padding:24px 4px}
-.set{display:block;margin-top:26px;color:#636366;font-size:13px;text-align:center;text-decoration:none}
 @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.35}}
 </style></head><body>
 <h1 id="h"></h1><div class="sub" id="s"></div><div class="tabs" id="tabs"></div><div id="hero"></div><div id="list"></div>
-<a class="set" href="raspisanie://settings">Настройки и ссылка из бота</a>
 <script>
 const WEEK=__WEEK__,NOW0=__NOW__,START=__START__,OPEN=__OPEN__,T0=Date.now();
-if(!/Android/.test(navigator.userAgent))document.querySelector(".set").remove();
 const SH=["Пн","Вт","Ср","Чт","Пт","Сб"];
 const m=t=>+t.slice(0,2)*60+ +t.slice(3);
 const E=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
