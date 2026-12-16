@@ -29,7 +29,7 @@ public class ScheduleWidget extends AppWidgetProvider {
     private static final int[] ROOM = {R.id.r0, R.id.r1, R.id.r2, R.id.r3, R.id.r4, R.id.r5};
     private static final int[] DOT2 = {R.id.e0, R.id.e1, R.id.e2, R.id.e3, R.id.e4, R.id.e5};
     private static final int[] NAME2 = {R.id.m0, R.id.m1, R.id.m2, R.id.m3, R.id.m4, R.id.m5};
-    private static final int[] MORE = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5};
+    private static final int[] MORE = {R.id.x0, R.id.x1, R.id.x2, R.id.x3, R.id.x4, R.id.x5};
     private static final int[] CHIPS = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5};
 
     @Override

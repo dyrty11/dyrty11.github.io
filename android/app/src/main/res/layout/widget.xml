@@ -358,7 +358,7 @@
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/d0"
+                    android:id="@+id/x0"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="22dp"
@@ -463,7 +463,7 @@
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/d1"
+                    android:id="@+id/x1"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="22dp"
@@ -568,7 +568,7 @@
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/d2"
+                    android:id="@+id/x2"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="22dp"
@@ -673,7 +673,7 @@
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/d3"
+                    android:id="@+id/x3"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="22dp"
@@ -778,7 +778,7 @@
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/d4"
+                    android:id="@+id/x4"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="22dp"
@@ -883,7 +883,7 @@
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/d5"
+                    android:id="@+id/x5"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="22dp"
