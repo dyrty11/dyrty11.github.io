@@ -1,0 +1,2 @@
+Lenis 1.3.31, MIT, (c) darkroom.engineering, https://github.com/darkroomengineering/lenis
+Motion 15.0.3 (сборка motion/mini + inView, scroll, stagger, spring), MIT, (c) Matt Perry, https://github.com/motiondivision/motion
