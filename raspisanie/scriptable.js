@@ -11,7 +11,7 @@ let OVER = __OVER__;
 let HW = {};
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 18;
+const VERSION = 19;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -31,9 +31,29 @@ const BG = new Color("#000000");
 const LIT = new Color("#ffffff");
 // Мягкие скруглённые плашки сплошного цвета. Если на телефоне плашки закрашиваются белым, в параметре виджета напишите «плоский»: останется один текст.
 const FLAT = PARAMS.some((p) => p.startsWith("плоск") || p === "flat");
+// Плашка это тёмная картинка, а не backgroundColor: iOS красит заливку стека в сплошной белый
+// (режим «Тонированные», смена размера виджета), и белый текст пропадает. Картинку iOS только
+// обесцвечивает, тёмный цвет остаётся тёмным. Углы скругляет cornerRadius.
+const plates = {};
+function plate(hex) {
+  if (!plates[hex]) {
+    const ctx = new DrawContext();
+    ctx.size = new Size(16, 16);
+    ctx.opaque = true;
+    ctx.respectScreenScale = false;
+    ctx.setFillColor(new Color(hex));
+    ctx.fillRect(new Rect(0, 0, 16, 16));
+    plates[hex] = ctx.getImage();
+  }
+  return plates[hex];
+}
 function fill(stack, hex, radius, pad) {
   if (!FLAT) {
-    stack.backgroundColor = new Color(hex, 0.94);
+    try {
+      stack.backgroundImage = plate(hex);
+    } catch (e) {
+      stack.backgroundColor = new Color(hex);
+    }
     stack.cornerRadius = radius;
     if (pad) stack.setPadding(...pad);
   }
