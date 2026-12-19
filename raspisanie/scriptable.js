@@ -11,7 +11,7 @@ let OVER = __OVER__;
 let HW = {};
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 19;
+const VERSION = 20;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -29,31 +29,17 @@ const INK = new Color("#ffffff");
 const MUTED = new Color("#8e8e93");
 const BG = new Color("#000000");
 const LIT = new Color("#ffffff");
-// Мягкие скруглённые плашки сплошного цвета. Если на телефоне плашки закрашиваются белым, в параметре виджета напишите «плоский»: останется один текст.
+// Мягкие скруглённые плашки. Если на телефоне они всё равно закрашиваются белым, в параметре виджета напишите «плоский»: останется один текст.
 const FLAT = PARAMS.some((p) => p.startsWith("плоск") || p === "flat");
-// Плашка это тёмная картинка, а не backgroundColor: iOS красит заливку стека в сплошной белый
-// (режим «Тонированные», смена размера виджета), и белый текст пропадает. Картинку iOS только
-// обесцвечивает, тёмный цвет остаётся тёмным. Углы скругляет cornerRadius.
-const plates = {};
-function plate(hex) {
-  if (!plates[hex]) {
-    const ctx = new DrawContext();
-    ctx.size = new Size(16, 16);
-    ctx.opaque = true;
-    ctx.respectScreenScale = false;
-    ctx.setFillColor(new Color(hex));
-    ctx.fillRect(new Rect(0, 0, 16, 16));
-    plates[hex] = ctx.getImage();
-  }
-  return plates[hex];
-}
+// Плашки полупрозрачные: белый или синий с малой непрозрачностью поверх чёрного. Обычный вид тот же
+// (белый 11% на чёрном это #1c1c1e). iOS в режимах «Тонированные» и «Прозрачные» красит любую
+// сплошную заливку, в том числе картинку, в белый и белый текст пропадает; полупрозрачная заливка
+// остаётся лёгкой подложкой. Сплошной цвет и backgroundImage для плашек не возвращать.
+const PLATES = { "#1c1c1e": ["#ffffff", 0.11], "#141416": ["#ffffff", 0.08], "#2d6ee6": ["#2d6ee6", 0.6] };
 function fill(stack, hex, radius, pad) {
   if (!FLAT) {
-    try {
-      stack.backgroundImage = plate(hex);
-    } catch (e) {
-      stack.backgroundColor = new Color(hex);
-    }
+    const [color, alpha] = PLATES[hex] || ["#ffffff", 0.1];
+    stack.backgroundColor = new Color(color, alpha);
     stack.cornerRadius = radius;
     if (pad) stack.setPadding(...pad);
   }
@@ -430,7 +416,7 @@ if (family.startsWith("accessory")) {
           ctx.size = new Size(600, 12);
           ctx.opaque = false;
           ctx.respectScreenScale = true;
-          ctx.setFillColor(new Color("#2c2c2e"));
+          ctx.setFillColor(new Color("#ffffff", 0.16));
           ctx.fillRect(new Rect(0, 0, 600, 12));
           ctx.setFillColor(new Color(hc));
           ctx.fillRect(new Rect(0, 0, Math.round(600 * Math.min(1, Math.max(0, (minute - toMinutes(hs)) / (toMinutes(he) - toMinutes(hs))))), 12));
