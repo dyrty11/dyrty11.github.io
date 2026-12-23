@@ -11,7 +11,7 @@ let OVER = __OVER__;
 let HW = {};
 
 // Версия кода виджета. Сайт сообщает, если вышла новая (файл raspisanie/version.json).
-const VERSION = 20;
+const VERSION = 21;
 const SITE = "https://dyrty11.github.io/raspisanie.html";
 const ACCENT = new Color("#2d6ee6");
 
@@ -176,6 +176,24 @@ const widget = new ListWidget();
 const title = !day ? "Расписание" : day.shift === 0 ? "Сегодня" : day.shift === 1 ? "Завтра" : DAYS[day.index];
 const live = (l) => day.shift === 0 && toMinutes(l[0]) <= minute && minute < toMinutes(l[1]);
 const upcoming = day ? day.list.filter((l) => day.shift > 0 || toMinutes(l[1]) > minute) : [];
+
+// Обратный отсчёт рисует сама система и тикает без обновления виджета: «ещё 12:34», «через 5:00».
+// Если у Scriptable нет таймера, остаётся обычный текст с минутами.
+const atMinute = (m) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, m);
+function countdown(stack, prefix, minuteAt, fallback, font, color) {
+  const row = stack.addStack();
+  row.centerAlignContent();
+  try {
+    text(row, prefix + " ", font, color);
+    const d = row.addDate(atMinute(minuteAt));
+    d.applyTimerStyle();
+    d.font = font;
+    d.textColor = color;
+    d.lineLimit = 1;
+  } catch (e) {
+    text(row, fallback, font, color);
+  }
+}
 
 const span = (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ""}`);
 const lessonWord = (n) => (n % 10 === 1 && n % 100 !== 11 ? "урок" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "урока" : "уроков");
@@ -383,7 +401,7 @@ if (family.startsWith("accessory")) {
     widget.addSpacer(4);
     text(widget, `${live(first) ? "до " + first[1] : "в " + first[0]}${first[3] ? " · каб. " + first[3] : ""}`, Font.mediumSystemFont(12), live(first) ? INK : MUTED);
     widget.addSpacer();
-    if (live(first)) text(widget, `Ещё ${span(toMinutes(first[1]) - minute)}`, Font.regularSystemFont(11), MUTED);
+    if (live(first)) countdown(widget, "ещё", toMinutes(first[1]), `ещё ${span(toMinutes(first[1]) - minute)}`, Font.regularSystemFont(11), MUTED);
     else if (second) text(widget, `Потом ${second[2]}`, Font.regularSystemFont(11), MUTED, 2);
   } else {
     // главный блок: идущий урок, иначе ближайший, у другого дня первый
@@ -407,8 +425,8 @@ if (family.startsWith("accessory")) {
       const heroHw = homework(day.date, hs);
       if (heroHw) text(col, `ДЗ: ${heroHw}`, Font.mediumSystemFont(12), INK, family === "large" ? 3 : 2);
       box.addSpacer();
-      const left = isLive ? span(toMinutes(he) - minute) : day.shift === 0 ? `через ${span(toMinutes(hs) - minute)}` : "";
-      if (left) text(box, left, Font.boldSystemFont(16), INK);
+      if (isLive) countdown(box, "ещё", toMinutes(he), `ещё ${span(toMinutes(he) - minute)}`, Font.boldSystemFont(16), INK);
+      else if (day.shift === 0) countdown(box, "через", toMinutes(hs), `через ${span(toMinutes(hs) - minute)}`, Font.boldSystemFont(16), INK);
       if (isLive) {
         // полоса прогресса урока нарисована картинкой с закруглёнными краями
         try {
@@ -428,10 +446,12 @@ if (family.startsWith("accessory")) {
       }
       widget.addSpacer(10);
     }
-    const limit = family === "medium" ? 1 : 5;
+    let limit = family === "medium" ? 1 : 5;
     const rest = day.list
       .map((lesson, index) => ({ lesson, index }))
       .filter((x) => x.lesson !== heroLesson && !(day.shift === 0 && toMinutes(x.lesson[1]) <= minute));
+    if (rest.length > limit && limit > 1) limit -= 1;
+    const hidden = rest.length - limit;
     rest.slice(0, limit).forEach(({ lesson, index }) => {
       const [start, end, name, room, color, teacher, changed] = lesson;
       const row = fill(widget.addStack(), "#141416", 16, [7, 12, 7, 12]);
@@ -451,6 +471,11 @@ if (family.startsWith("accessory")) {
       if (tail) text(row, tail, Font.regularSystemFont(12), MUTED);
       widget.addSpacer(6);
     });
+    if (hidden > 0) {
+      // не поместилось: говорим об этом, касание открывает полный список в приложении
+      const more = text(widget, `ещё ${hidden} ${lessonWord(hidden)}`, Font.mediumSystemFont(12), MUTED);
+      more.url = link(`day=${day.index}`);
+    }
     widget.addSpacer();
   }
 }
@@ -460,7 +485,7 @@ const edges = day && day.shift === 0 ? day.list.flatMap((l) => [toMinutes(l[0]),
 const nextEdge = edges.length ? Math.min(...edges) : 24 * 60 + 1;
 const plannedRefresh = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, nextEdge);
 // с ссылкой из бота просим систему обновить виджет через 10 минут; чаще iOS не даёт, момент выбирает она сама
-const soonest = new Date(Date.now() + 10 * 60e3);
+const soonest = new Date(Date.now() + (edges.length ? 5 : 10) * 60e3);
 widget.refreshAfterDate = SYNC && soonest < plannedRefresh ? soonest : plannedRefresh;
 
 if (config.runsInApp) await showPage();
