@@ -269,74 +269,31 @@ html.lenis, html.lenis body { height: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
-/* === Liquid Glass ===
-   Стекло на чистом CSS: размытие фона, светлая кромка-блик сверху, мягкая тень, цветное окрашивание кнопок.
-   Работает без скриптов (CSP это запрещает). Если браузер не умеет backdrop-filter, остаются прежние сплошные плашки. */
-:root {
-    --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.045) 60%, rgba(255, 255, 255, 0.08));
-    --glass-fill-hi: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08) 60%, rgba(255, 255, 255, 0.14));
-    --glass-blur: blur(22px) saturate(175%);
-    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 22px 34px -22px rgba(255, 255, 255, 0.22);
-    --glass-drop: 0 14px 34px -14px rgba(0, 0, 0, 0.65);
-    --glass-blue: linear-gradient(145deg, rgba(70, 135, 255, 0.82), rgba(35, 90, 215, 0.62));
-    --glass-orange: linear-gradient(145deg, rgba(255, 190, 110, 0.92), rgba(255, 150, 50, 0.72));
+/* === Доработка оформления (23.12.2026) ===
+   Без стекла: плотнее шапка экрана, на главной первая карточка крупная, карточки ровнее, теги не сеткой. */
+.hero.stage { min-height: clamp(480px, 74svh, 700px); }
+.hero-copy { padding-bottom: var(--space-lg); }
+
+.project-card { background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper-2) 100%, #fff 3%), var(--color-paper-2)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+:root[data-theme="light"] .project-card { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.project-card:hover { background: var(--color-paper-3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 18px 40px -22px rgba(0, 0, 0, 0.8); }
+.project-thumb { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07); object-position: top center; }
+.project-card .project-tags, .project-card .project-tags:has(.tag:nth-child(3)), .project-card .project-tags:has(.tag:nth-child(4)) { display: flex !important; flex-wrap: wrap; gap: 6px; }
+.project-card .project-tags .tag { min-height: 26px; padding: 3px 11px; font-size: 0.78rem; border-radius: 999px; justify-content: flex-start; }
+.project-card .project-tags .tag svg { display: none; }
+.project-card .card-links { display: flex; gap: var(--space-md); align-items: center; margin-top: auto; }
+.version-badge { vertical-align: middle; }
+
+/* Главная: первая карточка во всю ширину, картинка слева */
+@media (min-width: 900px) {
+    #projects .projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #projects .projects-grid .project-card:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--space-xl); align-content: center; padding: var(--space-xl); }
+    #projects .projects-grid .project-card:first-child .project-thumb { grid-column: 1; grid-row: 1 / span 6; align-self: center; aspect-ratio: 8 / 5; }
+    #projects .projects-grid .project-card:first-child > :not(.project-thumb):not(.project-icon) { grid-column: 2; align-self: start; }
+    #projects .projects-grid .project-card:first-child h3 { font-size: clamp(2rem, 3.4vw, 3rem); margin-top: auto; }
+    #projects .projects-grid .project-card:first-child p { flex-grow: 0; max-width: 40ch; font-size: 1.0625rem; margin-top: var(--space-md); }
+    #projects .projects-grid .project-card:first-child .project-tags { margin-top: var(--space-md); }
+    #projects .projects-grid .project-card:first-child .card-links { margin-top: var(--space-md); }
+    #projects .projects-grid .project-card:first-child .action-btn { margin-top: var(--space-lg); margin-bottom: auto; align-self: start; padding-inline: var(--space-xl); }
 }
-:root[data-theme="light"] {
-    --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46) 60%, rgba(255, 255, 255, 0.64));
-    --glass-fill-hi: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.68) 60%, rgba(255, 255, 255, 0.85));
-    --glass-blur: blur(22px) saturate(170%);
-    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.06);
-    --glass-drop: 0 14px 30px -16px rgba(40, 60, 100, 0.4);
-}
-
-/* Подсветка за стеклом: стеклу нужно что преломлять */
-body { background: transparent; }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-        radial-gradient(46vmax 46vmax at 10% 6%, rgba(45, 110, 230, 0.34), transparent 70%),
-        radial-gradient(38vmax 38vmax at 92% 28%, rgba(255, 166, 75, 0.17), transparent 70%),
-        radial-gradient(46vmax 46vmax at 28% 100%, rgba(150, 85, 235, 0.24), transparent 70%); }
-:root[data-theme="light"] body::before {
-    background:
-        radial-gradient(46vmax 46vmax at 10% 6%, rgba(45, 110, 230, 0.2), transparent 70%),
-        radial-gradient(38vmax 38vmax at 92% 28%, rgba(255, 166, 75, 0.22), transparent 70%),
-        radial-gradient(46vmax 46vmax at 28% 100%, rgba(150, 85, 235, 0.14), transparent 70%); }
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .project-card, .well, .support-card, .cookie-banner, .mobile-nav, .demo,
-    .btn:not(.btn-primary):not(.btn-boosty), .badge, .hero.stage .badge, .stack-list li.tag, .project-card .project-tags .tag,
-    .theme-switch, .mobile-menu-btn, body > header:not(.bar) .desktop-nav {
-        background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-        border: 0; box-shadow: var(--glass-edge), var(--glass-drop);
-    }
-    .btn-primary, .submit-btn, .project-card .action-btn, .cookie-banner button {
-        background: var(--glass-blue); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-        box-shadow: var(--glass-edge), 0 12px 28px -12px rgba(45, 110, 230, 0.85); color: #fff;
-    }
-    .btn-boosty, .boosty-btn {
-        background: var(--glass-orange); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-        box-shadow: var(--glass-edge), 0 12px 28px -12px rgba(255, 150, 50, 0.8);
-    }
-    .btn:not(.btn-primary):not(.btn-boosty):hover { background: var(--glass-fill-hi); }
-    .btn-primary:hover, .submit-btn:hover:not(:disabled), .project-card .action-btn:hover { background: linear-gradient(145deg, rgba(95, 155, 255, 0.92), rgba(45, 105, 230, 0.72)); }
-    .btn-boosty:hover, .boosty-btn:hover { background: linear-gradient(145deg, rgba(255, 205, 135, 0.96), rgba(255, 165, 70, 0.8)); }
-    .project-card:hover { background: var(--glass-fill-hi); }
-    .project-card, .well, .support-card, .demo { overflow: hidden; }
-
-    /* Шапка: меню-капсула из стекла, активная вкладка светлее */
-    body > header:not(.bar)::before { content: ""; position: absolute; inset: 0 0 -12px; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--color-paper) 55%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
-    body > header:not(.bar) .desktop-nav { padding: 4px; border-radius: 999px; }
-    body > header:not(.bar) .desktop-nav a { background: transparent; }
-    body > header:not(.bar) .desktop-nav a:hover { background: rgba(255, 255, 255, 0.1); }
-    body > header:not(.bar) .desktop-nav a.active { background: var(--glass-fill-hi); box-shadow: var(--glass-edge); }
-    :root[data-theme="light"] body > header:not(.bar) .desktop-nav a:hover { background: rgba(0, 0, 0, 0.05); }
-
-    input[type="text"], input[type="email"], input[type="search"], input[type="url"], textarea, select {
-        background: rgba(255, 255, 255, 0.06); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-        border: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-    }
-    :root[data-theme="light"] input[type="text"], :root[data-theme="light"] input[type="email"], :root[data-theme="light"] input[type="search"],
-    :root[data-theme="light"] input[type="url"], :root[data-theme="light"] textarea, :root[data-theme="light"] select { background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
-}
-.btn:active, .action-btn:active { transform: scale(0.97); }
-@media (prefers-reduced-transparency: reduce) { body::before { opacity: 0.5; } }
+.project-card h2 { font-size: clamp(1.5rem, 2.1vw, 1.85rem); overflow-wrap: anywhere; hyphens: auto; }
