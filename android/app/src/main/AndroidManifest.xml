@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- точные будильники нужны, чтобы виджет менял урок ровно в минуту конца; на Android 13+ USE_EXACT_ALARM выдаётся без вопросов -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- установка обновлений из самого приложения; разрешение на «установку неизвестных приложений» пользователь даёт один раз -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <application
         android:name=".App"
@@ -48,6 +51,8 @@
             android:name=".UpdateJob"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver android:name=".InstallReceiver" android:exported="false" />
 
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

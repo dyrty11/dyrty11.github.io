@@ -30,6 +30,48 @@ public class MainActivity extends Activity {
     private static final int TITLE = Color.parseColor("#7AA6F2");
     private LinearLayout content;
     private int newer;
+    static final String EXTRA_INSTALL = "install";
+    /** Приложение на экране: тогда окно подтверждения установки открывается сразу, а не уведомлением. */
+    static volatile boolean visible;
+    private boolean wantInstall;
+    private boolean installing;
+    private String updateText = "";
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        visible = true;
+    }
+
+    @Override
+    protected void onPause() {
+        visible = false;
+        super.onPause();
+    }
+
+    /** Скачать обновление и поставить его, не выходя из приложения. */
+    private void startInstall() {
+        if (installing) return;
+        if (!Installer.allowed(this)) {
+            Toast.makeText(this, "Разрешите установку из этого приложения, вернитесь и нажмите кнопку ещё раз.", Toast.LENGTH_LONG).show();
+            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        installing = true;
+        updateText = "Скачиваю… 0%";
+        render();
+        new Thread(() -> {
+            String error = Installer.downloadAndInstall(this, null, p -> runOnUiThread(() -> {
+                updateText = "Скачиваю… " + p + "%";
+                render();
+            }));
+            runOnUiThread(() -> {
+                installing = false;
+                updateText = error == null ? "Файл скачан. Система ставит обновление, приложение перезапустится само." : error;
+                render();
+            });
+        }).start();
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -54,6 +96,10 @@ public class MainActivity extends Activity {
     private void start() {
         handle(getIntent());
         render();
+        if (wantInstall) {
+            wantInstall = false;
+            startInstall();
+        }
         // сбой фоновой проверки обновлений не должен мешать открытию приложения
         try {
             startUpdateChecks();
@@ -123,10 +169,18 @@ public class MainActivity extends Activity {
         setIntent(intent);
         handle(intent);
         render();
+        if (wantInstall) {
+            wantInstall = false;
+            startInstall();
+        }
     }
 
     /** Ссылка «Открыть в приложении» со страницы: raspisanie://import?d=... */
     private void handle(Intent intent) {
+        if (intent != null && intent.getBooleanExtra(EXTRA_INSTALL, false)) {
+            intent.removeExtra(EXTRA_INSTALL);
+            wantInstall = true;
+        }
         Uri uri = intent == null ? null : intent.getData();
         if (uri == null || !"raspisanie".equals(uri.getScheme())) return;
         String encoded = uri.getQueryParameter("d");
@@ -201,7 +255,9 @@ public class MainActivity extends Activity {
         text("Расписание", 30, INK, true);
         if (newer > 0) {
             text("Вышла новая версия 1." + newer, 15, TITLE, true).setPadding(0, dp(14), 0, 0);
-            button("Скачать обновление", true, v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Updater.APK))));
+            if (!updateText.isEmpty()) text(updateText, 13, MUTED, false).setPadding(0, dp(6), 0, 0);
+            if (!installing) button("Установить обновление", true, v -> startInstall());
+            if (!installing && !updateText.isEmpty()) button("Скачать файл вручную", false, v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Updater.APK))));
         }
         JSONObject data = Schedule.load(this);
 
