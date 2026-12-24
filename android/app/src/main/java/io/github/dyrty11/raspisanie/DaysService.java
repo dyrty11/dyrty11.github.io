@@ -42,6 +42,14 @@ public class DaysService extends RemoteViewsService {
         @Override
         public void onDataSetChanged() {
             days.clear();
+            try {
+                load();
+            } catch (Throwable ignored) {
+                // пустой список: виджет покажет подсказку
+            }
+        }
+
+        private void load() {
             Calendar now = Calendar.getInstance();
             data = Schedule.load(context);
             Schedule.Pick first = Schedule.pick(data, now);
@@ -66,6 +74,20 @@ public class DaysService extends RemoteViewsService {
         public RemoteViews getViewAt(int position) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.day_card);
             if (position < 0 || position >= days.size()) return views;
+            try {
+                fill(views, position);
+            } catch (Throwable e) {
+                // вместо вечной загрузки показываем причину в самой карточке
+                for (int slot : SLOT) views.setViewVisibility(slot, android.view.View.GONE);
+                views.setTextViewText(R.id.title, "Ошибка карточки");
+                views.setViewVisibility(R.id.status, android.view.View.VISIBLE);
+                views.setTextViewText(R.id.status, String.valueOf(e));
+                views.setViewVisibility(R.id.more, android.view.View.GONE);
+            }
+            return views;
+        }
+
+        private void fill(RemoteViews views, int position) {
             Schedule.Pick pick = days.get(position);
             Calendar now = Calendar.getInstance();
             int minute = Schedule.nowMinutes(now);
@@ -99,7 +121,6 @@ public class DaysService extends RemoteViewsService {
             views.setViewVisibility(R.id.more, total > shown ? android.view.View.VISIBLE : android.view.View.GONE);
             views.setTextViewText(R.id.more, "и ещё " + (total - shown));
             views.setOnClickFillInIntent(R.id.card, new Intent());
-            return views;
         }
 
         @Override
