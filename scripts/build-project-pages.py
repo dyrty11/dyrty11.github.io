@@ -20,6 +20,33 @@ def ascii_slug(p):
 def e(s):
     return html.escape(str(s), quote=True)
 
+def static_body(p, title):
+    """Статический HTML тела страницы для поисковиков; project.js заменяет его при загрузке."""
+    o = ['<div class="page-header"><h1>%s</h1><p>%s</p></div>' % (e(title), 'Файл / приложение' if p.get('category') == 'file' else 'Веб-сайт'), '<div class="detail-grid">']
+    if p.get('image'):
+        o.append('<img class="detail-img" src="%s" alt="%s" width="640" height="400">' % (e(p['image']), e('Превью проекта ' + title)))
+    o.append('<div class="detail-info">')
+    if p.get('tags'):
+        o.append('<div class="project-tags">%s</div>' % ''.join('<span class="tag">%s</span>' % e(t) for t in p['tags'][:20]))
+    o.append('<p class="detail-lead">%s</p>' % e(p.get('description', '')))
+    for para in re.split(r'\n\s*\n', str(p.get('details') or '')):
+        if para.strip():
+            o.append('<p class="detail-text">%s</p>' % e(para.strip()))
+    if p.get('features'):
+        o.append('<h2 class="detail-sub">Возможности</h2><ul class="feature-list">%s</ul>' % ''.join('<li>%s</li>' % e(x) for x in p['features'][:20]))
+    for d in (p.get('downloads') or [])[:6]:
+        if isinstance(d, dict) and str(d.get('url', '')).startswith('https://'):
+            o.append('<p class="detail-text"><a href="%s" rel="noopener noreferrer">%s</a></p>' % (e(d['url']), e(d.get('label') or d.get('title') or 'Скачать')))
+    if p.get('source'):
+        o.append('<p class="detail-text"><a href="%s" rel="noopener noreferrer">Исходный код</a></p>' % e(p['source']))
+    o.append('</div></div>')
+    if p.get('gallery'):
+        o.append('<section class="detail-gallery"><h2 class="detail-sub">Скриншоты</h2>%s</section>' % ''.join(
+            '<img src="%s" alt="%s" loading="lazy">' % (e(g['src']), e(g.get('alt') or ('Скриншот ' + title))) for g in p['gallery'][:24] if g.get('src')))
+    for v in (p.get('changelog') or [])[:5]:
+        o.append('<section class="detail-changelog"><h2 class="detail-sub">%s %s</h2><ul>%s</ul></section>' % (e(title), e(v['version']), ''.join('<li>%s</li>' % e(i) for i in v['items'])))
+    return ''.join(o)
+
 def main():
     projects = json.loads((ROOT / 'projects.json').read_text(encoding='utf-8'))
     tpl = (ROOT / 'project.html').read_bytes().decode('utf-8')
@@ -42,6 +69,7 @@ def main():
             nonlocal t
             t, n = re.subn(pat, lambda m: rep, t, count=1)
             assert n == 1, pat
+        t = re.sub(r'\s*<meta name="robots" content="noindex">', '', t, count=1)  # шаблон project.html не индексируется, готовые страницы да
         sub(r'<title>.*?</title>', '<title>%s</title>' % e(full))
         sub(r'<meta name="description" content=".*?">', '<meta name="description" content="%s">' % e(desc))
         sub(r'<meta property="og:title" content=".*?">', '<meta property="og:title" content="%s">' % e(full))
@@ -79,6 +107,7 @@ def main():
             '    <script type="application/ld+json">%s</script>' % ld, ''])
         sub(r'    <meta name="twitter:card"', extra + '    <meta name="twitter:card"')
         sub(r'<noscript><p class="detail-msg">.*?</p></noscript>', '<noscript><h1>%s</h1><p class="detail-msg">%s <a href="projects.html">Все проекты</a>.</p></noscript>' % (e(title), e(desc)))
+        sub(r'<article id="projectDetail" aria-live="polite"><p class="detail-msg">Загрузка…</p></article>', '<article id="projectDetail" aria-live="polite">%s</article>' % static_body(p, title))
         (ROOT / page).write_bytes(t.encode('utf-8'))
         urls.append(('/' + page, 0.7))
         if p.get('page') != page:
@@ -87,6 +116,12 @@ def main():
         print('OK', page)
     if changed:
         (ROOT / 'projects.json').write_text(json.dumps(projects, ensure_ascii=False, indent=2), encoding='utf-8')
+    cards = ''.join('<div class="project-card"><h2>%s</h2><p>%s</p><div class="project-tags">%s</div><a class="details-link" href="%s">Подробнее</a></div>' % (
+        e(p['title']), e(p.get('description', '')), ''.join('<span class="tag">%s</span>' % e(t) for t in (p.get('tags') or [])[:8]), e(p['page'])) for p in projects if p.get('page'))
+    pj = (ROOT / 'projects.html').read_bytes().decode('utf-8')
+    pj, n = re.subn(r'(<div class="projects-grid" id="projectsGrid">).*?(</div>\r?\n\s*<noscript>)', lambda m: m.group(1) + cards + m.group(2), pj, count=1, flags=re.S)
+    assert n == 1
+    (ROOT / 'projects.html').write_bytes(pj.encode('utf-8'))
     for p in projects:  # лента Atom «что нового» для программ с журналом изменений
         if not p.get('changelog'):
             continue
