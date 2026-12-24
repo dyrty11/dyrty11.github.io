@@ -144,6 +144,7 @@ def main():
         sm.append('  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, path, today))
     sm.append('</urlset>')
     (ROOT / 'sitemap.xml').write_text('\n'.join(sm) + '\n', encoding='utf-8')
+    (ROOT / 'sitemap.txt').write_text(''.join('%s%s\n' % (SITE, path) for path, _ in urls), encoding='utf-8')  # запасной список для Search Console
 
 if __name__ == '__main__':
     main()
