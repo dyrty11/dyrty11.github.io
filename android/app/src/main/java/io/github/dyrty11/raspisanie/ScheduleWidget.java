@@ -122,7 +122,10 @@ public class ScheduleWidget extends AppWidgetProvider {
     }
 
     private static void render(Context context, AppWidgetManager manager, int id) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
+        // маленький виджет (2x2, узкий или низкий): только главный блок, без полосы дней и списка
+        Bundle size = manager.getAppWidgetOptions(id);
+        boolean compact = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 300) < 230 || size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) < 170;
+        RemoteViews views = new RemoteViews(context.getPackageName(), compact ? R.layout.widget_small : R.layout.widget);
         Calendar now = Calendar.getInstance();
         int minute = Schedule.nowMinutes(now);
         JSONObject data = Schedule.load(context);
@@ -136,21 +139,25 @@ public class ScheduleWidget extends AppWidgetProvider {
         Schedule.Pick pick = chosen >= 0 ? Schedule.pickFixed(data, now, chosen) : Schedule.pick(data, now);
 
         views.setTextViewText(R.id.title, Schedule.title(pick));
-        for (int slot : SLOT) views.setViewVisibility(slot, android.view.View.GONE);
-        views.setViewVisibility(R.id.more, android.view.View.GONE);
+        if (!compact) {
+            for (int slot : SLOT) views.setViewVisibility(slot, android.view.View.GONE);
+            views.setViewVisibility(R.id.more, android.view.View.GONE);
+        }
         int muted = context.getResources().getColor(R.color.w_muted, null);
         int ink = context.getResources().getColor(R.color.w_ink, null);
 
         // полоса дней: касание выбирает день
-        for (int i = 0; i < CHIPS.length; i++) {
+        for (int i = 0; i < CHIPS.length && !compact; i++) {
             boolean selected = pick != null && pick.day == i;
             views.setInt(CHIPS[i], "setBackgroundResource", selected ? R.drawable.chip_on : R.drawable.chip_off);
             views.setTextColor(CHIPS[i], selected ? Color.BLACK : Schedule.hasLessons(data, i) ? ink : muted);
             views.setOnClickPendingIntent(CHIPS[i], tap(context, ACTION_DAY, i));
         }
-        views.setOnClickPendingIntent(R.id.prev, tap(context, ACTION_STEP, -1));
-        views.setOnClickPendingIntent(R.id.next, tap(context, ACTION_STEP, 1));
-        views.setOnClickPendingIntent(R.id.title, tap(context, ACTION_DAY, -1));
+        if (!compact) {
+            views.setOnClickPendingIntent(R.id.prev, tap(context, ACTION_STEP, -1));
+            views.setOnClickPendingIntent(R.id.next, tap(context, ACTION_STEP, 1));
+            views.setOnClickPendingIntent(R.id.title, tap(context, ACTION_DAY, -1));
+        }
 
         boolean empty = pick == null || pick.lessons.length() == 0;
         views.setViewVisibility(R.id.empty, empty ? android.view.View.VISIBLE : android.view.View.GONE);
@@ -159,8 +166,10 @@ public class ScheduleWidget extends AppWidgetProvider {
                 : "В этот день уроков нет" + (note.isEmpty() ? "" : " · " + note));
 
         String status = !empty && !note.isEmpty() ? "Замена: " + note : "";
-        views.setViewVisibility(R.id.status, status.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
-        views.setTextViewText(R.id.status, status);
+        if (!compact) {
+            views.setViewVisibility(R.id.status, status.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+            views.setTextViewText(R.id.status, status);
+        }
 
         views.setViewVisibility(R.id.hero, android.view.View.GONE);
         if (!empty) {
@@ -221,6 +230,7 @@ public class ScheduleWidget extends AppWidgetProvider {
             }
 
             // список: всё, что осталось, кроме блока по умолчанию; прошедшие уроки не занимают место, пока есть будущие
+            if (!compact) {
             java.util.ArrayList<Integer> rest = new java.util.ArrayList<>();
             for (int i = 0; i < total; i++) {
                 JSONArray l = pick.lessons.optJSONArray(i);
@@ -259,6 +269,7 @@ public class ScheduleWidget extends AppWidgetProvider {
                 views.setViewVisibility(R.id.more, android.view.View.VISIBLE);
                 views.setTextViewText(R.id.more, "ещё " + left + " " + (left % 10 == 1 && left % 100 != 11 ? "урок" : left % 10 >= 2 && left % 10 <= 4 && (left % 100 < 12 || left % 100 > 14) ? "урока" : "уроков") + " · нажмите, чтобы открыть");
                 views.setOnClickPendingIntent(R.id.more, PendingIntent.getActivity(context, 0, new Intent(context, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            }
             }
         }
 

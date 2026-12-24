@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Компактный виджет (2x2, 4x1, 4x2): только главный блок. Без анимаций. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:singleLine="true" android:textColor="@color/w_muted" android:textSize="11sp" android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/hero"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/hbar" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="●" android:textSize="11sp" />
+            <TextView android:id="@+id/hero_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginLeft="5dp" android:singleLine="true" android:textColor="@color/w_muted" android:textSize="10sp" android:textStyle="bold" />
+            <TextView android:id="@+id/hero_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:singleLine="true" android:textColor="@color/w_ink" android:textSize="12sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/hero_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="2" android:textColor="@color/w_ink" android:textSize="20sp" android:textStyle="bold" />
+
+        <TextView android:id="@+id/hero_meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:singleLine="true" android:textColor="@color/w_muted" android:textSize="12sp" />
+
+        <TextView android:id="@+id/hero_hw" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="3" android:textColor="@color/w_ink" android:textSize="11sp" />
+
+        <ProgressBar android:id="@+id/hero_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="8dp"
+            android:max="100" android:progressDrawable="@drawable/progress_line" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:gravity="center" android:textColor="@color/w_muted" android:textSize="13sp" />
+</LinearLayout>

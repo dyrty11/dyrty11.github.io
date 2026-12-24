@@ -28,14 +28,16 @@ h1{font-size:34px;margin:6px 4px 2px;letter-spacing:-.8px;font-weight:700}
 .top{display:flex;align-items:center;gap:12px}
 .t{font:13px ui-monospace,Menlo,monospace;color:#8e8e93;width:44px;flex:none}
 .n{flex:1;font-size:17px}
-.past{opacity:.38}
+.past{--o:.38;opacity:.38}
 .cur{display:none}
 .r{color:#8e8e93;font-size:14px}
 .more{max-height:0;overflow:hidden;opacity:0;transition:max-height .5s cubic-bezier(.2,.8,.2,1),opacity .35s,margin .35s;margin:0 0 0 22px;color:#c7c7cc;font-size:14px;line-height:1.65}
 .open .more{max-height:260px;opacity:1;margin-top:10px}
 .gap{color:#636366;font-size:12px;padding:4px 0 10px 20px}
 .empty{color:#8e8e93;padding:24px 4px}
-@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:var(--o,1);transform:none}}
+@keyframes endrow{from{opacity:1;transform:none}to{opacity:.38;transform:scale(.985)}}
+.row.ended{animation:endrow .9s ease both}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.35}}
 </style></head><body>
@@ -104,5 +106,8 @@ document.addEventListener("click",e=>{
  if(t){const box=document.getElementById("list");cur=+t.dataset.i;box.classList.add("out");setTimeout(()=>{draw(false);box.classList.remove("out")},200);return;}
  const r=e.target.closest(".row");if(r)toggle(r);});
 draw(true);
-setInterval(hero,15000);
+function rows(){const d=WEEK[cur];if(d.shift!==0)return;const n=now();
+ document.querySelectorAll(".row").forEach(r=>{const l=d.list[+r.dataset.i];
+  if(l&&m(l[1])<=n&&!r.classList.contains("past"))r.classList.add("past","ended");});}
+setInterval(function(){hero();rows();},15000);
 </script></body></html>
