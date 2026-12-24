@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Карточка одного дня для виджета со смахиванием. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Карточка одного дня в прокручиваемом списке виджета. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingBottom="8dp">
+<LinearLayout
     android:id="@+id/card"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:background="@drawable/row_live"
     android:orientation="vertical"
     android:padding="16dp">
@@ -105,3 +109,4 @@
     <TextView android:id="@+id/more" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="4dp" android:singleLine="true" android:textColor="@color/w_muted" android:textSize="12sp" />
 </LinearLayout>
+</FrameLayout>

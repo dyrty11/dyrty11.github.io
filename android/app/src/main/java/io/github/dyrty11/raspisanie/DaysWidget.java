@@ -9,7 +9,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.widget.RemoteViews;
 
-/** Второй виджет: карточки дней недели в стопке. Листаются смахиванием, листает сама система. */
+/** Второй виджет: карточки дней недели в списке, прокручиваются пальцем (прокрутку делает система). */
 public class DaysWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
