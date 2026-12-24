@@ -132,7 +132,7 @@ public class ScheduleWidget extends AppWidgetProvider {
     private static void render(Context context, AppWidgetManager manager, int id) {
         // маленький виджет (2x2, узкий или низкий): только главный блок, без полосы дней и списка
         Bundle size = manager.getAppWidgetOptions(id);
-        boolean compact = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 300) < 230 || size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) < 170;
+        boolean compact = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 300) < 180 || size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) < 170;
         RemoteViews views = new RemoteViews(context.getPackageName(), compact ? R.layout.widget_small : R.layout.widget);
         Calendar now = Calendar.getInstance();
         int minute = Schedule.nowMinutes(now);
