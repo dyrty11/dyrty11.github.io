@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Виджет «дни»: карточки дней, которые листаются смахиванием. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:padding="8dp">
+
+    <StackView android:id="@+id/stack" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:loopViews="true" />
+
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:textColor="@color/w_muted" android:textSize="15sp" />
+</FrameLayout>

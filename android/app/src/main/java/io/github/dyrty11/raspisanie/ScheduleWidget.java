@@ -52,19 +52,20 @@ public class ScheduleWidget extends AppWidgetProvider {
             // касание урока показывает его подробности в верхнем блоке, повторное касание возвращает обычный вид
             int value = intent.getIntExtra(EXTRA, -1);
             setOpen(context, now, openLesson(context, now) == value ? -1 : value);
-            refreshAll(context);
+            redraw(context);
         } else if (ACTION_DAY.equals(action)) {
             setOpen(context, now, -1);
             Schedule.setSelectedDay(context, now, intent.getIntExtra(EXTRA, -1));
-            refreshAll(context);
+            redraw(context);
         } else if (ACTION_STEP.equals(action)) {
             setOpen(context, now, -1);
             step(context, now, intent.getIntExtra(EXTRA, 1));
-            refreshAll(context);
+            redraw(context);
         } else if (ACTION_TICK.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
                 || Intent.ACTION_DATE_CHANGED.equals(action)) {
             // будильник на границе минуты или урока, либо сменилось время: перерисовать
-            refreshAll(context);
+            if (ACTION_TICK.equals(action)) redraw(context);
+            else refreshAll(context);
         } else {
             super.onReceive(context, intent);
         }
@@ -98,7 +99,14 @@ public class ScheduleWidget extends AppWidgetProvider {
         }
     }
 
+    /** Данные или дата изменились: перерисовать оба виджета (виджет-стопка перечитывает карточки). */
     static void refreshAll(Context context) {
+        redraw(context);
+        DaysWidget.refresh(context);
+    }
+
+    /** Только этот виджет: касания и минутный будильник (стопка при этом не сбрасывается). */
+    private static void redraw(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         for (int id : manager.getAppWidgetIds(new ComponentName(context, ScheduleWidget.class))) {
             render(context, manager, id);

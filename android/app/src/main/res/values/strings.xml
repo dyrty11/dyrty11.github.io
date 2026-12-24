@@ -1,3 +1,4 @@
 <resources>
     <string name="widget_description">Уроки на сегодня или ближайший учебный день</string>
+    <string name="widget_days_description">Дни недели карточками: листаются смахиванием вверх или вниз</string>
 </resources>
