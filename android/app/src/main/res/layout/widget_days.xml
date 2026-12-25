@@ -1,15 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Виджет «дни»: карточки дней в списке, прокручиваются пальцем вверх и вниз. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Виджет «дни»: часы, главный блок «сейчас/дальше» и список дней, который прокручивается пальцем. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
-    android:padding="8dp">
+    android:orientation="vertical"
+    android:padding="12dp">
 
-    <ListView android:id="@+id/stack" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:divider="@null" android:dividerHeight="0dp" android:scrollbars="none" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextClock android:id="@+id/clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:textColor="@color/w_ink" android:textSize="30sp" android:textStyle="bold" />
+        <TextClock android:id="@+id/date" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:gravity="right" android:format12Hour="EEEE, d MMMM" android:format24Hour="EEEE, d MMMM" android:singleLine="true"
+            android:textColor="@color/w_muted" android:textSize="13sp" />
+    </LinearLayout>
 
-    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:gravity="center" android:textColor="@color/w_muted" android:textSize="15sp" />
-</FrameLayout>
+    <LinearLayout
+        android:id="@+id/hero"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/row_live"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/hbar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textSize="11sp" />
+            <TextView android:id="@+id/hero_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginLeft="5dp" android:singleLine="true" android:textColor="@color/w_muted" android:textSize="10sp" android:textStyle="bold" />
+            <TextView android:id="@+id/hero_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:singleLine="true" android:textColor="@color/w_ink" android:textSize="13sp" android:textStyle="bold" />
+        </LinearLayout>
+        <TextView android:id="@+id/hero_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="2" android:textColor="@color/w_ink" android:textSize="21sp" android:textStyle="bold" />
+        <TextView android:id="@+id/hero_meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:singleLine="true" android:textColor="@color/w_muted" android:textSize="12sp" />
+        <TextView android:id="@+id/hero_hw" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="5dp" android:ellipsize="end" android:maxLines="3" android:textColor="@color/w_ink" android:textSize="12sp" />
+        <ProgressBar android:id="@+id/hero_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="9dp"
+            android:max="100" android:progressDrawable="@drawable/progress_line" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
+        <ListView android:id="@+id/stack" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:divider="@null" android:dividerHeight="0dp" android:scrollbars="none" />
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:textColor="@color/w_muted" android:textSize="14sp" />
+    </FrameLayout>
+</LinearLayout>

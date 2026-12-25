@@ -18,6 +18,7 @@ public class DaysService extends RemoteViewsService {
     private static final int[] DOT = {R.id.b0, R.id.b1, R.id.b2, R.id.b3, R.id.b4, R.id.b5, R.id.b6, R.id.b7};
     private static final int[] TIME = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5, R.id.t6, R.id.t7};
     private static final int[] NAME = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5, R.id.n6, R.id.n7};
+    private static final int[] HW = {R.id.h0, R.id.h1, R.id.h2, R.id.h3, R.id.h4, R.id.h5, R.id.h6, R.id.h7};
     private static final int[] ROOM = {R.id.r0, R.id.r1, R.id.r2, R.id.r3, R.id.r4, R.id.r5, R.id.r6, R.id.r7};
 
     @Override
@@ -91,6 +92,8 @@ public class DaysService extends RemoteViewsService {
             Schedule.Pick pick = days.get(position);
             Calendar now = Calendar.getInstance();
             int minute = Schedule.nowMinutes(now);
+            Calendar date = (Calendar) now.clone();
+            date.add(Calendar.DAY_OF_YEAR, pick.shift);
             int muted = context.getResources().getColor(R.color.w_muted, null);
             int ink = context.getResources().getColor(R.color.w_ink, null);
             views.setTextViewText(R.id.title, Schedule.title(pick));
@@ -117,6 +120,9 @@ public class DaysService extends RemoteViewsService {
                 views.setTextViewText(NAME[n], lesson.optString(2));
                 views.setTextColor(NAME[n], past ? muted : ink);
                 views.setTextViewText(ROOM[n], lesson.optString(3));
+                String hw = Schedule.homework(data, date, lesson.optString(0));
+                views.setViewVisibility(HW[n], hw.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+                views.setTextViewText(HW[n], "Задано: " + hw);
             }
             views.setViewVisibility(R.id.more, total > shown ? android.view.View.VISIBLE : android.view.View.GONE);
             views.setTextViewText(R.id.more, "и ещё " + (total - shown));

@@ -111,6 +111,7 @@ public class ScheduleWidget extends AppWidgetProvider {
         for (int id : manager.getAppWidgetIds(new ComponentName(context, ScheduleWidget.class))) {
             render(context, manager, id);
         }
+        DaysWidget.tick(context);
         scheduleNext(context);
     }
 
@@ -286,7 +287,7 @@ public class ScheduleWidget extends AppWidgetProvider {
         manager.updateAppWidget(id, views);
     }
 
-    private static String span(int minutes) {
+    static String span(int minutes) {
         if (minutes < 60) return minutes + " мин";
         return (minutes / 60) + " ч" + (minutes % 60 == 0 ? "" : " " + (minutes % 60) + " мин");
     }
@@ -296,7 +297,7 @@ public class ScheduleWidget extends AppWidgetProvider {
      * (идущий урок, «через N мин», полоса), после конца уроков в полночь, чтобы сменились «Сегодня» и «Завтра».
      * Точный будильник (USE_EXACT_ALARM) не откладывается режимом сна; если его нет, просим обычный.
      */
-    private static void scheduleNext(Context context) {
+    static void scheduleNext(Context context) {
         Calendar now = Calendar.getInstance();
         int minute = Schedule.nowMinutes(now);
         JSONObject data = Schedule.load(context);
