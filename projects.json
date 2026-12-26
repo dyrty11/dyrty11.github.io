@@ -331,6 +331,22 @@
     "featured": true,
     "changelog": [
       {
+        "version": "2.0.0",
+        "items": [
+          "Новый движок поиска: вместо SQLite FTS5 теперь tantivy. Индексация в 2,5 раза быстрее (20 000 файлов, 510 МБ текста: было 34 секунды, стало 14), индекс на диске меньше (896 МБ → 693 МБ), поиск вдвое быстрее, поиск с фильтрами по типу, размеру, дате и папке не теряет результаты.",
+          "Индекс прежней версии переносится сам при первом запуске: файлы заново не читаются, берётся уже сохранённый текст (на индексе в 900 МБ около 15 секунд). Файл индекса после этого уменьшается.",
+          "«Ё» и «е» в поиске считаются одной буквой. Операторы AND, OR, NOT и поиск фразы в кавычках работают как раньше."
+        ],
+        "date": "2026-12-26"
+      },
+      {
+        "version": "1.2.0",
+        "items": [
+          "Выбор нескольких файлов в поиске: Ctrl+щелчок добавляет файл, Shift+щелчок выбирает диапазон. Над списком появляется панель: в корзину, переместить, копировать в папку, скопировать пути, выбрать все, снять выбор."
+        ],
+        "date": "2026-12-26"
+      },
+      {
         "version": "1.1.0",
         "items": [
           "Консоль: рядом с программой лежит fp.exe (скачивается из релиза отдельным файлом и в переносной версии). Команды fp search, fp index, fp folders, fp stats, fp dups, fp optimize; тот же индекс, что и в окне. fp search понимает операторы ext: in: name: и флаги --ext, --in, --limit, --json; код выхода 2, если ничего не найдено. fp dups ничего не удаляет и умеет --csv.",
@@ -351,32 +367,25 @@
           "Поиск: под строкой запроса кнопки порядка результатов: релевантность, имя, размер, дата. Повторное нажатие меняет направление; выбранный файл остаётся выделенным."
         ],
         "date": "2026-12-25"
-      },
-      {
-        "version": "1.0.1",
-        "items": [
-          "В exe и установщик добавлены сведения о файле (название, описание, издатель dyrty11, версия): Windows показывает их в «Свойствах», диспетчере задач и окне SmartScreen.",
-          "В README объяснено, почему Windows пишет «Windows защитила ваш компьютер» (файлы не подписаны) и как проверить загрузку по SHA-256.",
-          "Карта диска: в легенде диаграммы вместо квадратиков цветные точки."
-        ],
-        "date": "2026-12-21"
-      },
-      {
-        "version": "1.0.0",
-        "items": [
-          "FilePilot полностью переписан на Rust: одна программа без Python и без отдельных библиотек, запускается мгновенно и занимает в разы меньше места.",
-          "Новый дизайн: чёрный фон, мягкие карточки, круглые кнопки и голубой акцент, в одном стиле с сайтом и MacroPilot.",
-          "Остались все возможности: поиск по содержимому с операторами (ext: in: name: older: newer: bigger: smaller:), запомненные поиски и история, просмотр найденного текста с подсветкой, дубликаты, карта диска, правила автосортировки (перенос, архив, корзина), действия с файлами (всегда в корзину, не насовсем), экспорт в CSV, трей и горячая клавиша Ctrl+Alt+F, обновление индекса в фоне, переносной режим.",
-          "Индекс и настройки прежней версии подхватываются сами: папка %APPDATA%\\FilePilot не меняется.",
-          "PDF теперь читаются прямо в программе.",
-          "Обновление программы изнутри окна: скачивает, проверяет SHA-256 и заменяет exe.",
-          "Установщик теперь свой (Pilot Setup): без прав администратора, с откатом при сбое и удалением по списку файлов. Прежняя установка на Inno Setup переносится сама.",
-          "Окно на английском: «Настройки» → «Язык»."
-        ],
-        "date": "2026-12-21"
       }
     ],
     "changelogEn": [
+      {
+        "version": "2.0.0",
+        "items": [
+          "New search engine: tantivy instead of SQLite FTS5. Indexing is 2.5 times faster (20,000 files, 510 MB of text: 34 seconds before, 14 now), the index on disk is smaller (896 MB to 693 MB), search is twice as fast, and searches with type, size, date and folder filters no longer lose results.",
+          "The index from the previous version is converted automatically on first start: files are not read again, the text already stored is reused (about 15 seconds for a 900 MB index). The index file shrinks afterwards.",
+          "\"ё\" and \"е\" are treated as the same letter. AND, OR, NOT and quoted phrases work as before."
+        ],
+        "date": "2026-12-26"
+      },
+      {
+        "version": "1.2.0",
+        "items": [
+          "Multi-select in search: Ctrl+click adds a file, Shift+click selects a range. A bar above the list offers Recycle Bin, move, copy to folder, copy paths, select all and clear."
+        ],
+        "date": "2026-12-26"
+      },
       {
         "version": "1.1.0",
         "items": [
@@ -398,22 +407,6 @@
           "Search: buttons above the results set the order: relevance, name, size, date. Press again to flip the direction; the selected file stays selected."
         ],
         "date": "2026-12-25"
-      },
-      {
-        "version": "0.10.2",
-        "items": [
-          "Hotkey Ctrl+Alt+F turns on by itself on the first start of this version (before, it was off and had to be found in the \"Window\" menu). Running in the tray is turned on with it, so the key keeps working after the window is closed. The status bar says the key is active; turn it off in the \"Window\" menu. If the combination is taken, the error code appears there.",
-          "Duplicates: files of 100 KB and more are checked by default, so small configs and empty stubs (like {}) no longer show up. Change the limit in the \"At least\" box. The list now has a column with the modification date."
-        ],
-        "date": "2026-11-22"
-      },
-      {
-        "version": "0.10.1",
-        "items": [
-          "Duplicates: files smaller than 1 KB are no longer checked by default. Tiny files such as Firefox's empty {} are almost always identical without being real copies. Change the limit in the \"At least\" box (0 includes everything); on the command line it is --min-kb.",
-          "Hotkey Ctrl+Alt+F: turning it on now also turns on running in the tray; before, closing the window quit the program and the key stopped working. If the combination is taken, the status bar shows the error code."
-        ],
-        "date": "2026-11-22"
       }
     ]
   },
