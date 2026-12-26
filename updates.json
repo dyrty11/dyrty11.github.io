@@ -230,5 +230,26 @@
     "text": "Консоль fp.exe (поиск, индексация, дубликаты) и окно «Что нового» после обновления.",
     "version": "1.1.0",
     "url": "project-filepilot.html"
+  },
+  {
+    "id": 35,
+    "project": "MacroPilot",
+    "text": "Шаг «Найти картинку»: макрос ждёт образец на экране и кликает по нему",
+    "version": "0.12.0",
+    "url": "project-macropilot.html"
+  },
+  {
+    "id": 36,
+    "project": "FilePilot",
+    "text": "Выбор нескольких файлов в поиске: Ctrl и Shift, в корзину и копирование путей сразу для всех",
+    "version": "1.2.0",
+    "url": "project-filepilot.html"
+  },
+  {
+    "id": 37,
+    "project": "FilePilot",
+    "text": "Поиск на tantivy вместо SQLite FTS5: индексация 14 с против 34 с, индекс на 23% меньше, поиск в 2,5 раза быстрее; старый индекс переносится сам",
+    "version": "2.0.0",
+    "url": "project-filepilot.html"
   }
 ]
