@@ -258,5 +258,19 @@
     "text": "Английский интерфейс: язык выбирается в разделе «Программа»",
     "version": "0.13.0",
     "url": "project-macropilot.html"
+  },
+  {
+    "id": 39,
+    "project": "MacroPilot",
+    "text": "Новое оформление в духе Windows 11: светлая и тёмная тема по системе, акцентный цвет Windows",
+    "version": "0.14.0",
+    "url": "project-macropilot.html"
+  },
+  {
+    "id": 40,
+    "project": "FilePilot",
+    "text": "Новое оформление в духе Windows 11: светлая и тёмная тема по системе, акцентный цвет Windows",
+    "version": "2.1.0",
+    "url": "project-filepilot.html"
   }
 ]
