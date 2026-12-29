@@ -72,9 +72,9 @@
 
     function setupDragDrop(zone, input, handler) {
         if (!zone || !input) return;
-        zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.background = 'rgba(127,194,138,0.05)'; });
-        zone.addEventListener('dragleave', () => { zone.style.background = ''; });
-        zone.addEventListener('drop', e => { e.preventDefault(); zone.style.background = ''; const f = e.dataTransfer.files[0]; if (f) handler(f); });
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+        zone.addEventListener('dragleave', () => { zone.classList.remove('dragover'); });
+        zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); const f = e.dataTransfer.files[0]; if (f) handler(f); });
         zone.addEventListener('click', () => input.click());
         input.addEventListener('change', function() { if (this.files[0]) handler(this.files[0]); });
     }
