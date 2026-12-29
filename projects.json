@@ -47,32 +47,74 @@
       "Автокликер с выбором кнопки, паузы и времени удержания",
       "Своя клавиша запуска у каждого макроса, привязка к окну игры, трей, автозапуск",
       "Аварийная остановка F8 в любом окне: зажатые клавиши отпускаются",
-      "Обновление из окна с проверкой SHA-256; установщик или переносная версия"
+      "Обновление из окна с проверкой SHA-256; свой установщик с начальным экраном и настройкой (папка, версия, ярлыки, список изменений) или переносная версия",
+      "Окно в стиле Windows 11: светлая и тёмная тема по системе, акцент Windows, живые карточки с графиками, значки шагов и плавные анимации"
     ],
     "gallery": [
       {
+        "src": "img/macropilot-run.webp",
+        "alt": "Окно MacroPilot: макрос работает, живые графики",
+        "caption": "Идёт макрос: действия в секунду, время работы, подсвечен текущий шаг",
+        "width": 1040,
+        "height": 780
+      },
+      {
         "src": "img/macropilot-editor.webp",
         "alt": "Окно MacroPilot: редактор макроса из шагов",
-        "caption": "Редактор: шаги, клавиша запуска, сохранённые макросы",
-        "width": 1280,
-        "height": 836
+        "caption": "Редактор: шаги с цветными значками, клавиша запуска, сохранённые макросы",
+        "width": 1040,
+        "height": 780
       },
       {
         "src": "img/macropilot-afk.webp",
         "alt": "Окно MacroPilot: вкладка Анти-АФК",
         "caption": "Анти-АФК: клавиша и подёргивание мыши",
-        "width": 1280,
-        "height": 836
+        "width": 1040,
+        "height": 780
       },
       {
         "src": "img/macropilot-click.webp",
         "alt": "Окно MacroPilot: автокликер",
         "caption": "Автокликер: кнопка, пауза, удержание",
-        "width": 1280,
-        "height": 836
+        "width": 1040,
+        "height": 780
+      },
+      {
+        "src": "img/macropilot-setup-start.webp",
+        "alt": "Установщик MacroPilot: начальный экран",
+        "caption": "Установщик: начальный экран",
+        "width": 780,
+        "height": 620
+      },
+      {
+        "src": "img/macropilot-setup-options.webp",
+        "alt": "Установщик MacroPilot: настройка",
+        "caption": "Установщик: режим, папка, версия, ярлыки, что изменится в системе",
+        "width": 780,
+        "height": 620
+      },
+      {
+        "src": "img/macropilot-setup-install.webp",
+        "alt": "Установщик MacroPilot: ход установки",
+        "caption": "Установка: скорость, загрузка, этапы",
+        "width": 780,
+        "height": 620
+      },
+      {
+        "src": "img/macropilot-setup-done.webp",
+        "alt": "Установщик MacroPilot: готово",
+        "caption": "Готово: проверка SHA-256 пройдена",
+        "width": 780,
+        "height": 620
       }
     ],
     "changelog": [
+      {
+        "version": "0.16.0",
+        "items": [
+          "Установщик в стиле окна: начальный экран, настройка в две колонки, ход установки с живыми карточками скорости, светлая и тёмная тема, акцент Windows."
+        ]
+      },
       {
         "version": "0.15.0",
         "items": [
@@ -223,7 +265,9 @@
       "Интерфейс на русском и английском, язык выбирается автоматически",
       "Проверка обновлений, установка одним нажатием и окно «Что нового»",
       "Индекс хранится на вашем компьютере",
-      "Сканирование, чтение документов и хеши написаны на Rust и идут в несколько потоков; без Rust-модуля программа работает на Python, только медленнее"
+      "Сканирование, чтение документов и хеши написаны на Rust и идут в несколько потоков; без Rust-модуля программа работает на Python, только медленнее",
+      "Окно в стиле Windows 11: светлая и тёмная тема по системе, акцент Windows, живые карточки (файлы, объём, время поиска, индексация), значки типов файлов, панель сведений",
+      "Свой установщик с начальным экраном и настройкой: проверка SHA-256, без прав администратора, чистое удаление"
     ],
     "page": "project-filepilot.html",
     "gallery": [
@@ -231,80 +275,80 @@
         "src": "img/filepilot-search-ru.webp",
         "alt": "Окно FilePilot: поиск по содержимому с предпросмотром",
         "caption": "Поиск по содержимому: подсветка найденного, сохранённые поиски, экспорт в CSV",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "Русский интерфейс"
       },
       {
         "src": "img/filepilot-duplicates-ru.webp",
         "alt": "Окно FilePilot: вкладка дубликатов",
         "caption": "Дубликаты: выбор, какую копию оставить",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "Русский интерфейс"
       },
       {
         "src": "img/filepilot-diskmap-ru.webp",
         "alt": "Окно FilePilot: карта диска с диаграммой",
         "caption": "Карта диска с кольцевой диаграммой по типам файлов",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "Русский интерфейс"
       },
       {
         "src": "img/filepilot-rules-ru.webp",
         "alt": "Окно FilePilot: список правил автосортировки",
         "caption": "Правила автосортировки",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "Русский интерфейс"
       },
       {
         "src": "img/filepilot-rules-dry-ru.webp",
         "alt": "Окно FilePilot: результат пробного запуска правила",
         "caption": "Пробный запуск правила: что будет сделано, до применения",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "Русский интерфейс"
       },
       {
         "src": "img/filepilot-search-en.webp",
         "alt": "FilePilot window: content search with preview",
         "caption": "Content search: highlighted matches, saved searches, CSV export",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "English interface"
       },
       {
         "src": "img/filepilot-duplicates-en.webp",
         "alt": "FilePilot window: duplicates tab",
         "caption": "Duplicates: choose which copy to keep",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "English interface"
       },
       {
         "src": "img/filepilot-diskmap-en.webp",
         "alt": "FilePilot window: disk map with a chart",
         "caption": "Disk map with a donut chart by file type",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "English interface"
       },
       {
         "src": "img/filepilot-rules-en.webp",
         "alt": "FilePilot window: list of sorting rules",
         "caption": "Auto-sorting rules",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "English interface"
       },
       {
         "src": "img/filepilot-rules-dry-en.webp",
         "alt": "FilePilot window: rule dry-run result",
         "caption": "Rule dry run: what would happen, before applying",
-        "width": 1100,
-        "height": 707,
+        "width": 1120,
+        "height": 720,
         "group": "English interface"
       }
     ],
@@ -348,6 +392,20 @@
     "license": "MIT",
     "featured": true,
     "changelog": [
+      {
+        "version": "2.2.1",
+        "items": [
+          "В английском интерфейсе размеры файлов в KB, MB, GB. Установщик FilePilotInstaller.exe в том же стиле, что окно: начальный экран, настройка, живые карточки скорости при загрузке, светлая и тёмная тема."
+        ],
+        "date": "2026-12-29"
+      },
+      {
+        "version": "2.2.0",
+        "items": [
+          "Окно переделано по образцу Argus: значки вкладок сверху, ряд живых карточек (файлы, объём, поиск, индексация) с движущимися графиками, значки типов файлов в результатах, панель сведений, строка состояния и плавные появления."
+        ],
+        "date": "2026-12-28"
+      },
       {
         "version": "2.1.0",
         "items": [

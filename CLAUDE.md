@@ -51,6 +51,10 @@
 
 - Конструктор шпаргалок удалён с сайта по просьбе владельца (23.12.2026): страницы, проект, картинки; в git-истории остаётся.
 
+## Скриншоты и описания приложений (правило владельца, 28.12.2026)
+- При каждом значимом обновлении MacroPilot и FilePilot на сайте обновляется всё: снимки окон (`img/macropilot-*.webp`, `img/filepilot-*-ru|en.webp`, обложки `img/macropilot.webp`, `img/filepilot.webp`, превью `img/og-*.jpg`), галерея, список возможностей, `changelog` в `projects.json`, запись `add-update.py`, затем `build-project-pages.py`. Боты сами `changelog` FilePilot не дописывают.
+- Снимки делаются в песочнице: Xvfb + собранное окно (MacroPilot с заглушкой Windows-функций, FilePilot без неё), демо-данные вместо личных файлов, русский и английский интерфейс (FilePilot), для установщика `PILOT_DEMO=welcome|options|working|done`. Сценарии: переменные `MACROPILOT_THEME`, `MACROPILOT_NO_UPDATE`, `MACROPILOT_TAB`, `FILEPILOT_THEME`, `FILEPILOT_TAB`, `FILEPILOT_QUERY`, `FILEPILOT_DATA_DIR`.
+
 ## Открытые вопросы
 - Подтвердить, что `https://boosty.to/dyrty_11` принадлежит владельцу.
 - FilePilot 2.0.0 (tantivy вместо FTS5, 26.12.2026): проверить на настоящей Windows перенос большого старого индекса.
