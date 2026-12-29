@@ -423,21 +423,24 @@
       {
         "version": "2.3.0",
         "items": [
-          "Окно обновления как у Argus: плашки «Текущая версия» и «Новая версия», размер, проверка SHA-256, примечания, кнопки «Установить и перезапустить», «Позже», «Пропустить версию». «Что нового» после обновления в том же виде."
+          "Окно обновления как у Argus: плашки «Текущая версия» и «Новая версия», размер загрузки, проверка SHA-256, источник GitHub, примечания к выпуску и кнопки «Посмотреть на GitHub», «Установить и перезапустить», «Позже», «Пропустить версию». Во время установки полоса хода, потом «Перезапустить».",
+          "«Что нового» после обновления в том же виде: версия до обновления, текущая версия и изменения из журнала."
         ],
         "date": "2026-12-29"
       },
       {
         "version": "2.2.1",
         "items": [
-          "В английском интерфейсе размеры файлов в KB, MB, GB. Установщик FilePilotInstaller.exe в том же стиле, что окно: начальный экран, настройка, живые карточки скорости при загрузке, светлая и тёмная тема."
+          "В английском интерфейсе размеры файлов теперь в KB, MB, GB (были КБ, МБ, ГБ).",
+          "Установщик FilePilotInstaller.exe в том же стиле, что окно программы: начальный экран, настройка, живые карточки скорости при загрузке, светлая и тёмная тема."
         ],
         "date": "2026-12-29"
       },
       {
         "version": "2.2.0",
         "items": [
-          "Окно переделано по образцу Argus: значки вкладок сверху, ряд живых карточек (файлы, объём, поиск, индексация) с движущимися графиками, значки типов файлов в результатах, панель сведений, строка состояния и плавные появления."
+          "Окно переделано по образцу Argus: сверху значки вкладок (выбранная раскрывает подпись, под ней полоска акцента), под ними ряд живых карточек «Файлы», «Объём», «Поиск», «Индексация» с большим числом и графиком, который плавно движется. Время последнего поиска и скорость индексации видны сразу.",
+          "Результаты поиска со значком типа файла, размер и дата моноширинным шрифтом; справа панель сведений о выбранном файле плавно появляется. Внизу строка состояния с версией, числом файлов и ходом индексации. Вкладки открываются с плавным появлением."
         ],
         "date": "2026-12-28"
       },
@@ -452,36 +455,38 @@
       {
         "version": "2.0.0",
         "items": [
-          "Новый движок поиска: вместо SQLite FTS5 теперь tantivy. Индексация в 2,5 раза быстрее (20 000 файлов, 510 МБ текста: было 34 секунды, стало 14), индекс на диске меньше (896 МБ → 693 МБ), поиск вдвое быстрее, поиск с фильтрами по типу, размеру, дате и папке не теряет результаты.",
+          "Новый движок поиска: вместо SQLite FTS5 теперь tantivy. Индексация в 2,5 раза быстрее (20 000 файлов, 510 МБ текста: было 34 секунды, стало 14), индекс на диске меньше (896 МБ > 693 МБ), поиск вдвое быстрее, поиск с фильтрами по типу, размеру, дате и папке не теряет результаты.",
           "Индекс прежней версии переносится сам при первом запуске: файлы заново не читаются, берётся уже сохранённый текст (на индексе в 900 МБ около 15 секунд). Файл индекса после этого уменьшается.",
           "«Ё» и «е» в поиске считаются одной буквой. Операторы AND, OR, NOT и поиск фразы в кавычках работают как раньше."
         ],
         "date": "2026-12-26"
-      },
-      {
-        "version": "1.2.0",
-        "items": [
-          "Выбор нескольких файлов в поиске: Ctrl+щелчок добавляет файл, Shift+щелчок выбирает диапазон. Над списком появляется панель: в корзину, переместить, копировать в папку, скопировать пути, выбрать все, снять выбор."
-        ],
-        "date": "2026-12-26"
-      },
-      {
-        "version": "1.1.0",
-        "items": [
-          "Консоль: рядом с программой лежит fp.exe (скачивается из релиза отдельным файлом и в переносной версии). Команды fp search, fp index, fp folders, fp stats, fp dups, fp optimize; тот же индекс, что и в окне. fp search понимает операторы ext: in: name: и флаги --ext, --in, --limit, --json; код выхода 2, если ничего не найдено. fp dups ничего не удаляет и умеет --csv.",
-          "Окно «Что нового»: после обновления один раз показывает изменения новых версий; открыть снова можно кнопкой слева внизу."
-        ],
-        "date": "2026-12-25"
-      },
-      {
-        "version": "1.0.3",
-        "items": [
-          "Установщик: программа больше не запускается сама после установки, только по кнопке «Запустить» на последнем экране. Галочка «Запустить после установки» убрана. Обновление изнутри программы по-прежнему возвращает её на экран."
-        ],
-        "date": "2026-12-25"
       }
     ],
     "changelogEn": [
+      {
+        "version": "2.3.0",
+        "items": [
+          "Update dialog in the Argus style: \"Current version\" and \"New version\" cards, download size, SHA-256 verification, GitHub as the source, release notes and the buttons \"View on GitHub\", \"Install and restart\", \"Later\", \"Skip this version\". A progress bar while installing, then \"Restart\".",
+          "\"What's new\" after an update looks the same: the version before the update, the current version and the changes from the changelog."
+        ],
+        "date": "2026-12-29"
+      },
+      {
+        "version": "2.2.1",
+        "items": [
+          "File sizes in the English interface now use KB, MB, GB (they were КБ, МБ, ГБ).",
+          "The FilePilotInstaller.exe installer follows the program window style: a start screen, setup, live speed cards while downloading, light and dark theme."
+        ],
+        "date": "2026-12-29"
+      },
+      {
+        "version": "2.2.0",
+        "items": [
+          "The window is rebuilt after Argus: icon tabs on top (the selected one expands its label with an accent underline), a row of live cards below (Files, Size, Search, Indexing) with a big number and a smoothly moving chart. The last search time and the indexing speed are visible at once.",
+          "Search results have a file type icon, size and date in a monospaced font; the details panel on the right fades in. A status bar at the bottom shows the version, file count and indexing progress. Tabs open with a smooth fade."
+        ],
+        "date": "2026-12-28"
+      },
       {
         "version": "2.1.0",
         "items": [
@@ -498,28 +503,6 @@
           "\"ё\" and \"е\" are treated as the same letter. AND, OR, NOT and quoted phrases work as before."
         ],
         "date": "2026-12-26"
-      },
-      {
-        "version": "1.2.0",
-        "items": [
-          "Multi-select in search: Ctrl+click adds a file, Shift+click selects a range. A bar above the list offers Recycle Bin, move, copy to folder, copy paths, select all and clear."
-        ],
-        "date": "2026-12-26"
-      },
-      {
-        "version": "1.1.0",
-        "items": [
-          "Console: fp.exe ships with the program (a separate file in the release and inside the portable zip). Commands fp search, fp index, fp folders, fp stats, fp dups, fp optimize; same index as the window. fp search understands the ext: in: name: operators and the flags --ext, --in, --limit, --json; exit code 2 when nothing is found. fp dups never deletes anything and has --csv.",
-          "\"What's new\" window: after an update it shows the changes of the new versions once; reopen it with the button at the bottom left."
-        ],
-        "date": "2026-12-25"
-      },
-      {
-        "version": "1.0.3",
-        "items": [
-          "Installer: the program no longer starts by itself after install, only with the \"Launch\" button on the last screen. The \"Launch when finished\" checkbox is gone. An in-app update still brings the program back."
-        ],
-        "date": "2026-12-25"
       }
     ]
   },
