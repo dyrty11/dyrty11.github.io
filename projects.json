@@ -442,14 +442,16 @@
       {
         "version": "2.5.0",
         "items": [
-          "Проверка обновлений при каждом запуске в фоне; кнопка «Установить X» внизу открывает окно с примечаниями. Релиз упрощён: пять файлов вместо восьми."
+          "Проверка обновлений при каждом запуске, в фоне. Если вышла новая версия, внизу в строке состояния появляется кнопка «Установить X»; по нажатию открывается окно с примечаниями. Само окно больше не выскакивает.",
+          "Релиз стал проще: пять файлов вместо восьми (установщик FilePilotSetup.exe, FilePilot-Portable.zip, FilePilot-App.zip для самообновления, fp.exe, SHA256SUMS.txt)."
         ],
         "date": "2026-12-30"
       },
       {
         "version": "2.4.0",
         "items": [
-          "После «Позже» в окне обновления в строке состояния остаётся кнопка «Установить X». Установщик при обновлении изнутри программы показывает маленькое окно с тонкой полосой хода."
+          "Если нажать «Позже» в окне обновления, в строке состояния остаётся кнопка «Установить X».",
+          "Установщик при обновлении изнутри программы показывает маленькое окно: «Обновление FilePilot...», тонкая полоса и строка о ходе (скачивание, проверка SHA-256, замена файлов). Закрывается само, при ошибке есть кнопка «Закрыть» и журнал."
         ],
         "date": "2026-12-30"
       },
@@ -476,26 +478,25 @@
           "Результаты поиска со значком типа файла, размер и дата моноширинным шрифтом; справа панель сведений о выбранном файле плавно появляется. Внизу строка состояния с версией, числом файлов и ходом индексации. Вкладки открываются с плавным появлением."
         ],
         "date": "2026-12-28"
-      },
-      {
-        "version": "2.1.0",
-        "items": [
-          "Новое оформление в духе Windows 11 (Fluent), как у диспетчера задач Argus. Светлая и тёмная тема берутся из системы и переключаются на лету, акцентный цвет берётся из настроек Windows. Шрифт Segoe UI Variable. Скругления 4 и 8 пикселей, карточки с тонкой кромкой.",
-          "Выбранный пункт меню и выбранный результат поиска подсвечены акцентом с полоской слева. Диаграммы и столбики в «Карте диска» получили цвета по категориям."
-        ],
-        "date": "2026-12-27"
-      },
-      {
-        "version": "2.0.0",
-        "items": [
-          "Новый движок поиска: вместо SQLite FTS5 теперь tantivy. Индексация в 2,5 раза быстрее (20 000 файлов, 510 МБ текста: было 34 секунды, стало 14), индекс на диске меньше (896 МБ > 693 МБ), поиск вдвое быстрее, поиск с фильтрами по типу, размеру, дате и папке не теряет результаты.",
-          "Индекс прежней версии переносится сам при первом запуске: файлы заново не читаются, берётся уже сохранённый текст (на индексе в 900 МБ около 15 секунд). Файл индекса после этого уменьшается.",
-          "«Ё» и «е» в поиске считаются одной буквой. Операторы AND, OR, NOT и поиск фразы в кавычках работают как раньше."
-        ],
-        "date": "2026-12-26"
       }
     ],
     "changelogEn": [
+      {
+        "version": "2.5.0",
+        "items": [
+          "Update check on every start, in the background. When a new version is out, an \"Install X\" button appears in the status bar; it opens the dialog with the release notes. The dialog no longer pops up by itself.",
+          "Simpler releases: five files instead of eight (FilePilotSetup.exe installer, FilePilot-Portable.zip, FilePilot-App.zip for self-update, fp.exe, SHA256SUMS.txt)."
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "version": "2.4.0",
+        "items": [
+          "After you press \"Later\" in the update dialog, an \"Install X\" button stays in the status bar.",
+          "When the app updates itself, the installer shows a small window: \"Updating FilePilot...\", a thin progress bar and a line about the current step (download, SHA-256 check, file replacement). It closes by itself; on an error it has a \"Close\" button and the log."
+        ],
+        "date": "2026-12-30"
+      },
       {
         "version": "2.3.0",
         "items": [
@@ -519,23 +520,6 @@
           "Search results have a file type icon, size and date in a monospaced font; the details panel on the right fades in. A status bar at the bottom shows the version, file count and indexing progress. Tabs open with a smooth fade."
         ],
         "date": "2026-12-28"
-      },
-      {
-        "version": "2.1.0",
-        "items": [
-          "New look in the style of Windows 11 (Fluent), like the Argus task manager. Light and dark themes follow the system and switch on the fly, the accent color comes from Windows settings. Segoe UI Variable font. 4 and 8 pixel corners, cards with a thin border.",
-          "The selected menu item and the selected search result are highlighted with the accent color and a bar on the left. Charts and bars on the disk map use category colors."
-        ],
-        "date": "2026-12-27"
-      },
-      {
-        "version": "2.0.0",
-        "items": [
-          "New search engine: tantivy instead of SQLite FTS5. Indexing is 2.5 times faster (20,000 files, 510 MB of text: 34 seconds before, 14 now), the index on disk is smaller (896 MB to 693 MB), search is twice as fast, and searches with type, size, date and folder filters no longer lose results.",
-          "The index from the previous version is converted automatically on first start: files are not read again, the text already stored is reused (about 15 seconds for a 900 MB index). The index file shrinks afterwards.",
-          "\"ё\" and \"е\" are treated as the same letter. AND, OR, NOT and quoted phrases work as before."
-        ],
-        "date": "2026-12-26"
       }
     ]
   },
