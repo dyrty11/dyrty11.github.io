@@ -214,7 +214,7 @@
         stage.classList.toggle('checker', !!state.style.transparent);
         var dis = function (v) { $$('[data-dl],#copyImg,#shareBtn,#printBtn,#copyRaw,#linkBtn,#animGif,#animVid').forEach(function (b) { b.disabled = v; }); };
         if (!text) {
-            lastRes = null; animStop(); stage.textContent = ''; stage.appendChild(h('div', { class: 'ph', text: 'Заполните обязательные поля слева, и здесь появится код' }));
+            lastRes = null; animStop(); stage.textContent = ''; stage.appendChild(h('div', { class: 'ph', text: 'Заполните обязательные поля, и здесь появится код' }));
             setStatus('', ''); $('#notes').textContent = ''; $('#raw').textContent = ''; $('#meta').textContent = ''; dis(true); return;
         }
         var res = R.build(text, state.style);
