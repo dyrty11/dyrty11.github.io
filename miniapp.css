@@ -192,3 +192,10 @@ input[type="date"] { width: 100%; background: var(--color-paper); color: var(--c
 .grip { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px dashed currentColor; opacity: .75; font-size: 13px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .dragging { opacity: .55; }
 .drop-target { outline: 2px solid #2d6ee6; outline-offset: 2px; }
+
+/* Строки-ссылки со стрелкой */
+.card.links { gap: 0; padding: 6px 24px; margin-top: 0; }
+.card.links a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; color: var(--color-ink, #fff); font-size: var(--text-md, 16px); }
+.card.links a + a { border-top: 1px solid rgba(255, 255, 255, .08); }
+.card.links a::after { content: "\203A"; color: var(--color-ink-2, #8e8e93); font-size: 22px; line-height: 1; }
+.release-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

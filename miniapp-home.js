@@ -45,7 +45,7 @@
         title.appendChild(el('small', 'muted', (p.tags || []).slice(0, 3).join(' · ')));
         head.appendChild(title);
         card.appendChild(head);
-        card.appendChild(el('p', '', cut(p.description, 220)));
+        card.appendChild(el('p', 'release-desc', cut(p.description, 220)));
 
         var actions = el('div', 'row-actions');
         (p.downloads || [{ label: p.buttonText, url: p.link }]).forEach(function (d, i) {

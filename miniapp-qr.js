@@ -157,6 +157,9 @@
             }
             root.appendChild(actions);
             if (!App.initData) root.appendChild(el('p', 'hint', 'Отправка в чат работает, когда приложение открыто из бота.'));
+            var more = el('div', 'card block links');
+            more.appendChild(App.link(App.SITE + 'qr.html', 'Ещё 14 типов, свои цвета и логотип, анимация, сканер: полный генератор на сайте'));
+            root.appendChild(more);
             redraw();
         }
     };
