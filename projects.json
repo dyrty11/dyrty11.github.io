@@ -468,7 +468,7 @@
       {
         "version": "2.6.0",
         "items": [
-          "В настройках кнопка «Сообщить о проблеме»: открывает заявку на GitHub уже с версией программы, системой и языком."
+          "Кнопка «Сообщить о проблеме» в настройках: открывает новую заявку на GitHub с уже заполненными версией, системой и языком окна."
         ],
         "date": "2026-12-31"
       },
@@ -495,22 +495,6 @@
           "«Что нового» после обновления в том же виде: версия до обновления, текущая версия и изменения из журнала."
         ],
         "date": "2026-12-29"
-      },
-      {
-        "version": "2.2.1",
-        "items": [
-          "В английском интерфейсе размеры файлов теперь в KB, MB, GB (были КБ, МБ, ГБ).",
-          "Установщик FilePilotInstaller.exe в том же стиле, что окно программы: начальный экран, настройка, живые карточки скорости при загрузке, светлая и тёмная тема."
-        ],
-        "date": "2026-12-29"
-      },
-      {
-        "version": "2.2.0",
-        "items": [
-          "Окно переделано по образцу Argus: сверху значки вкладок (выбранная раскрывает подпись, под ней полоска акцента), под ними ряд живых карточек «Файлы», «Объём», «Поиск», «Индексация» с большим числом и графиком, который плавно движется. Время последнего поиска и скорость индексации видны сразу.",
-          "Результаты поиска со значком типа файла, размер и дата моноширинным шрифтом; справа панель сведений о выбранном файле плавно появляется. Внизу строка состояния с версией, числом файлов и ходом индексации. Вкладки открываются с плавным появлением."
-        ],
-        "date": "2026-12-28"
       }
     ],
     "changelogEn": [
@@ -524,7 +508,7 @@
       {
         "version": "2.6.0",
         "items": [
-          "A \"Report a problem\" button in Settings: opens a GitHub issue prefilled with the app version, system and language."
+          "A \"Report a problem\" button in settings: opens a new GitHub issue with the version, system and window language already filled in."
         ],
         "date": "2026-12-31"
       },
@@ -551,22 +535,6 @@
           "\"What's new\" after an update looks the same: the version before the update, the current version and the changes from the changelog."
         ],
         "date": "2026-12-29"
-      },
-      {
-        "version": "2.2.1",
-        "items": [
-          "File sizes in the English interface now use KB, MB, GB (they were КБ, МБ, ГБ).",
-          "The FilePilotInstaller.exe installer follows the program window style: a start screen, setup, live speed cards while downloading, light and dark theme."
-        ],
-        "date": "2026-12-29"
-      },
-      {
-        "version": "2.2.0",
-        "items": [
-          "The window is rebuilt after Argus: icon tabs on top (the selected one expands its label with an accent underline), a row of live cards below (Files, Size, Search, Indexing) with a big number and a smoothly moving chart. The last search time and the indexing speed are visible at once.",
-          "Search results have a file type icon, size and date in a monospaced font; the details panel on the right fades in. A status bar at the bottom shows the version, file count and indexing progress. Tabs open with a smooth fade."
-        ],
-        "date": "2026-12-28"
       }
     ]
   },
