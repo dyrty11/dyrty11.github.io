@@ -19,5 +19,7 @@ jobs:
         run: python3 .github/scripts/check_site.py
       - name: Нейрослоп в тексте
         run: python3 .github/scripts/check_slop.py
+      - name: Генератор паролей
+        run: node scripts/test-passgen.js
       - name: Синтаксис JavaScript
         run: for f in *.js; do node --check "$f"; done

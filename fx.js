@@ -37,26 +37,6 @@
         } catch (e) {}
     }
 
-    /* --- Счётчики в строке статистики --- */
-    document.querySelectorAll('.stats b').forEach(function (b) {
-        var to = parseInt(b.textContent, 10);
-        if (!(to > 0)) return;
-        var started = false;
-        var run = function () {
-            if (started) return; started = true;
-            var t0 = null;
-            var step = function (t) {
-                if (t0 === null) t0 = t;
-                var p = Math.min(1, (t - t0) / 900);
-                b.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
-                if (p < 1) requestAnimationFrame(step);
-            };
-            b.textContent = '0';
-            requestAnimationFrame(step);
-        };
-        if (M.inView) M.inView(b, function () { run(); }); else run();
-    });
-
     /* --- Карточки избранных проектов выезжают по очереди --- */
     var grid = document.querySelector('#projects .projects-grid');
     if (grid && M.inView) {

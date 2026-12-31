@@ -69,12 +69,6 @@
         tools.appendChild(App.link(abs(p.page), 'Подробнее'));
         card.appendChild(tools);
 
-        if (App.initData) {
-            card.appendChild(App.switchRow('Сообщать о новых версиях', 'Бот напишет, когда выйдет обновление', App.state.sub, function (on, input) {
-                App.call('sub', { on: on }).then(function (j) { App.state.sub = j.sub; App.toast(j.sub ? 'Сообщу о новой версии' : 'Больше не сообщаю'); },
-                    function () { input.checked = !on; App.toast('Не получилось сохранить', true); });
-            }));
-        }
         return card;
     }
 
@@ -111,7 +105,7 @@
                 list.appendChild(el('h2', 'sub', 'Проекты'));
                 if (App.initData) {
                     var updates = el('div', 'card block');
-                    updates.appendChild(App.switchRow('Об обновлениях проектов', 'Бот напишет, когда обновится любой проект', App.state.upd, function (on, input) {
+                    updates.appendChild(App.switchRow('Сообщать об обновлениях', 'Бот напишет, когда выйдет новая версия любого проекта', App.state.upd, function (on, input) {
                         App.call('upd', { on: on }).then(function (j) { App.state.upd = j.upd; App.toast(j.upd ? 'Буду сообщать об обновлениях' : 'Больше не сообщаю'); },
                             function () { input.checked = !on; App.toast('Не получилось сохранить', true); });
                     }));

@@ -21,6 +21,21 @@ PATTERNS = [
     (r'!{2,}|\?!', 'несколько знаков подряд'),
 ]
 
+# Приметы в разметке: плашка над заголовком, двухцветное слово в заголовке, строка «цифр-достижений», тройка карточек-«преимуществ»
+STRUCTURE = [
+    (r'<(?:span|p|div)[^>]+class="[^"]*\b(?:badge|eyebrow|kicker)\b[^"]*"', 'плашка над заголовком (badge/eyebrow)'),
+    (r'<h[12][^>]*>[^<]*<em>', 'двухцветное слово в заголовке'),
+    (r'<(?:ul|div)[^>]+class="[^"]*\bstats\b', 'строка «цифр-достижений»'),
+    (r'class="[^"]*\bservices-grid\b', 'сетка из карточек-«преимуществ»'),
+]
+
+def structure_hits(path):
+    s = open(path, encoding='utf-8').read()
+    s = re.sub(r'<(script|style|template)[\s\S]*?</\1>', ' ', s, flags=re.I)
+    for rx, why in STRUCTURE:
+        for m in re.finditer(rx, s):
+            yield (os.path.basename(path), why, s[m.start():m.start() + 70].replace('\n', ' '))
+
 def visible_text(path):
     s = open(path, encoding='utf-8').read()
     s = re.sub(r'<(script|style|svg|template)[\s\S]*?</\1>', ' ', s, flags=re.I)
@@ -52,6 +67,9 @@ def main():
             for rx, why in PATTERNS:
                 m = re.search(rx, t, flags=re.I)
                 if m: hits.append((os.path.basename(path), why, t[max(0, m.start() - 30):m.end() + 30].replace('\n', ' ')))
+    for path in sorted(glob.glob(os.path.join(ROOT, '*.html'))):
+        if os.path.basename(path) in ('admin.html',): continue
+        hits.extend(structure_hits(path))
     if hits:
         print('Найдены приметы нейрослопа:')
         for f, why, ctx in hits: print(f'  {f}: {why}: «…{ctx}…»')
