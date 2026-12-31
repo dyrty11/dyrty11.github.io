@@ -530,6 +530,36 @@
     $('#histOn').addEventListener('change', function () { LS.set('qr.hist.off', !this.checked); if (!this.checked) LS.set('qr.hist', []); renderHist(); });
 
 
+    /* ---------------- шаблоны ---------------- */
+    function renderTpls() {
+        var ul = $('#tplList'), list = LS.get('qr.tpl') || []; ul.textContent = '';
+        if (!list.length) { ul.appendChild(h('li', { class: 'empty', text: 'Пока нет шаблонов.' })); return; }
+        list.forEach(function (e, i) {
+            var load = h('button', { type: 'button', class: 'b tname', text: e.name, title: 'Загрузить шаблон' });
+            var del = h('button', { type: 'button', class: 'b', text: 'Удалить', 'aria-label': 'Удалить шаблон ' + e.name });
+            load.addEventListener('click', function () {
+                if (!C.byId[e.type]) return;
+                state.type = e.type; state.vals[e.type] = Object.assign(C.defaults(e.type), clean(e.vals)); state.style = R.merge(R.DEFAULTS, e.style);
+                renderTypes(); renderFields(); syncControls(); update(); toast('Шаблон «' + e.name + '» загружен');
+            });
+            del.addEventListener('click', function () { list.splice(i, 1); LS.set('qr.tpl', list); renderTpls(); });
+            ul.appendChild(h('li', {}, [h('span', { class: 'ttype', text: TYPE_NAME[e.type] || '' }), load, del]));
+        });
+    }
+    function saveTpl() {
+        var name = $('#tplName').value.trim().slice(0, 40);
+        if (!name) { toast('Введите название шаблона'); $('#tplName').focus(); return; }
+        var list = LS.get('qr.tpl') || [], st = R.clone(state.style);
+        if (st.logo && st.logo.data && st.logo.data.length > 150000) st.logo = R.clone(R.DEFAULTS.logo);
+        var item = { name: name, type: state.type, vals: R.clone(vals()), style: st };
+        var at = list.findIndex(function (x) { return x.name === name; });
+        if (at >= 0) list[at] = item; else { if (list.length >= 12) return toast('Шаблонов не больше 12: удалите ненужный'); list.push(item); }
+        if (!LS.set('qr.tpl', list)) return toast('Браузер не дал сохранить шаблон');
+        $('#tplName').value = ''; renderTpls(); toast(at >= 0 ? 'Шаблон обновлён' : 'Шаблон сохранён');
+    }
+    $('#tplSave').addEventListener('click', saveTpl);
+    $('#tplName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveTpl(); } });
+
     /* ---------------- анимированный QR ---------------- */
     var animPlayer = null, animPrep = null, animTok = 0;
     function animStop() { if (animPlayer) { animPlayer.stop(); animPlayer = null; } $('#animStage').hidden = true; $('#stage').hidden = false; $('#animBtns').hidden = true; }
@@ -600,7 +630,7 @@
     }
 
     /* ---------------- старт ---------------- */
-    renderTypes(); renderFields(); renderChoices(); renderPalettes(); renderPresets(); bindControls(); bindAnim(); syncControls(); syncAnim(); update();
+    renderTypes(); renderFields(); renderTpls(); renderChoices(); renderPalettes(); renderPresets(); bindControls(); bindAnim(); syncControls(); syncAnim(); update();
     window.addEventListener('pagehide', camStop);
 
     /* ---------------- приложение: офлайн, установка, быстрые ссылки ---------------- */
