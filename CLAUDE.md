@@ -62,6 +62,9 @@
 - При каждом значимом обновлении MacroPilot и FilePilot на сайте обновляется всё: снимки окон (`img/macropilot-*.webp`, `img/filepilot-*-ru|en.webp`, обложки `img/macropilot.webp`, `img/filepilot.webp`, превью `img/og-*.jpg`), галерея, список возможностей, `changelog` в `projects.json`, запись `add-update.py`, затем `build-project-pages.py`. Боты сами `changelog` FilePilot не дописывают.
 - Снимки делаются в песочнице: Xvfb + собранное окно (MacroPilot с заглушкой Windows-функций, FilePilot без неё), демо-данные вместо личных файлов, русский и английский интерфейс (FilePilot), для установщика `PILOT_DEMO=welcome|options|working|done`. Сценарии: переменные `MACROPILOT_THEME`, `MACROPILOT_NO_UPDATE`, `MACROPILOT_TAB`, `FILEPILOT_THEME`, `FILEPILOT_TAB`, `FILEPILOT_QUERY`, `FILEPILOT_DATA_DIR`.
 
+- ClipPilot (`dyrty11/clippilot`, Rust, MIT, 01.01.2027, релиз 0.1.0): скачивание видео и звука (yt-dlp) и конвертер видео, звука и картинок (ffmpeg); yt-dlp и ffmpeg качаются при первом запуске с GitHub. Проект на сайте: `projects.json` (страница `project-clippilot.html`, обложка `img/clippilot.webp`, четыре снимка `img/clippilot-*.webp`, `img/og-clippilot.jpg`), второй в списке, избранный. Контекст в его `CLAUDE.md`. При новом релизе: снимки, `changelog`, `add-update.py "ClipPilot" ...`.
+- Telegram-бот на сайте (01.01.2027): карточка `project-telegram-bot-sayta.html`, категория `bot` (фильтр «Боты» на `projects.html`, подпись «Telegram-бот» в `project.js` и генераторе), ссылка `https://t.me/dyrty_11bot`, обложка `img/bot.webp` (список команд, сделан из HTML). Не избранный. При новых командах бота править описание в `projects.json`. Второй аккаунт владельца `@dyrty_11` (получает отзывы) не путать с ботом.
+
 ## Открытые вопросы
 - (закрыто 29.12.2026) `https://boosty.to/dyrty_11` принадлежит владельцу, подтверждено им.
 - (закрыто 29.12.2026) Владелец проверил на Windows: программы работают, индексация диска C работает.
