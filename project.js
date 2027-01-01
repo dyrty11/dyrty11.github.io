@@ -136,7 +136,7 @@
         root.textContent = '';
         var head = el('div', 'page-header');
         head.appendChild(el('h1', null, title));
-        head.appendChild(el('p', null, p.category === 'file' ? 'Файл / приложение' : 'Веб-сайт'));
+        head.appendChild(el('p', null, p.category === 'file' ? 'Файл / приложение' : p.category === 'bot' ? 'Telegram-бот' : 'Веб-сайт'));
         root.appendChild(head);
 
         var grid = el('div', 'detail-grid');

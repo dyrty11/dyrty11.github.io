@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
+  <title>ClipPilot: что нового</title>
+  <id>https://dyrty11.github.io/clippilot.atom</id>
+  <link rel="self" href="https://dyrty11.github.io/clippilot.atom"/>
+  <link href="https://dyrty11.github.io/project-clippilot.html"/>
+  <updated>2027-01-01T00:00:00Z</updated>
+  <author><name>dyrty11</name></author>
+  <entry><title>ClipPilot 0.1.0</title><id>https://dyrty11.github.io/project-clippilot.html#v0.1.0</id><link href="https://dyrty11.github.io/project-clippilot.html"/><updated>2027-01-01T00:00:00Z</updated><content type="html">&lt;ul&gt;&lt;li&gt;Первый выпуск: скачивание видео и звука в любом качестве и битрейте, конвертер видео, звука и картинок, очередь, обновления.&lt;/li&gt;&lt;/ul&gt;</content></entry>
+</feed>

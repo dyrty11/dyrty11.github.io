@@ -22,7 +22,7 @@ def e(s):
 
 def static_body(p, title):
     """Статический HTML тела страницы для поисковиков; project.js заменяет его при загрузке."""
-    o = ['<div class="page-header"><h1>%s</h1><p>%s</p></div>' % (e(title), 'Файл / приложение' if p.get('category') == 'file' else 'Веб-сайт'), '<div class="detail-grid">']
+    o = ['<div class="page-header"><h1>%s</h1><p>%s</p></div>' % (e(title), {'file': 'Файл / приложение', 'bot': 'Telegram-бот'}.get(p.get('category'), 'Веб-сайт')), '<div class="detail-grid">']
     if p.get('image'):
         o.append('<img class="detail-img" src="%s" alt="%s" width="640" height="400">' % (e(p['image']), e('Превью проекта ' + title)))
     o.append('<div class="detail-info">')
