@@ -319,6 +319,13 @@
     ],
     "changelog": [
       {
+        "version": "0.1.6",
+        "items": [
+          "Cookies из Zen и LibreWolf (браузеры на движке Firefox): профиль находится сам."
+        ],
+        "date": "2027-01-02"
+      },
+      {
         "version": "0.1.5",
         "items": [
           "Файл cookies.txt в настройках: второй способ пройти проверку YouTube.",
