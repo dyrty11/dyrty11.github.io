@@ -601,7 +601,7 @@
       {
         "version": "2.6.2",
         "items": [
-          "Ctrl+C и Ctrl+V снова работают в строке поиска и других полях."
+          "Ctrl+C и Ctrl+V снова работают в строке поиска и других полях (буфер обмена в окне был выключен)."
         ],
         "date": "2027-01-02"
       },
@@ -634,17 +634,16 @@
           "Установщик при обновлении изнутри программы показывает маленькое окно: «Обновление FilePilot...», тонкая полоса и строка о ходе (скачивание, проверка SHA-256, замена файлов). Закрывается само, при ошибке есть кнопка «Закрыть» и журнал."
         ],
         "date": "2026-12-30"
-      },
-      {
-        "version": "2.3.0",
-        "items": [
-          "Окно обновления как у Argus: плашки «Текущая версия» и «Новая версия», размер загрузки, проверка SHA-256, источник GitHub, примечания к выпуску и кнопки «Посмотреть на GitHub», «Установить и перезапустить», «Позже», «Пропустить версию». Во время установки полоса хода, потом «Перезапустить».",
-          "«Что нового» после обновления в том же виде: версия до обновления, текущая версия и изменения из журнала."
-        ],
-        "date": "2026-12-29"
       }
     ],
     "changelogEn": [
+      {
+        "version": "2.6.2",
+        "items": [
+          "Ctrl+C and Ctrl+V work again in the search box and other fields (the window's clipboard support was switched off)."
+        ],
+        "date": "2027-01-02"
+      },
       {
         "version": "2.6.1",
         "items": [
@@ -674,14 +673,6 @@
           "When the app updates itself, the installer shows a small window: \"Updating FilePilot...\", a thin progress bar and a line about the current step (download, SHA-256 check, file replacement). It closes by itself; on an error it has a \"Close\" button and the log."
         ],
         "date": "2026-12-30"
-      },
-      {
-        "version": "2.3.0",
-        "items": [
-          "Update dialog in the Argus style: \"Current version\" and \"New version\" cards, download size, SHA-256 verification, GitHub as the source, release notes and the buttons \"View on GitHub\", \"Install and restart\", \"Later\", \"Skip this version\". A progress bar while installing, then \"Restart\".",
-          "\"What's new\" after an update looks the same: the version before the update, the current version and the changes from the changelog."
-        ],
-        "date": "2026-12-29"
       }
     ]
   },
